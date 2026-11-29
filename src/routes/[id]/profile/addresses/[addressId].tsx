@@ -70,7 +70,6 @@ export default function EditAddressPage() {
       <AlertDialog
         open={confirmOpen()}
         onOpenChange={setConfirmOpen}
-        tone="warning"
         icon={<IconInfo size={24} />}
         title={t("profile.confirm_delete_address")}
         description={t("account.delete_address_permanent")}

@@ -12,7 +12,6 @@ export function DiscardChangesModal(props: { open: boolean; onOpenChange: (o: bo
     <ConfirmModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      tone="warning"
       icon={<IconInfo size={24} />}
       title={t("account.discard_title")}
       description={t("account.discard_desc")}

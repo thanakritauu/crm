@@ -95,7 +95,6 @@ export function PlatformConnectList(props: { class?: string }) {
       <ConfirmModal
         open={!!unbindTarget()}
         onOpenChange={(o) => !o && setUnbindTarget(undefined)}
-        tone="warning"
         icon={<IconInfo size={24} />}
         destructive
         // ข้อความตาม production: เชื่อมต่อใหม่ได้ด้วยข้อมูลคำสั่งซื้อใหม่ (เดิมตาม Figma บอกว่าเชื่อมต่อไม่ได้อีก — ไม่ตรงกับระบบจริง)

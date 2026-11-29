@@ -13,11 +13,13 @@ import { IconCheckCircle, IconCloseCircle, IconInfo } from "~/components/ui/icon
  *
  * ใช้ได้ 3 แบบ: ResultModal (สำเร็จ/ไม่สำเร็จ ปุ่มเดียว), ConfirmModal (ยกเลิก + ยืนยัน), AlertDialog (ไอคอน JSX อิสระ)
  */
-type Tone = "primary" | "success" | "error" | "warning";
-/** DSL ไอคอนใน popup (2026-11-27): วงกลมพื้นสีอ่อน + ไอคอนสีเข้มของ "สีเดียวกัน" — ห้ามผสมสี (เช่น ไอคอนม่วงบนพื้นเหลือง)
- *  สีมาจาก tone ที่เดียว: ไอคอนที่ส่งเข้ามา "ห้ามใส่ class สีเอง" (lint:ds ตรวจ) · รูปเหรียญคอยน์ (สีเหลือง) → tone="warning" */
-const TONE_BG: Record<Tone, string> = { primary: "bg-primary-surface", success: "bg-success-surface", error: "bg-error-surface", warning: "bg-warning-surface" };
-const TONE_FG: Record<Tone, string> = { primary: "text-primary", success: "text-success", error: "text-error", warning: "text-warning" };
+/** สีไอคอน popup มี 3 ความหมาย (DSL 2026-11-29 · เจ้าของกำหนด):
+ *  success เขียว = สำเร็จ/เรียบร้อย · warning เหลือง = แจ้งเตือน/ให้ข้อมูล/ยืนยันที่ไม่ได้ลบหรือยกเลิก (ค่าเริ่มต้น)
+ *  error แดง = ไม่สำเร็จ + ยืนยันการลบ/ยกเลิก (destructive → แดงอัตโนมัติ) · ไม่มีชมพูแล้ว
+ *  วงกลมพื้นสีอ่อน + ไอคอนสีเดียวกัน · สีมาจาก tone ที่เดียว: ไอคอนที่ส่งเข้ามา "ห้ามใส่ class สีเอง" (lint:ds ตรวจ) */
+type Tone = "success" | "error" | "warning";
+const TONE_BG: Record<Tone, string> = { success: "bg-success-surface", error: "bg-error-surface", warning: "bg-warning-surface" };
+const TONE_FG: Record<Tone, string> = { success: "text-success", error: "text-error", warning: "text-warning" };
 
 const ModalShell: ParentComponent<{ open: boolean; onOpenChange: (o: boolean) => void }> = (props) => (
   <AlertDialogPrimitive open={props.open} onOpenChange={props.onOpenChange}>
@@ -34,7 +36,6 @@ const ModalShell: ParentComponent<{ open: boolean; onOpenChange: (o: boolean) =>
 
 /** ไอคอนเริ่มต้นตาม tone — popup ทุกอันมีวงไอคอนเสมอ (ระบบเดียวทั้งเว็บ · 2026-11-28) */
 const TONE_ICON: Record<Tone, () => JSX.Element> = {
-  primary: () => <IconInfo size={24} />,
   warning: () => <IconInfo size={24} />,
   success: () => <IconCheckCircle size={24} />,
   error: () => <IconCloseCircle size={24} />,
@@ -43,8 +44,8 @@ const TONE_ICON: Record<Tone, () => JSX.Element> = {
 function ModalBody(props: { icon?: JSX.Element; tone?: Tone; title: JSX.Element; description?: JSX.Element }) {
   return (
     <div class="flex w-full flex-col items-center gap-4">
-      <span class={cn("flex size-12 items-center justify-center rounded-full", TONE_BG[props.tone ?? "primary"], TONE_FG[props.tone ?? "primary"])}>
-        {props.icon ?? TONE_ICON[props.tone ?? "primary"]()}
+      <span class={cn("flex size-12 items-center justify-center rounded-full", TONE_BG[props.tone ?? "warning"], TONE_FG[props.tone ?? "warning"])}>
+        {props.icon ?? TONE_ICON[props.tone ?? "warning"]()}
       </span>
       <div class="flex w-full flex-col items-center text-center">
         <AlertDialogPrimitive.Title class="whitespace-pre-line text-18 font-semibold text-dark">{props.title}</AlertDialogPrimitive.Title>
@@ -69,7 +70,7 @@ export function ResultModal(props: {
   icon?: JSX.Element;
   /** เนื้อหาเพิ่มใต้คำอธิบาย เหนือปุ่ม (เช่น ชวนเชื่อมต่อแพลตฟอร์ม) */
   extra?: JSX.Element;
-  /** สีวงไอคอน — ไม่ส่ง = ตาม variant (สำเร็จเขียว / ผิดพลาดแดง) · คำแนะนำ/ข้อมูล = "primary" (2026-11-28) */
+  /** สีวงไอคอน — ไม่ส่ง = ตาม variant (สำเร็จเขียว / ไม่สำเร็จแดง) · คำแนะนำ/ข้อมูล = "warning" (2026-11-29) */
   tone?: Tone;
 }) {
   const ok = () => props.variant !== "error";
@@ -107,7 +108,7 @@ export function ConfirmModal(props: {
   confirmText?: string;
   onConfirm: () => void;
   destructive?: boolean;
-  /** สีวงไอคอน (DSL พื้นอ่อน + ไอคอนสีเดียวกัน) — ค่าเริ่มต้น primary */
+  /** สีวงไอคอน — ไม่ส่ง = เหลือง (ยืนยันทั่วไป) · destructive = แดง */
   tone?: Tone;
 }) {
   return (
@@ -143,7 +144,7 @@ export function AlertDialog(props: {
 }) {
   return (
     <ModalShell open={props.open} onOpenChange={props.onOpenChange}>
-      <ModalBody icon={props.icon} tone={props.tone} title={props.title} description={props.description} />
+      <ModalBody icon={props.icon} tone={props.tone ?? (props.destructive ? "error" : "warning")} title={props.title} description={props.description} />
       <div class="flex w-full gap-2">
         <Show when={props.cancelText}>
           <Button

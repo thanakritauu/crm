@@ -300,7 +300,7 @@ export default function PlatformQuestionAnswer() {
       <ResultModal
         open={suggestOpen()}
         onOpenChange={setSuggestOpen}
-        tone="primary"
+        tone="warning"
         icon={<IconInfo size={24} />}
         title={t("platform.suggestion")}
         description={
