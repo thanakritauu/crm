@@ -71,7 +71,7 @@ export default function EarnPoint() {
   const [loading, setLoading] = createSignal<string | false>(false);
   const [scanOpen, setScanOpen] = createSignal(false);
   // connectHint: ส่งใบเสร็จ (ถ่ายรูป) สำเร็จ → ชวนเชื่อมต่อแพลตฟอร์มในป๊อปอัป
-  const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string; connectHint?: boolean } | null>(null);
+  const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string; connectHint?: boolean; unit?: "points" | "coins" } | null>(null);
   let fileInput: HTMLInputElement | undefined;
 
   /** โหมดภารกิจ: สะสมให้ภารกิจ แล้วแจ้งผล (missionService.collect ใช้ร่วมกับหน้ากรอกเลข) */
@@ -93,7 +93,7 @@ export default function EarnPoint() {
     if (mission()) return collectForMission();
     // ส่งให้เจ้าหน้าที่ตรวจ — ได้คะแนน + แจ้งเตือนเมื่ออนุมัติ (notificationService.syncTimed)
     sessionActions.submitReceiptReview(RECEIPT_PHOTO_POINTS);
-    setResult({ variant: "success", title: t("core.receipt_submitted_title"), description: t("core.receipt_review_time"), connectHint: true });
+    setResult({ variant: "success", unit: "points", title: t("core.receipt_submitted_title"), description: t("core.receipt_review_time"), connectHint: true });
   };
 
   const QR_ERROR = {
@@ -114,7 +114,7 @@ export default function EarnPoint() {
       earnService.markQrUsed(r.code);
       return collectForMission();
     }
-    setResult({ variant: "success", title: t("core.earned_points_done", { points: r.points }), description: t("common.points_history_hint") });
+    setResult({ variant: "success", unit: "points", title: t("core.earned_points_done", { points: r.points }), description: t("common.points_history_hint") });
   };
 
 
@@ -245,6 +245,7 @@ export default function EarnPoint() {
         open={!!result()}
         onOpenChange={(o) => !o && setResult(null)}
         variant={result()?.variant}
+        unit={result()?.unit}
         title={result()?.title}
         description={result()?.description}
         extra={result()?.connectHint ? <ConnectPlatformHint /> : undefined}

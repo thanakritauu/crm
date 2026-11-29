@@ -19,7 +19,7 @@ import { missionService } from "~/services/mission-service";
 import { rewardService } from "~/services/reward-service";
 import { ImageRowCard } from "~/components/ui/image-row-card";
 import type { Mission } from "~/mocks/missions";
-import { IconCalendar, IconCheck, IconChevronRight, IconClock, IconInfo, IconRanking, IconMission } from "~/components/ui/icons";
+import { IconCalendar, IconCheck, IconChevronRight, IconClock, IconRanking, IconMission } from "~/components/ui/icons";
 
 /**
  * /:partner/mission/detail/:id — รายละเอียดภารกิจ
@@ -314,14 +314,14 @@ export default function MissionDetail() {
             <ResultModal
               open={notice() === "coin_success" || notice() === "congrats"}
               onOpenChange={(o) => !o && setNotice(null)}
+              unit={notice() === "congrats" && m().reward_coins > 0 ? "coins" : undefined}
               title={notice() === "congrats" ? t("mis.congrats_title") : t("mis.coin_redeem_success")}
               description={notice() === "congrats" ? t("mis.congrats_desc", { mission: m().title }) : t("mis.coin_redeem_success_desc")}
             />
             <AlertDialog
               open={notice() === "cannot_redeem" || notice() === "not_enough"}
               onOpenChange={(o) => !o && setNotice(null)}
-              tone="warning"
-              icon={<IconInfo size={24} />}
+              tone={notice() === "not_enough" ? "error" : "warning"}
               title={notice() === "not_enough" ? t("mis.not_enough_coins") : t("mis.cannot_redeem_title")}
               description={notice() === "not_enough" ? t("mis.not_enough_coins_desc", { coins: missingCoins() }) : t("mis.cannot_redeem_desc")}
               confirmText={t("common.ok")}
@@ -346,6 +346,7 @@ export default function MissionDetail() {
               open={!!checkinResult()}
               onOpenChange={(o) => !o && setCheckinResult(null)}
               variant={checkinResult()?.variant}
+              unit={checkinResult()?.unit}
               title={checkinResult()?.title ?? ""}
               description={checkinResult()?.description}
             />

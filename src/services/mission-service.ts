@@ -80,7 +80,7 @@ export const missionService = {
    * ภารกิจเช็คอิน: กดเช็คอินวันละ 1 ครั้งที่หน้ารายละเอียด → +1 วัน (ครบ = ได้คอยน์รางวัล)
    * (ของจริงนับอัตโนมัติเมื่อเปิดแอป — prototype ให้กดเองเพื่อดูความคืบหน้า)
    */
-  checkIn(id: string): { variant: "success" | "error"; title: string; description?: string } {
+  checkIn(id: string): { variant: "success" | "error"; title: string; description?: string; unit?: "coins" } {
     const t = translate;
     const m = missionService.get(id);
     if (!m || m.type !== "checkin") return { variant: "error", title: t("common.notifications.mission.not_found") };
@@ -94,7 +94,7 @@ export const missionService = {
     const after = missionService.get(id)!;
     if (done) {
       sessionActions.addCoins(m.reward_coins, { key: "loyalty.history_mission", params: { name: m.title } });
-      return { variant: "success", title: t("core.earned_coins_done", { coins: m.reward_coins }), description: t("common.mission_success_message") };
+      return { variant: "success", unit: "coins", title: t("core.earned_coins_done", { coins: m.reward_coins }), description: t("common.mission_success_message") };
     }
     return { variant: "success", title: t("mis.checkin_success"), description: t("core.progress", { progress: after.progress, target: after.target }) };
   },
@@ -105,7 +105,7 @@ export const missionService = {
    * - ภารกิจสะสมคอยน์ → คอยน์เข้าภารกิจ · แสตมป์ → +1 (ครบ = ได้คอยน์รางวัล)
    * - ทำสำเร็จแล้ว / หมดเวลา → แจ้งว่าสะสมเพิ่มไม่ได้ (ไม่นับซ้ำ)
    */
-  collect(id: string): { variant: "success" | "error"; title: string; description?: string } {
+  collect(id: string): { variant: "success" | "error"; title: string; description?: string; unit?: "coins" } {
     const t = translate;
     const m0 = missionService.get(id);
     if (!m0) return { variant: "error", title: t("common.notifications.mission.not_found") };
@@ -121,6 +121,7 @@ export const missionService = {
       const after = missionService.get(id)!;
       return {
         variant: "success",
+        unit: "coins",
         title: t("mis.coin_target_collected", { coins: n }),
         description: done ? t("mis.coin_target_done", { target: after.target, total: after.coin_balance ?? 0 }) : t("mis.coin_target_progress", { progress: after.progress, target: after.target }),
       };
@@ -128,13 +129,13 @@ export const missionService = {
     if (m.type === "coin") {
       const n = missionService.addMissionCoins(id);
       const total = missionService.get(id)?.coin_balance ?? 0;
-      return { variant: "success", title: t("mis.coin_collected_result", { coins: n }), description: t("mis.coin_collected_result_desc", { total }) };
+      return { variant: "success", unit: "coins", title: t("mis.coin_collected_result", { coins: n }), description: t("mis.coin_collected_result_desc", { total }) };
     }
     const done = missionService.addProgress(id, 1);
     const after = missionService.get(id)!;
     if (done) {
       sessionActions.addCoins(m.reward_coins, { key: "loyalty.history_mission", params: { name: m.title } });
-      return { variant: "success", title: t("core.earned_coins_done", { coins: m.reward_coins }), description: t("common.mission_success_message") };
+      return { variant: "success", unit: "coins", title: t("core.earned_coins_done", { coins: m.reward_coins }), description: t("common.mission_success_message") };
     }
     return { variant: "success", title: t("core.earned_stamp_done"), description: t("core.progress", { progress: after.progress, target: after.target }) };
   },

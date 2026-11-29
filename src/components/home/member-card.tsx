@@ -72,6 +72,7 @@ export function MemberCard() {
       <ResultModal
         open={refreshed()}
         onOpenChange={setRefreshed}
+        unit="points"
         title={t("dialog.refresh_point.points_is_now")}
         description={t("core.total_points_amount", { points: formatNumber(session.customer.points) })}
       />

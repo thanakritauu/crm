@@ -156,6 +156,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         open={!!result()}
         onOpenChange={(o) => !o && setResult(null)}
         variant={result()?.variant}
+        unit={coins() ? "coins" : "points"}
         title={result()?.title ?? ""}
         description={result()?.description}
       />

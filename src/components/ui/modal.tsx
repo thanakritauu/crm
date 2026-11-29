@@ -5,6 +5,7 @@ import { cn } from "~/lib/utils";
 import { Button } from "./button";
 import { modalPanel, overlayBackdrop, overlayCenter } from "./overlay";
 import { IconCheckCircle, IconCloseCircle, IconInfo } from "~/components/ui/icons";
+import { UnitIcon, type Unit } from "./unit-icon";
 
 /**
  * Modal กลางจอตาม Figma ("Modal_Confirm" / "Modal_NonSuccess" / coupon "Confirm")
@@ -41,12 +42,20 @@ const TONE_ICON: Record<Tone, () => JSX.Element> = {
   error: () => <IconCloseCircle size={24} />,
 };
 
-function ModalBody(props: { icon?: JSX.Element; tone?: Tone; title: JSX.Element; description?: JSX.Element }) {
+function ModalBody(props: { icon?: JSX.Element; tone?: Tone; unit?: Unit; title: JSX.Element; description?: JSX.Element }) {
   return (
     <div class="flex w-full flex-col items-center gap-4">
-      <span class={cn("flex size-12 items-center justify-center rounded-full", TONE_BG[props.tone ?? "warning"], TONE_FG[props.tone ?? "warning"])}>
-        {props.icon ?? TONE_ICON[props.tone ?? "warning"]()}
-      </span>
+      {/* ได้รับคะแนน/คอยน์ → ไอคอน P / C ขนาด 48 แทนวงสี (DSL 2026-11-29) */}
+      <Show
+        when={props.unit}
+        fallback={
+          <span class={cn("flex size-12 items-center justify-center rounded-full", TONE_BG[props.tone ?? "warning"], TONE_FG[props.tone ?? "warning"])}>
+            {props.icon ?? TONE_ICON[props.tone ?? "warning"]()}
+          </span>
+        }
+      >
+        {(u) => <UnitIcon unit={u()} size={48} />}
+      </Show>
       <div class="flex w-full flex-col items-center text-center">
         <AlertDialogPrimitive.Title class="whitespace-pre-line text-18 font-semibold text-dark">{props.title}</AlertDialogPrimitive.Title>
         <Show when={props.description}>
@@ -72,12 +81,15 @@ export function ResultModal(props: {
   extra?: JSX.Element;
   /** สีวงไอคอน — ไม่ส่ง = ตาม variant (สำเร็จเขียว / ไม่สำเร็จแดง) · คำแนะนำ/ข้อมูล = "warning" (2026-11-29) */
   tone?: Tone;
+  /** ได้รับคะแนน/คอยน์ → แสดงไอคอน P / C แทนวงสี (ใช้เฉพาะตอนสำเร็จ) */
+  unit?: Unit;
 }) {
   const ok = () => props.variant !== "error";
   return (
     <ModalShell open={props.open} onOpenChange={props.onOpenChange}>
       <ModalBody
         tone={props.tone ?? (ok() ? "success" : "error")}
+        unit={ok() ? props.unit : undefined}
         icon={props.icon ?? (ok() ? <IconCheckCircle size={24} /> : <IconCloseCircle size={24} />)}
         title={props.title}
         description={props.description}
@@ -141,10 +153,12 @@ export function AlertDialog(props: {
   onCancel?: () => void;
   /** การกระทำที่ย้อนกลับไม่ได้ (ลบ / ยกเลิกเชื่อมต่อ) → ปุ่มยืนยันสีแดง */
   destructive?: boolean;
+  /** ได้รับคะแนน/คอยน์ → ไอคอน P / C แทนวงสี */
+  unit?: Unit;
 }) {
   return (
     <ModalShell open={props.open} onOpenChange={props.onOpenChange}>
-      <ModalBody icon={props.icon} tone={props.tone ?? (props.destructive ? "error" : "warning")} title={props.title} description={props.description} />
+      <ModalBody icon={props.icon} unit={props.unit} tone={props.tone ?? (props.destructive ? "error" : "warning")} title={props.title} description={props.description} />
       <div class="flex w-full gap-2">
         <Show when={props.cancelText}>
           <Button

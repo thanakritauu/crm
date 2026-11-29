@@ -201,7 +201,7 @@ const NAV: [string, string][] = [
 export default function StyleGuide() {
   const [tab, setTab] = createSignal("received");
   const [agree, setAgree] = createSignal(true);
-  const [open, setOpen] = createSignal<null | "success" | "error" | "confirm" | "alert" | "warning" | "delete" | "dialog" | "sheet">(null);
+  const [open, setOpen] = createSignal<null | "success" | "error" | "confirm" | "alert" | "warning" | "delete" | "points" | "coins" | "dialog" | "sheet">(null);
   const is = (k: NonNullable<ReturnType<typeof open>>) => open() === k;
   const close = (o: boolean) => !o && setOpen(null);
   let root!: HTMLElement;
@@ -554,7 +554,7 @@ export default function StyleGuide() {
         <Section
           id="overlay"
           title="10. Popup · Sheet"
-          note="ResultModal / AlertDialog / ConfirmModal: กว้าง 343 มุม 24 padding 24 · วงไอคอน 48 ทุกอัน · สีไอคอน 3 ความหมาย: เขียว = สำเร็จ · เหลือง = แจ้งเตือน/ข้อมูล/ยืนยันทั่วไป (ค่าเริ่มต้น) · แดง = ไม่สำเร็จ/ยืนยันการลบหรือยกเลิก (destructive) · ห้ามใส่สีที่ icon (lint POPUP_ICON_COLOR) · Sheet มุมบน 24"
+          note="ResultModal / AlertDialog / ConfirmModal: กว้าง 343 มุม 24 padding 24 · วงไอคอน 48 ทุกอัน · สีไอคอน 3 ความหมาย: เขียว = สำเร็จ · เหลือง = แจ้งเตือน/ข้อมูล/ยืนยันทั่วไป (ค่าเริ่มต้น) · แดง = ไม่สำเร็จ/ไม่พอ/ยืนยันการลบหรือยกเลิก (destructive) · ได้รับคะแนน/คอยน์ = ไอคอน P / C (prop unit) · ห้ามใส่สีที่ icon (lint POPUP_ICON_COLOR) · Sheet มุมบน 24"
         >
           <div class="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setOpen("success")}>
@@ -575,6 +575,12 @@ export default function StyleGuide() {
             <Button size="sm" onClick={() => setOpen("delete")}>
               ยืนยันลบ (แดง)
             </Button>
+            <Button size="sm" onClick={() => setOpen("points")}>
+              ได้รับคะแนน (P)
+            </Button>
+            <Button size="sm" onClick={() => setOpen("coins")}>
+              ได้รับคอยน์ (C)
+            </Button>
             <Button size="sm" onClick={() => setOpen("dialog")}>
               Dialog
             </Button>
@@ -593,6 +599,8 @@ export default function StyleGuide() {
             onConfirm={() => {}}
           />
           <AlertDialog open={is("alert")} onOpenChange={close} title="ออกจากระบบ" description="ต้องการออกจากระบบใช่หรือไม่" cancelText="ยกเลิก" confirmText="ออกจากระบบ" />
+          <ResultModal open={is("points")} onOpenChange={close} unit="points" title="สะสม 150 คะแนน เรียบร้อยแล้ว" description="ดูคะแนนได้ที่เมนูประวัติคะแนน" />
+          <ResultModal open={is("coins")} onOpenChange={close} unit="coins" title="ได้รับ 20 คอยน์" description="ทำภารกิจสำเร็จ" />
           <AlertDialog open={is("delete")} onOpenChange={close} destructive title="ลบที่อยู่นี้?" description="ลบแล้วกู้คืนไม่ได้" cancelText="ยกเลิก" confirmText="ลบ" />
           <AlertDialog open={is("warning")} onOpenChange={close} tone="warning" title="คอยน์ไม่พอ" description="สะสมคอยน์เพิ่มจากภารกิจ แล้วกลับมาแลกใหม่" confirmText="ตกลง" />
           <Dialog open={is("dialog")} onOpenChange={close} title="Dialog" description="กล่องสำหรับเนื้อหาอิสระ">

@@ -35,7 +35,7 @@ export default function FillIn(props: { kind: "receipt" | "product-code" }) {
   const mission = createMemo(() => (search.mission ? missionService.get(search.mission) : undefined));
   const [value, setValue] = createSignal("");
   const [loading, setLoading] = createSignal(false);
-  const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string } | null>(null);
+  const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string; unit?: "points" | "coins" } | null>(null);
 
   // โหมดภารกิจ: "สะสมคอยน์" / "สะสมแสตมป์" แทน "สะสมคะแนน" (คะแนน = ซื้อสินค้าเท่านั้น)
   const collectLabel = () => (mission() ? t(missionCollectKey(mission()!)) : t("component.card_member.collect_points"));
@@ -69,7 +69,7 @@ export default function FillIn(props: { kind: "receipt" | "product-code" }) {
       { key: isReceipt() ? "hist.earned_receipt" : "hist.earned_product_code", params: { points: POINTS, code: v } },
       { key: isReceipt() ? "hist.src_receipt" : "hist.src_product_code" },
     );
-    setResult({ variant: "success", title: t("core.earned_points_done", { points: POINTS }), description: t("common.points_history_hint") });
+    setResult({ variant: "success", unit: "points", title: t("core.earned_points_done", { points: POINTS }), description: t("common.points_history_hint") });
   };
 
   return (
@@ -112,6 +112,7 @@ export default function FillIn(props: { kind: "receipt" | "product-code" }) {
         open={!!result()}
         onOpenChange={(o) => !o && setResult(null)}
         variant={result()?.variant}
+        unit={result()?.unit}
         title={result()?.title}
         description={result()?.description}
         // สะสมคะแนนสำเร็จ (ไม่ใช่โหมดภารกิจ) → ชวนเชื่อมต่อแพลตฟอร์ม
