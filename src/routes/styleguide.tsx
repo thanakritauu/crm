@@ -15,7 +15,9 @@ import { PillTabs } from "~/components/ui/pill-tabs";
 import { Progress } from "~/components/ui/progress";
 import { Sheet } from "~/components/ui/sheet";
 import { Skeleton } from "~/components/ui/skeleton";
-import { IconTicket } from "~/components/ui/icons";
+import { CountBadge } from "~/components/ui/count-badge";
+import { StepProgress } from "~/components/ui/step-progress";
+import { IconBell, IconTicket } from "~/components/ui/icons";
 
 /**
  * /styleguide — Design System ของ prototype (อ้างอิง Figma "CharmissCRM")
@@ -62,6 +64,7 @@ const BRAND_VAR: Record<string, string> = {
   secondary: "--secondary-base",
   "secondary-surface": "--secondary-surface",
   teriary: "--teriary-base",
+  "teriary-text": "--teriary-text",
 };
 const cssVarOf = (token: string) => BRAND_VAR[token] ?? `--color-${token}`;
 
@@ -85,7 +88,8 @@ const COLORS: { group: string; items: [string, string][] }[] = [
       ["Surface/Pink", "primary-surface"],
       ["Brand/Purple", "secondary"],
       ["Surface ม่วงอ่อน", "secondary-surface"],
-      ["Yellow-500", "teriary"],
+      ["คอยน์ · พื้น/แถบเท่านั้น", "teriary"],
+      ["คอยน์ · ตัวอักษร", "teriary-text"],
     ],
   },
   {
@@ -100,11 +104,13 @@ const COLORS: { group: string; items: [string, string][] }[] = [
   {
     group: "System",
     items: [
-      ["System/Green", "success"],
+      ["เขียว · ตัวอักษร 4.87:1", "success"],
+      ["เขียวสด · แถบเท่านั้น", "success-bright"],
       ["Green surface", "success-surface"],
-      ["System/Red", "error"],
+      ["แดง · 5.15:1", "error"],
       ["Red surface", "error-surface"],
-      ["Yellow-500", "warning"],
+      ["ส้มเตือน · 3.62:1", "warning"],
+      ["ส้มสด · พื้นเท่านั้น", "warning-bright"],
       ["Yellow-50", "warning-surface"],
     ],
   },
@@ -140,7 +146,7 @@ const SIZES: [string, string][] = [
   ["max-w-mobile", "375px · คอลัมน์เนื้อหาบนจอใหญ่"],
   ["max-w-tool", "960px · หน้าเครื่องมือ prototype"],
   ["max-w-docs", "1100px · หน้าเอกสาร"],
-  ["h-hero", "200px · พื้นที่หัวของหน้า (แถบสี / รูปหัว)"],
+  ["h-hero", "200px · รูปหัวหน้า detail (หัวชมพูแบบ hero เลิกใช้แล้ว)"],
   ["aspect-cover", "1923 / 1000 · ภาพปกหน้า detail"],
 ];
 
@@ -162,22 +168,40 @@ const RADIUS: [string, string][] = [
   ["แคปซูล", "rounded-full"],
 ];
 
+/** บทบาทสี (DSL 28 พ.ย. 2569) — ตัวอย่างใช้ component/token จริง */
+const ROLES: [string, string, JSX.Element][] = [
+  ["ชมพู (หลัก)", "สิ่งที่กดเพื่อทำรายการ + ยอดคะแนน: ปุ่ม ลิงก์ เมนูล่างที่เลือก ตัวเลขคะแนน หัวหน้าชมพู", <Button size="sm">แลกรางวัล</Button>],
+  [
+    "ม่วง (รอง)",
+    "นำทาง/ข้อมูล: กล่องคำแนะนำ วงไอคอนทางลัด แท็บที่เลือก วงเลขขั้นตอน ไอคอนหน้าแถวรายการ ป้ายสถานะ \"กำลังดำเนินการ\"",
+    <span class="flex size-10 items-center justify-center rounded-full bg-secondary-surface text-secondary">
+      <IconBell size={20} />
+    </span>,
+  ],
+  ["ส้ม", "คอยน์เท่านั้น · ตัวอักษร = teriary-text #CC6E00 · teriary #FF9300 ใช้เป็นพื้น/แถบ/ไอคอน", <Badge tone="teriary">+20 คอยน์</Badge>],
+  ["เขียว", "สำเร็จ / เชื่อมแล้ว / ครบแล้ว · ตัวอักษร success · แถบใช้ success-bright", <Badge tone="success">สำเร็จ</Badge>],
+  ["แดง", "แจ้งเตือน / ป้ายเด่น-โปรโมชัน / การกระทำที่ลบหรือยกเลิก", <Badge tone="error">รับคะแนน x10</Badge>],
+  ["เทา", "สถานะทั่วไป: ยังไม่เริ่ม ยกเลิก ค่าเริ่มต้น", <Badge tone="gray">ยังไม่เริ่ม</Badge>],
+];
+
 const NAV: [string, string][] = [
   ["type", "ตัวอักษร"],
   ["color", "สี"],
+  ["roles", "บทบาทสี"],
   ["space", "ระยะห่าง · มุม · เงา"],
   ["button", "ปุ่ม"],
   ["form", "ฟอร์ม"],
   ["tabs", "แท็บ"],
   ["header", "หัวหน้าเพจ"],
   ["content", "การ์ด · ป้าย · สถานะ"],
-  ["overlay", "Modal · Sheet"],
+  ["bottom", "ปุ่มลอยล่าง"],
+  ["overlay", "Popup · Sheet"],
 ];
 
 export default function StyleGuide() {
   const [tab, setTab] = createSignal("received");
   const [agree, setAgree] = createSignal(true);
-  const [open, setOpen] = createSignal<null | "success" | "error" | "confirm" | "alert" | "dialog" | "sheet">(null);
+  const [open, setOpen] = createSignal<null | "success" | "error" | "confirm" | "alert" | "warning" | "dialog" | "sheet">(null);
   const is = (k: NonNullable<ReturnType<typeof open>>) => open() === k;
   const close = (o: boolean) => !o && setOpen(null);
   let root!: HTMLElement;
@@ -248,6 +272,20 @@ export default function StyleGuide() {
                       )}
                     </For>
                   </div>
+                </div>
+              )}
+            </For>
+          </div>
+        </Section>
+
+        <Section id="roles" title="2.1 บทบาทสี" note="แต่ละสีมีหน้าที่เดียว · ห้ามผสมพื้นอ่อนสีหนึ่งกับตัว/ไอคอนอีกสี (lint MIXED_TINT) · ตัวอักษรต้องผ่านคอนทราสต์ (lint LOW_CONTRAST_TEXT)">
+          <div class="flex flex-col divide-y divide-stroke">
+            <For each={ROLES}>
+              {([name, use, sample]) => (
+                <div class="grid grid-cols-1 gap-2 py-4 md:grid-cols-[180px_1fr_220px] md:items-center md:gap-4">
+                  <div class="text-14 font-semibold text-dark">{name}</div>
+                  <p class="text-14 text-gray">{use}</p>
+                  <div>{sample}</div>
                 </div>
               )}
             </For>
@@ -345,7 +383,7 @@ export default function StyleGuide() {
           </div>
         </Section>
 
-        <Section id="form" title="5. ฟอร์ม" note="ช่องกรอกสูง 48 · มุม 12 · ป้าย 16/Semi ห่างช่องกรอก 4 · focus ขอบชมพู · error ขอบแดง">
+        <Section id="form" title="5. ฟอร์ม" note="ช่องกรอกสูง 48 · มุม 12 · ป้าย 16/Medium ห่างช่องกรอก 4 · focus ขอบชมพู · error ขอบแดง">
           <div class="grid max-w-[720px] gap-6 md:grid-cols-2">
             <div>
               <Label required for="sg-name">
@@ -374,7 +412,7 @@ export default function StyleGuide() {
           </div>
         </Section>
 
-        <Section id="tabs" title="6. แท็บ" note="PillTabs เป็นแท็บแบบเดียวของแอป (สูง 40, 14/Semi) · InfoTabs = PillTabs + เนื้อหารายการ">
+        <Section id="tabs" title="6. แท็บ" note="PillTabs เป็นแท็บแบบเดียวของแอป (สูง 40, 14/Medium) · ที่เลือก = ม่วงอ่อน ตัวม่วง · ไม่เลือก = ตัวเทา · InfoTabs = PillTabs + เนื้อหารายการ">
           <div class="flex max-w-mobile flex-col gap-6">
             <PillTabs
               value={tab()}
@@ -394,7 +432,11 @@ export default function StyleGuide() {
           </div>
         </Section>
 
-        <Section id="header" title="7. หัวหน้าเพจ" note="PageHeader: chevron 24 + ชื่อหน้า 18/Semi, padding 16 · หน้าที่มีรูปปกใช้ NavigationTopbar (โปร่งใส → sticky)">
+        <Section
+          id="header"
+          title="7. หัวหน้าเพจ"
+          note="หัวชมพู ชื่อกึ่งกลาง = หน้าหลัก/รายการ/สมัครสมาชิก-OTP (ขอบล่างโค้ง 24) · หัวขาว ชิดซ้าย = ฟอร์ม/รายละเอียด/ข้อความยาว · รูปปกใช้ NavigationTopbar · หัว hero เลิกใช้ · BrandHeader เฉพาะหน้าต้อนรับ"
+        >
           <div class="flex flex-wrap gap-6">
             <Phone>
               <PageHeader title="กรอกเลขที่ใบเสร็จ" onBack={() => {}} />
@@ -414,18 +456,35 @@ export default function StyleGuide() {
               <p class="text-14 text-gray">พื้นขาว มุม 16 เงา Card · padding ปกติ p-4</p>
             </Card>
             <div class="flex flex-col gap-4">
-              <div class="flex flex-wrap gap-2">
-                <Badge>กำลังดำเนินการ</Badge>
-                <Badge tone="success">สำเร็จ</Badge>
-                <Badge tone="error">หมดอายุ</Badge>
-                <Badge tone="primary">ใช้ 200 คะแนน</Badge>
-                <Badge tone="secondary">ม่วง</Badge>
-                <Badge tone="gray">ปิดแล้ว</Badge>
-                <Badge tone="new" size="sm">
-                  NEW
-                </Badge>
+              <div class="flex flex-col gap-1">
+                <span class="text-12 font-semibold text-gray">ป้ายสถานะ: สำเร็จ = เขียว · กำลังทำ = ม่วง (ค่าเริ่มต้น) · ยังไม่เริ่ม/ยกเลิก = เทา</span>
+                <div class="flex flex-wrap gap-2">
+                  <Badge tone="success">สำเร็จ</Badge>
+                  <Badge>กำลังดำเนินการ</Badge>
+                  <Badge tone="gray">ยังไม่เริ่ม</Badge>
+                  <Badge tone="teriary">ใช้ 50 คอยน์</Badge>
+                </div>
               </div>
-              <Progress value={2} max={3} />
+              <div class="flex flex-col gap-1">
+                <span class="text-12 font-semibold text-gray">ป้ายเด่น: มุมการ์ด = แดงทึบ · ในบรรทัด = แดงอ่อน ตัวแดง</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <Badge tone="new">แนะนำ</Badge>
+                  <Badge tone="error">รับคะแนน x10</Badge>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-12 font-semibold text-gray">CountBadge: แจ้งเตือน/ยังเชื่อมไม่ครบ = แดง (เด้งเบาๆ) · ครบ 4/4 = เขียว</span>
+                <div class="flex items-center gap-2">
+                  <CountBadge count={3} />
+                  <CountBadge count={12} />
+                  <CountBadge text="2/4" />
+                  <CountBadge text="4/4" tone="success" />
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-12 font-semibold text-gray">Progress (ภารกิจ) · ตัวเลขความคืบหน้าเป็นสีดำ</span>
+                <Progress value={2} max={3} />
+              </div>
               <div class="flex items-center gap-4">
                 <Skeleton class="size-12 rounded-full" />
                 <div class="flex flex-1 flex-col gap-2">
@@ -447,11 +506,56 @@ export default function StyleGuide() {
                 )}
               </For>
             </div>
-            <EmptyData class="md:col-span-2" title="ยังไม่มีประวัติคะแนนในขณะนี้" />
+            <div class="flex flex-col gap-2">
+              <span class="text-12 font-semibold text-gray">StepProgress — ทุกหน้าที่ทำทีละขั้น (ต้นแบบ: ตอบคำถามเชื่อมต่อแพลตฟอร์ม)</span>
+              <StepProgress current={1} total={3} />
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-12 font-semibold text-gray">ส่วนข้อมูล = พื้นเรียบ + เส้นคั่น (การ์ดใช้เฉพาะสิ่งที่กดได้)</span>
+              <div class="flex flex-col divide-y divide-stroke">
+                <div class="flex justify-between py-2 text-14">
+                  <span class="text-gray">คะแนนที่ใช้</span>
+                  <span class="font-semibold text-dark">200 คะแนน</span>
+                </div>
+                <div class="flex justify-between py-2 text-14">
+                  <span class="text-gray">คะแนนคงเหลือ</span>
+                  <span class="font-semibold text-dark">1,050 คะแนน</span>
+                </div>
+              </div>
+            </div>
+            <EmptyData class="md:col-span-2" icon={IconTicket} title="ยังไม่มีคูปอง" description="แลกคะแนนเป็นคูปองได้ที่หน้ารางวัล" action={{ label: "ไปหน้ารางวัล", href: "/styleguide#content" }} />
           </div>
         </Section>
 
-        <Section id="overlay" title="9. Modal · Sheet" note="Modal กว้าง 343 มุม 24 padding 24 · ไอคอน 48 · Sheet มุมบน 24">
+        <Section
+          id="bottom"
+          title="9. ปุ่มลอยล่าง (BottomActionBar)"
+          note="แบบเดียวทั้งเว็บ · พื้นขาว มุมบน 16 + เงา · ระยะ 16 ล่าง 32 · ปุ่ม block 48 · 2 ปุ่ม = grid 2 คอลัมน์ ห่าง 16 (รองซ้าย หลักขวา) · หลายปุ่มซ้อน ห่าง 8 · ต้องมี BottomActionBarSpacer · ตัวอย่างด้านล่างแสดงแบบไม่ลอย"
+        >
+          <div class="flex flex-wrap gap-6">
+            <Phone>
+              <div class="h-16 bg-surface-gray" />
+              <div class="rounded-t-2xl bg-white p-4 pb-8 shadow-card">
+                <Button size="block">ยืนยัน</Button>
+              </div>
+            </Phone>
+            <Phone>
+              <div class="h-16 bg-surface-gray" />
+              <div class="grid grid-cols-2 gap-4 rounded-t-2xl bg-white p-4 pb-8 shadow-card">
+                <Button variant="secondary" size="block">
+                  ยกเลิก
+                </Button>
+                <Button size="block">ยืนยัน</Button>
+              </div>
+            </Phone>
+          </div>
+        </Section>
+
+        <Section
+          id="overlay"
+          title="10. Popup · Sheet"
+          note="ResultModal / AlertDialog / ConfirmModal: กว้าง 343 มุม 24 padding 24 · วงไอคอน 48 ทุกอัน สีมาจาก tone เท่านั้น (ห้ามใส่สีที่ icon — lint POPUP_ICON_COLOR) · ไม่ส่ง icon = ⓘ / ✓ / ✕ ตาม tone · Sheet มุมบน 24"
+        >
           <div class="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setOpen("success")}>
               ResultModal สำเร็จ
@@ -464,6 +568,9 @@ export default function StyleGuide() {
             </Button>
             <Button size="sm" onClick={() => setOpen("alert")}>
               AlertDialog
+            </Button>
+            <Button size="sm" onClick={() => setOpen("warning")}>
+              tone warning
             </Button>
             <Button size="sm" onClick={() => setOpen("dialog")}>
               Dialog
@@ -483,6 +590,7 @@ export default function StyleGuide() {
             onConfirm={() => {}}
           />
           <AlertDialog open={is("alert")} onOpenChange={close} title="ออกจากระบบ" description="ต้องการออกจากระบบใช่หรือไม่" cancelText="ยกเลิก" confirmText="ออกจากระบบ" />
+          <AlertDialog open={is("warning")} onOpenChange={close} tone="warning" title="คอยน์ไม่พอ" description="สะสมคอยน์เพิ่มจากภารกิจ แล้วกลับมาแลกใหม่" confirmText="ตกลง" />
           <Dialog open={is("dialog")} onOpenChange={close} title="Dialog" description="กล่องสำหรับเนื้อหาอิสระ">
             <Button size="block" onClick={() => setOpen(null)}>
               ปิด

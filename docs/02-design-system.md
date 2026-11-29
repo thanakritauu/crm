@@ -55,10 +55,12 @@
 | Surface/Pink · PinkCharmiss-50 | `primary-surface` | `#FEEBF1` |
 | Brand/Purple | `secondary` | `var(--secondary-base)` = `#7650FF` |
 | ม่วงอ่อน (แท็บที่เลือก, InfoBox) | `secondary-surface` | `#F1EEFF` |
-| Yellow-500 | `teriary` / `warning` | `#FF9300` |
+| คอยน์ · พื้น/แถบ/ไอคอน | `teriary` / `warning-bright` | `#FF9300` (ห้ามใช้เป็นตัวอักษร) |
+| คอยน์ · ตัวอักษร / ส้มเตือน | `teriary-text` / `warning` | `#CC6E00` |
 | Yellow-50 | `warning-surface` | `#FFF4E6` |
-| System/Green | `success` / `success-surface` | `#00C763` / `#DAF8E6` |
-| System/Red | `error` / `error-surface` | `#F23030` / `#FEEAEA` |
+| เขียว · ตัวอักษร | `success` / `success-surface` | `#00833C` / `#DAF8E6` |
+| เขียวสด · แถบเท่านั้น | `success-bright` | `#00C763` |
+| แดง | `error` / `error-surface` | `#D12A2A` / `#FEEAEA` |
 | Surface/Op20, Op30 White | `white/20`, `white/30` | |
 | overlay | `black/50` | ใช้กับฉากหลัง modal เท่านั้น |
 | สีแพลตฟอร์ม | `platform-line`, `platform-tiktok`, `platform-tiktok-dark`, `platform-shopee(-light)`, `platform-lazada` | ใช้กับปุ่ม/โลโก้ของแพลตฟอร์มนั้นเท่านั้น |
@@ -151,7 +153,7 @@
 | `max-w-mobile` | 375px | คอลัมน์เนื้อหาขนาดจอ Figma |
 | `max-w-tool` | 960px | `/prototype`, `/qr`, `/styleguide` |
 | `max-w-docs` | 1100px | `/docs` |
-| `h-hero` | 200px | พื้นที่หัวของหน้า (hero) ด้านบนสุด: แถบสีชมพูขอบล่างโค้ง (register, verify-by-phone) หรือรูปหัวหน้า detail (คูปองของฉัน) — ห้ามใช้กับรูป/กล่องกลางหน้า |
+| `h-hero` | 200px | รูปหัวหน้า detail (คูปองของฉัน) — หัวชมพูแบบ hero เลิกใช้แล้ว (28 พ.ย. 2569) · ห้ามใช้กับรูป/กล่องกลางหน้า |
 | `aspect-cover` | 1923 / 1000 | ภาพปกหน้า detail |
 
 ## 5. Component ที่ใช้ร่วมกัน
@@ -161,9 +163,9 @@
 | `Button` | `components/ui/button.tsx` | variant: primary, secondary, outline, white, ghost, link, line, muted, error · size: lg 48, md 40, sm 32, icon, block (lg เต็มความกว้าง), dialog (คู่ปุ่มใน modal) · disabled เป็นสีเทาเอง |
 | `PageHeader` | `components/layout/page-header.tsx` | chevron 24 + ชื่อหน้า 18/Semibold, p-4 gap-2 · `tone="primary"` = พื้นชมพูขอบล่างโค้ง 24 · `align="center"` · children อยู่ใต้ชื่อหน้า ห่าง 16 |
 | `NavigationTopbar` | `components/layout/navigation-topbar.tsx` | ใช้เฉพาะหน้าที่หัวหน้าเพจวางบนรูปปก (โปร่งใส แล้ว sticky เมื่อเลื่อน) |
-| `PillTabs` | `components/ui/pill-tabs.tsx` | แท็บแบบเดียวของแอป: แคปซูลขาว + เงา, สูง 40 (14/Medium), ที่เลือก = ม่วงอ่อน + ตัวชมพู |
+| `PillTabs` | `components/ui/pill-tabs.tsx` | แท็บแบบเดียวของแอป: แคปซูลขาว + เงา, สูง 40 (14/Medium), ที่เลือก = ม่วงอ่อน + ตัวม่วง · ไม่เลือก = ตัวเทา |
 | `InfoTabs` | `components/ui/info-tabs.tsx` | PillTabs + เนื้อหารายการลำดับเลข 12/Regular สำหรับหน้า detail |
-| `ResultModal` / `ConfirmModal` / `AlertDialog` | `components/ui/modal.tsx` | กว้าง 343, มุม 24, padding 24, ช่องห่าง 24, ไอคอน 48, หัวข้อ 18/Semibold, ปุ่ม 48 |
+| `ResultModal` / `ConfirmModal` / `AlertDialog` | `components/ui/modal.tsx` | กว้าง 343, มุม 24, padding 24, ช่องห่าง 24, วงไอคอน 48 ทุกอัน (สีตาม `tone`), หัวข้อ 18/Semibold, ปุ่ม 48 |
 | `InfoBox` | `components/ui/modal.tsx` | พื้นม่วงอ่อน มุม 16 padding 16 + ไอคอน info |
 | ไอคอน (`IconBack`, `IconInfo` …) | `components/ui/icons.tsx` | Solar Icons สไตล์ Linear เท่านั้น · สีผ่าน class `text-*` · ขนาด 12/14/16/20/24/40 ผ่าน prop `size` |
 | `Dialog` | `components/ui/dialog.tsx` | modal เนื้อหาอิสระ (เปลือกเดียวกับ modal) |
@@ -174,14 +176,17 @@
 | `.policy-html` / `.doc-body` | `src/app.css` | ข้อความ HTML (innerHTML) — ใช้ type scale และสีจาก `theme()` |
 | `Card` / `cardClass` | `components/ui/card.tsx` | พื้นขาว มุม 16 + shadow-card · element อื่น (`<A>`, `<li>`, `<button>`) ใช้ `cn(cardClass, …)` ห้ามเขียน `rounded-2xl bg-white shadow-card` เอง |
 | `overlayBackdrop` / `overlayCenter` / `modalPanel` / `sheetPanel` | `components/ui/overlay.ts` | เปลือกของทุก modal/sheet (ฉากหลังดำ 50%, z-modal, กว้าง 343 มุม 24, อนิเมชันเข้า/ออก) — modal เฉพาะทาง (คูปอง, Guest vs Member, Welcome) ใช้ชุดนี้ |
-| `Badge` | `components/ui/badge.tsx` | แคปซูล 12/Medium · tone: teriary, primary, secondary, success, error, gray, new |
-| `EmptyData` | `components/ui/empty-data.tsx` | รูป Nodata 100 + ข้อความ 14/Semibold |
-| `BottomActionBar` | `components/layout/bottom-action-bar.tsx` | แถบปุ่มด้านล่างจอ |
+| `Badge` | `components/ui/badge.tsx` | แคปซูล 12/Medium · ค่าเริ่มต้น = `secondary` (ม่วง) · tone: secondary (กำลังทำ/ข้อมูล), success (สำเร็จ), gray (ยังไม่เริ่ม/ยกเลิก), teriary (คอยน์เท่านั้น), error (ป้ายเด่นในบรรทัด), new (แดงทึบ = ป้ายมุมการ์ด), primary |
+| `CountBadge` | `components/ui/count-badge.tsx` | ป้ายตัวเลขบนไอคอน 20px · แดง = แจ้งเตือน/ยังไม่ครบ · เขียว = ครบ 4/4 |
+| `StepProgress` | `components/ui/step-progress.tsx` | ความคืบหน้าแบบทีละขั้น (เชื่อมต่อแพลตฟอร์ม, ภารกิจตอบคำถาม) |
+| `EmptyData` / `ActivityEmpty` | `components/ui/empty-data.tsx` · `components/history/activity-row.tsx` | วงม่วงอ่อน 64 + ไอคอนม่วง 32 (`icon`, ไม่ส่ง = กล่อง) + หัวข้อ 14/Semi + `description` 12 เทา + `action` ปุ่มขอบชมพู |
+| `BottomActionBar` / `BottomActionBarSpacer` | `components/layout/bottom-action-bar.tsx` | แถบปุ่มลอยล่างแบบเดียวทั้งเว็บ (ดูกฎในข้อ 4) · spacer สูง 112 |
 
 **รูปแบบที่ใช้ซ้ำ (ไม่มี component แยก):**
-- แถวรายการ: `py-4 border-b border-stroke` · ชื่อ 14/Semi · วันที่ 12/Regular สีเทา
+- แถวรายการ: `py-4 border-b border-stroke` · ชื่อ 14/Regular (ยังไม่อ่าน = Semibold) · วันที่ 12/Regular สีเทา
 - หัวข้อ section ในหน้า: 16/Semibold (หรือ 18/Semibold ถ้าเป็นหัวข้อระดับหน้า) + ลิงก์ "ดูทั้งหมด" ด้านขวา
 - ตัวเลขคะแนน: ได้รับ `text-success` (+), ใช้ `text-error` (−)
+- ตัวเลขคอยน์: `text-teriary-text` (ห้าม `text-teriary`)
 
 ## 6. การเพิ่มของใหม่
 
