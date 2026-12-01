@@ -53,6 +53,7 @@ export { SettingsIcon as IconSettings } from "@solar-icons/solid/linear/settings
 export { SaleIcon as IconSale } from "@solar-icons/solid/linear/sale";
 export { HeartIcon as IconHeart } from "@solar-icons/solid/linear/heart";
 export { BoltIcon as IconBolt } from "@solar-icons/solid/linear/bolt";
+// IconLink (โซ่) = เชื่อมต่อแพลตฟอร์มออนไลน์ ทุกจุด (2026-12-01 · เดิมไอคอนมือถือ) · มือถือ (IconSmartphone) ใช้กับ "เข้าด้วยเบอร์โทร" เท่านั้น
 export { LinkIcon as IconLink } from "@solar-icons/solid/linear/link";
 export { GlobalIcon as IconGlobe } from "@solar-icons/solid/linear/global";
 export { ShieldCheckIcon as IconShield } from "@solar-icons/solid/linear/shield-check";

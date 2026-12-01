@@ -8,6 +8,10 @@ import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
 import type { Mission } from "~/mocks/missions";
 import { isCoinWallet, missionTrack } from "./mission-status";
+import { CoinIcon } from "./coin-icon";
+import { PlatformIcon } from "~/components/platform/platform-icon";
+import { platformService } from "~/services/platform-service";
+import { CONNECT_MISSION_COINS, connectMission } from "~/services/connect-mission";
 
 /**
  * ทางลัดภารกิจที่กำลังทำ (หน้าแรก ใต้เมนูทางลัด · ตาม production club.charmiss.co/charmiss/home · 2026-12-01)
@@ -51,13 +55,44 @@ export function MissionShortcutCard(props: { mission: Mission; class?: string })
   );
 }
 
-/** รายการภารกิจที่กำลังทำ — 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป */
-export function MissionShortcutList(props: { missions: Mission[] }) {
-  const many = () => props.missions.length > 1;
+/**
+ * การ์ดภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์มออนไลน์ 1 แพลตฟอร์ม รับ 10 คอยน์" (2026-12-01)
+ * หน้าตาเดียวกับการ์ดภารกิจ · ป้ายแดง "ภารกิจสำคัญ" (DSL ป้ายเด่น = แดง) · รูป = โลโก้ 4 แพลตฟอร์มบนพื้นม่วงอ่อน · กด → หน้าเชื่อมต่อแพลตฟอร์ม
+ */
+export function ConnectMissionCard(props: { class?: string }) {
+  const { t } = useI18n();
+  const to = usePartnerPath();
+  const platforms = () => platformService.list().filter((p) => p.is_enabled).slice(0, 4);
   return (
-    <Show when={props.missions.length}>
+    <A href={to("profile/platforms")} class={cn(cardClass, "relative flex items-center gap-4 p-2 pt-8", props.class)}>
+      <span class="absolute left-0 top-0 rounded-r-lg rounded-tl-2xl bg-error px-2 py-1 text-12 font-medium text-white">{t("mission.important_badge")}</span>
+      <span class="grid size-20 shrink-0 grid-cols-2 gap-1 rounded-lg bg-secondary-surface p-2">
+        <For each={platforms()}>{(p) => <PlatformIcon platform={p} class="rounded-lg" />}</For>
+      </span>
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div class="min-w-0">
+          <h3 class="line-clamp-1 text-14 font-semibold text-dark">{t("mission.connect_title")}</h3>
+          <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { coins: CONNECT_MISSION_COINS })}</p>
+        </div>
+        <p class="flex items-center gap-1 text-14 font-medium text-teriary-text">
+          <CoinIcon size={16} />+{CONNECT_MISSION_COINS} {t("common.coins")}
+        </p>
+      </div>
+    </A>
+  );
+}
+
+/** รายการภารกิจที่กำลังทำ — ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) อยู่หน้าสุดเมื่อยังไม่เชื่อมต่อ · 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป */
+export function MissionShortcutList(props: { missions: Mission[] }) {
+  const important = () => connectMission.visible();
+  const many = () => props.missions.length + (important() ? 1 : 0) > 1;
+  return (
+    <Show when={props.missions.length || important()}>
             {/* py-2 เผื่อเงาการ์ดไม่ถูกตัด · -my-2 หักออก ให้ระยะหัวข้อ→การ์ด = 8 เท่าส่วนอื่น (DSL 2026-12-01) */}
       <div class={cn(many() && "hide-scrollbar -mx-4 -my-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 py-2")}>
+        <Show when={important()}>
+          <ConnectMissionCard class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4")} />
+        </Show>
         <For each={props.missions}>
           {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4")} />}
         </For>

@@ -73,7 +73,7 @@ const mmss = (ms: number) => {
   const sec = Math.ceil(ms / 1000);
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 };
-export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline"; size?: "sm"; toastPosition?: "nav" | "page" }) {
+export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline"; toastPosition?: "nav" | "page" }) {
   // ไม่มีอะไรใหม่ (เป็นปัจจุบันแล้ว) → toast แทน popup · ได้คะแนนใหม่ / ยังไม่เชื่อมต่อ → popup เหมือนเดิม (2026-12-01)
   const [toast, setToast] = createSignal<string>();
   const showToast = (text: string) => {
@@ -102,12 +102,12 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
     // ปุ่มเดียวหน้าแรก: อัปเดตทั้งคะแนน (จากแพลตฟอร์ม) และคอยน์ พร้อมกัน
     if (props.unit === "all") {
       const r = earnService.syncPlatforms();
-      if (r.status !== "success") return showToast(t("club.balances_up_to_date"));
-      const balances = t("club.balances_now", { points: formatNumber(session.customer.points), coins: formatNumber(session.customer.coins) });
+      // แจ้งเฉพาะคะแนน (คอยน์ไม่เกี่ยวกับการซิงก์คำสั่งซื้อ · เจ้าของขอ 2026-12-01)
+      if (r.status !== "success") return showToast(t("club.points_is_now"));
       return setResult({
         variant: "success",
-        title: `${t("club.balances_updated")}\n${t("dialog.refresh_point.you_received")} ${t("core.points_amount", { points: r.points })}`,
-        description: balances,
+        title: `${t("club.points_updated")}\n${t("dialog.refresh_point.you_received")} ${t("core.points_amount", { points: r.points })}`,
+        description: t("core.total_points_amount", { points: formatNumber(session.customer.points) }),
       });
     }
     const home = props.variant === "inline";
@@ -140,7 +140,8 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         class={cn(
           props.variant === "inline"
             ? "hit-area relative z-raised flex shrink-0 items-center justify-center"
-            : cn("flex shrink-0 items-center justify-center rounded-full bg-white text-dark shadow-card", props.size === "sm" ? "size-8" : "size-10"),
+            : // ปุ่มวงกลมขนาดเดียวทั้งเว็บ: วง 32 ไอคอน 20 (หน้าแรก · หัวสะสมคะแนน · หัวเชื่อมต่อแพลตฟอร์ม · DSL 2026-12-01)
+              "flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-dark shadow-card",
           props.class,
         )}
         disabled={waiting()}
@@ -155,7 +156,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         }
       >
         {/* ระหว่างนับถอยหลัง: แสดงเวลาที่เหลือแทนไอคอน */}
-        <Show when={waiting()} fallback={<IconRefresh size={props.variant === "inline" ? 16 : props.size === "sm" ? 20 : 24} />}>
+        <Show when={waiting()} fallback={<IconRefresh size={props.variant === "inline" ? 16 : 20} />}>
           {/* ในวงกลม = 10/Medium (เล็กลงไม่ล้นวง 32 · 2026-12-01) · แบบในบรรทัด = 12 */}
           <span class={cn("tabular-nums text-gray", props.variant === "inline" ? "text-12 font-semibold" : "text-10 font-medium")}>{mmss(refreshRemaining())}</span>
         </Show>

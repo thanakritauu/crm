@@ -15,7 +15,7 @@ import { tierSystem } from "~/prototype/settings";
 import { Avatar } from "~/components/ui/avatar";
 import { takeFlash } from "~/lib/navigation";
 import { UnreadBadge } from "~/components/layout/notification-bell";
-import { IconBell, IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconSmartphone, IconTicket, IconUser } from "~/components/ui/icons";
+import { IconBell, IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser } from "~/components/ui/icons";
 
 /**
  * /:partner/profile — โปรไฟล์ + เมนูบัญชี (มี BottomNav)
@@ -42,7 +42,7 @@ const Icons = {
   history: () => <IconHistory size={16} />,
   coin: () => <IconCoins size={16} />,
   gift: () => <IconGift size={16} />,
-  link: () => <IconSmartphone size={16} />,
+  link: () => <IconLink size={16} />,
   globe: () => <img src={session.language === "en" ? "/images/figma/flag-en.png" : "/images/figma/flag-th.png"} alt="" width="16" height="16" class="rounded-full" />,
   gear: () => <IconSettings size={16} />,
   shield: () => <IconShield size={16} />,

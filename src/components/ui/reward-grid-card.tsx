@@ -57,7 +57,8 @@ export function RewardGridCard(props: {
             {coins() ? t("mis.use_coins", { coins: formatNumber(props.cost) }) : t("core.use_points", { points: formatNumber(props.cost) })}
           </p>
           <Show when={locked()}>
-            <p class="text-12 text-gray">{t(coins() ? "club.short_coins" : "club.short_points", { amount: formatNumber(short()) })}</p>
+            {/* "ขาดอีก x คะแนน/คอยน์" = แดงทุกที่ (DSL แจ้งเตือน = แดง · 2026-12-01) */}
+            <p class="text-12 text-error">{t(coins() ? "club.short_coins" : "club.short_points", { amount: formatNumber(short()) })}</p>
           </Show>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { PlatformTile } from "~/components/platform/platform-icon";
-import { IconCoins, IconSmartphone, IconTicket } from "~/components/ui/icons";
+import { IconCoins, IconLink, IconTicket } from "~/components/ui/icons";
 import { useI18n } from "~/lib/i18n";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
@@ -29,7 +29,7 @@ export function HomeConnectChip() {
         fallback={
           <>
             {/* ยังไม่เชื่อมเลย → ไอคอนมือถือเด้งเบาๆ ชวนกด (ปิดเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว · 2026-12-01) */}
-            <IconSmartphone size={16} class="shrink-0 motion-safe:animate-badge-nudge" />
+            <IconLink size={16} class="shrink-0 motion-safe:animate-badge-nudge" />
             <span class="truncate">{t("club.connect_chip")}</span>
           </>
         }

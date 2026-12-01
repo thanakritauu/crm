@@ -7,10 +7,10 @@
 export const overlayBackdrop =
   "fixed inset-0 z-modal bg-black/50 data-[expanded]:animate-in data-[closed]:animate-out data-[closed]:fade-out-0 data-[expanded]:fade-in-0";
 
-/** ชั้นจัดกึ่งกลางจอสำหรับ modal (เว้นขอบจอ 16) */
-export const overlayCenter = "fixed inset-0 z-modal flex items-center justify-center p-4";
+/** ชั้นจัดกึ่งกลางจอสำหรับ modal (เว้นขอบจอ 8 · เดิม 16 · 2026-12-01) */
+export const overlayCenter = "fixed inset-0 z-modal flex items-center justify-center p-2";
 
-/** กรอบ modal มาตรฐาน (Figma): กว้าง 343 · มุม 24 · พื้นขาว · เงา Card · อนิเมชันขยายเข้า/ออก — padding/gap ใส่ตามเนื้อหา */
+/** กรอบ modal มาตรฐาน: กว้าง 359 (เดิม Figma 343) · มุม 24 · พื้นขาว · เงา Card · อนิเมชันขยายเข้า/ออก — padding/gap ใส่ตามเนื้อหา */
 export const modalPanel =
   "flex w-modal max-w-full flex-col rounded-3xl bg-white shadow-card data-[expanded]:animate-content-show data-[closed]:animate-content-hide";
 

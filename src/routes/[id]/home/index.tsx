@@ -12,6 +12,7 @@ import { Avatar } from "~/components/ui/avatar";
 import { MissionGridCard } from "~/components/mission/mission-grid-card";
 import { MissionShortcutList } from "~/components/mission/mission-shortcut-card";
 import { compareMissions } from "~/components/mission/mission-status";
+import { connectMission } from "~/services/connect-mission";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { IconChevronRight } from "~/components/ui/icons";
@@ -87,6 +88,7 @@ export default function Home() {
     // สมาชิกใหม่เห็นเสมอ · คนอื่นเห็นครั้งเดียวต่อการเปิดแอป จนกว่าจะติ๊ก "ไม่ต้องแสดงอีก"
     setWelcome(!!location.state?.new_member || (session.isMember && shouldShowWelcome()));
     missionService.restore();
+    connectMission.restore();
   });
 
   // สินค้า 4 ใบ (ไม่รวมคูปอง และที่หมดเขตแล้ว) — หมด/ยังไม่เริ่ม แสดงป้ายทับรูป
@@ -146,8 +148,8 @@ export default function Home() {
                   <HomeConnectChip />
                 </div>
                 {/* รีเฟรช (คะแนน + คอยน์) · แจ้งเตือน — วง 32 ไอคอน 20 อยู่แถวเดียวกับปุ่มเชื่อมต่อ */}
-                <PlatformRefreshButton unit="all" size="sm" />
-                <NotificationBell size="sm" />
+                <PlatformRefreshButton unit="all" />
+                <NotificationBell />
               </div>
             </div>
           </div>
@@ -165,7 +167,7 @@ export default function Home() {
         <div class="mt-2 flex flex-col gap-6 px-4">
           <HomeQuickActions />
           {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · อยู่ใต้ทางลัด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
-          <Show when={ongoing().length}>
+          <Show when={ongoing().length || connectMission.visible()}>
             <section class="flex flex-col gap-2">
               <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
               <MissionShortcutList missions={ongoing()} />

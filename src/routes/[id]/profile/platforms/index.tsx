@@ -23,12 +23,14 @@ export default function OnlinePlatformConnection() {
   const enabled = () => platformService.list().filter((p) => p.is_enabled);
   const connected = () => enabled().filter((p) => p.status);
   // เชื่อมต่อสำเร็จแล้วกลับมาหน้านี้ → toast เขียวด้านล่าง 3 วินาที (2026-12-01)
-  const location = useLocation<{ connected?: string }>();
+  const location = useLocation<{ connected?: string; bonus?: number }>();
   const [toast, setToast] = createSignal<string>();
   onMount(() => {
-    const platform = takeFlash<{ connected?: string }>()?.connected ?? location.state?.connected;
+    const flash = takeFlash<{ connected?: string; bonus?: number }>() ?? location.state;
+    const platform = flash?.connected;
     if (!platform) return;
-    setToast(t("platform.connected_toast", { platform }));
+    // เชื่อมต่อแพลตฟอร์มแรก (ภารกิจสำคัญ) → บอกคอยน์ที่ได้ใน toast ด้วย
+    setToast(flash?.bonus ? t("platform.connected_bonus_toast", { platform, coins: flash.bonus }) : t("platform.connected_toast", { platform }));
     const timer = setTimeout(() => setToast(undefined), 3000);
     onCleanup(() => clearTimeout(timer));
   });

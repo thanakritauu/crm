@@ -1,3 +1,4 @@
+import { translate } from "~/lib/i18n";
 import { Show } from "solid-js";
 import { IconTicket } from "~/components/ui/icons";
 import { cn } from "~/lib/utils";
@@ -14,7 +15,11 @@ export function CouponDefaultCover(props: { discount?: string; class?: string; s
         <IconTicket size={props.size === "lg" ? 32 : 24} />
       </span>
       <Show when={props.discount}>
-        <span class={cn("font-semibold", props.size === "lg" ? "text-24" : "text-18")}>{props.discount}</span>
+        {/* "คูปองส่วนลด ฿5" — บอกว่าเป็นคูปองส่วนลด ไม่ใช่แค่ตัวเลข (คูปองที่แลกจากคะแนน · 2026-12-01) */}
+        <span class="flex flex-col items-center">
+          <span class={cn("font-medium", props.size === "lg" ? "text-16" : "text-14")}>{translate("coupon.discount_label")}</span>
+          <span class={cn("font-semibold", props.size === "lg" ? "text-24" : "text-18")}>{props.discount}</span>
+        </span>
       </Show>
     </div>
   );

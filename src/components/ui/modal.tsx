@@ -27,7 +27,8 @@ const ModalShell: ParentComponent<{ open: boolean; onOpenChange: (o: boolean) =>
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay class={overlayBackdrop} />
       <div class={overlayCenter}>
-        <AlertDialogPrimitive.Content class={cn(modalPanel, "items-center gap-6 p-6")}>
+        {/* padding ซ้ายขวา 16 บนล่าง 24 (เดิม 24 รอบ) — พื้นที่ข้อความ 327 (เดิม 295) ตกบรรทัดน้อยลง · 2026-12-01 */}
+        <AlertDialogPrimitive.Content class={cn(modalPanel, "items-center gap-6 px-4 py-6")}>
           {props.children}
         </AlertDialogPrimitive.Content>
       </div>

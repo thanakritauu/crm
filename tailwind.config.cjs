@@ -145,7 +145,7 @@ module.exports = {
     },
     extend: {
       width: {
-        modal: "343px", // ความกว้าง modal / dialog (Figma)
+        modal: "359px", // ความกว้าง modal / dialog — เว้นขอบจอ 8 (เดิม 343 · กว้างขึ้นให้ข้อความไม่ตกบรรทัดเกินไป · 2026-12-01)
       },
       maxWidth: {
         mobile: "375px", // คอลัมน์เนื้อหาขนาดจอมือถือ Figma

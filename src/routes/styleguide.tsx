@@ -8,6 +8,8 @@ import { Card } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Dialog } from "~/components/ui/dialog";
 import { EmptyData } from "~/components/ui/empty-data";
+import { ConnectMissionCard } from "~/components/mission/mission-shortcut-card";
+import { CouponDefaultCover } from "~/components/coupon/coupon-default-cover";
 import { InfoTabs } from "~/components/ui/info-tabs";
 import { Alert, FieldError, Input, Label } from "~/components/ui/input";
 import { AlertDialog, ConfirmModal, InfoBox, ResultModal } from "~/components/ui/modal";
@@ -142,7 +144,7 @@ const LAYERS: [string, string][] = [
   ["z-loading", "9999"],
 ];
 const SIZES: [string, string][] = [
-  ["w-modal", "343px · modal / dialog"],
+  ["w-modal", "359px · modal / dialog (เว้นขอบจอ 8)"],
   ["max-w-mobile", "375px · คอลัมน์เนื้อหาบนจอใหญ่"],
   ["max-w-tool", "960px · หน้าเครื่องมือ prototype"],
   ["max-w-docs", "1100px · หน้าเอกสาร"],
@@ -521,6 +523,14 @@ export default function StyleGuide() {
                 </div>
               </div>
             </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-12 font-semibold text-gray">ภารกิจสำคัญ (การ์ดแรกในหน้าแรก จนกว่าจะเชื่อมต่อ 1 แพลตฟอร์ม) — ป้ายแดง · ไอคอนเชื่อมต่อ = โซ่</span>
+              <ConnectMissionCard />
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-12 font-semibold text-gray">ปกคูปองที่ไม่มีรูป (แลกจากคะแนน) — "คูปองส่วนลด" + มูลค่า</span>
+              <CouponDefaultCover discount="฿5" class="h-32 rounded-2xl" />
+            </div>
             <EmptyData class="md:col-span-2" icon={IconTicket} title="ยังไม่มีคูปอง" description="แลกคะแนนเป็นคูปองได้ที่หน้ารางวัล" action={{ label: "ไปหน้ารางวัล", href: "/styleguide#content" }} />
           </div>
         </Section>
@@ -552,7 +562,7 @@ export default function StyleGuide() {
         <Section
           id="overlay"
           title="10. Popup · Sheet"
-          note="ResultModal / AlertDialog / ConfirmModal: กว้าง 343 มุม 24 padding 24 · วงไอคอน 48 ทุกอัน · สีไอคอน 3 ความหมาย: เขียว = สำเร็จ · เหลือง = แจ้งเตือน/ข้อมูล/ยืนยันทั่วไป (ค่าเริ่มต้น) · แดง = ไม่สำเร็จ/ไม่พอ/ยืนยันการลบหรือยกเลิก (destructive) · ได้รับคะแนน/คอยน์ = ไอคอน P / C (prop unit) · ห้ามใส่สีที่ icon (lint POPUP_ICON_COLOR) · Sheet มุมบน 24"
+          note="ResultModal / AlertDialog / ConfirmModal: กว้าง 359 (เว้นขอบจอ 8) มุม 24 padding ซ้ายขวา 16 บนล่าง 24 · วงไอคอน 48 ทุกอัน · สีไอคอน 3 ความหมาย: เขียว = สำเร็จ · เหลือง = แจ้งเตือน/ข้อมูล/ยืนยันทั่วไป (ค่าเริ่มต้น) · แดง = ไม่สำเร็จ/ไม่พอ/ยืนยันการลบหรือยกเลิก (destructive) · ได้รับคะแนน/คอยน์ = ไอคอน P / C (prop unit) · ห้ามใส่สีที่ icon (lint POPUP_ICON_COLOR) · Sheet มุมบน 24"
         >
           <div class="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setOpen("success")}>

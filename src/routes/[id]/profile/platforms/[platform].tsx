@@ -16,6 +16,7 @@ import { normalizePlatform, platformService, type PlatformQuestion } from "~/ser
 import { useMemberOnly } from "~/lib/member-gate";
 import { IconInfo } from "~/components/ui/icons";
 import { useBackWith, useGoBack } from "~/lib/navigation";
+import { connectMission } from "~/services/connect-mission";
 
 /**
  * /:partner/online-platform-connection/question-answer/:platform — ยืนยันบัญชีแพลตฟอร์มด้วยหมายเลขคำสั่งซื้อ
@@ -44,7 +45,10 @@ export default function PlatformQuestionAnswer() {
   const params = useParams();
   const goBack = useGoBack();
   const backWith = useBackWith();
-  onMount(restorePlatformState);
+  onMount(() => {
+    restorePlatformState();
+    connectMission.restore();
+  });
 
   const key = () => normalizePlatform(params.platform);
   const platform = createMemo(() => (key() ? platformService.get(key()!) : undefined));
@@ -100,7 +104,10 @@ export default function PlatformQuestionAnswer() {
   };
 
   /** เชื่อมต่อสำเร็จ: แจ้งเตือน + modal สำเร็จ (เว็บจริง) */
+  let bonusCoins = 0;
   const onBound = () => {
+    // ภารกิจสำคัญ: เชื่อมต่อแพลตฟอร์มแรก → +10 คอยน์ (ครั้งเดียว)
+    bonusCoins = connectMission.claim();
     sessionActions.pushNotification({ key: "seed_platform_connected", params: { platform: name() }, type: "other", icon: "bell", link: "profile/platforms" });
     setSuccess(true);
   };
@@ -347,7 +354,7 @@ export default function PlatformQuestionAnswer() {
         onButton={() => {
           resetToStep1();
           // กลับหน้ารายการพร้อม toast "เชื่อมต่อบัญชี … เรียบร้อยแล้ว" ด้านล่าง (2026-12-01)
-          backWith("profile/platforms", { connected: name() });
+          backWith("profile/platforms", { connected: name(), bonus: bonusCoins });
         }}
       />
     </div>

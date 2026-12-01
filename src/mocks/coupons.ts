@@ -32,11 +32,11 @@ export const COUPON_CODE_VALID_MINUTES = 10;
 /** อายุรหัสใช้คูปองหน้าร้าน (นาที) — ต้นฉบับมาจาก code_settings ของแคตตาล็อก */
 export const COUPON_CODE_EXPIRE_MINUTES = 15;
 
-/** คูปองที่แลกได้ (หน้า /coupon) */
+/** คูปองที่แลกได้ (หน้า /coupon) — ชื่อขึ้นต้นด้วย "คูปอง" ทุกใบ (2026-12-01) */
 export const couponCatalog: Coupon[] = [
-  { id: "c-101", title: "ส่วนลด 15% ทุกรายการ", discount: "-15%", description: "ใช้ได้ที่ Charmiss Official Store บน Shopee", code: "", points: 200, expires_at: "2026-12-31", status: "available", cover: ["#FCD6E2", "#F1336E"], conditions: ["ขั้นต่ำ 500 บาท", "ใช้ได้ 1 ครั้ง"], image: "/images/missions/m01.jpg" },
-  { id: "c-102", title: "ลด 100 บาท", discount: "฿100", description: "ใช้ได้ที่หน้าร้าน Charmiss ทุกสาขา", code: "", points: 300, expires_at: "2026-12-31", status: "available", cover: ["#FFE9CC", "#FF9300"], conditions: ["ขั้นต่ำ 799 บาท"], image: "/images/missions/m02.jpg" },
-  { id: "c-103", title: "ส่งฟรี", discount: "FREE", description: "ส่งฟรีไม่มีขั้นต่ำ บน Lazada", code: "", points: 80, expires_at: "2026-11-30", status: "available", cover: ["#E4DCFF", "#7650FF"], conditions: ["ใช้ได้ 1 ครั้ง"], image: "/images/missions/m15.png" },
+  { id: "c-101", title: "คูปองส่วนลด 15% ทุกรายการ", discount: "-15%", description: "ใช้ได้ที่ Charmiss Official Store บน Shopee", code: "", points: 200, expires_at: "2026-12-31", status: "available", cover: ["#FCD6E2", "#F1336E"], conditions: ["ขั้นต่ำ 500 บาท", "ใช้ได้ 1 ครั้ง"], image: "/images/missions/m01.jpg" },
+  { id: "c-102", title: "คูปองลด 100 บาท", discount: "฿100", description: "ใช้ได้ที่หน้าร้าน Charmiss ทุกสาขา", code: "", points: 300, expires_at: "2026-12-31", status: "available", cover: ["#FFE9CC", "#FF9300"], conditions: ["ขั้นต่ำ 799 บาท"], image: "/images/missions/m02.jpg" },
+  { id: "c-103", title: "คูปองส่งฟรี", discount: "FREE", description: "ส่งฟรีไม่มีขั้นต่ำ บน Lazada", code: "", points: 80, expires_at: "2026-11-30", status: "available", cover: ["#E4DCFF", "#7650FF"], conditions: ["ใช้ได้ 1 ครั้ง"], image: "/images/missions/m15.png" },
 ];
 
 /** คูปองของฉัน (หน้า /coupon/my-coupons) */

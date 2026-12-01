@@ -22,7 +22,7 @@ import { PlatformTile } from "~/components/platform/platform-icon";
 import { missionCollectKey } from "~/components/mission/mission-status";
 import { cardClass } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
-import { IconCamera, IconEdit, IconReceipt, IconRefresh, IconScanner, IconSmartphone } from "~/components/ui/icons";
+import { IconCamera, IconEdit, IconReceipt, IconRefresh, IconScanner, IconLink } from "~/components/ui/icons";
 
 /**
  * /:partner/point-collection — สะสมคะแนน (Figma "Earn Point" 589:3670)
@@ -43,7 +43,7 @@ type Method = "platform" | "photo" | "scan" | "receipt" | "code" | "missions";
 /** title = key คำแปล */
 /** การ์ดแรก = เชื่อมต่อแพลตฟอร์มออนไลน์ (คู่กับถ่ายรูปใบเสร็จ) — ไม่แสดงในโหมดภารกิจ */
 const methods: { id: Method; title: string; icon: typeof IconCamera }[] = [
-  { id: "platform", title: "platform.connect_platform", icon: IconSmartphone }, // ไอคอนเดียวกับเมนูในโปรไฟล์
+  { id: "platform", title: "platform.connect_platform", icon: IconLink }, // ไอคอนเดียวกับเมนูในโปรไฟล์
   { id: "photo", title: "core.method_photo", icon: IconCamera },
   { id: "scan", title: "core.method_scan", icon: IconScanner },
   { id: "receipt", title: "core.method_receipt", icon: IconReceipt },
