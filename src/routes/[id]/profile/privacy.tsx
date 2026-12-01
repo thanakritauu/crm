@@ -41,7 +41,7 @@ export default function Policy() {
       {/* ปุ่มลอยล่างแบบเดียวทั้งเว็บ (BottomActionBar · 2026-11-28) */}
       <BottomActionBarSpacer />
       <BottomActionBar>
-        <Button size="block" disabled={!read()} onClick={() => navigate(to("home"))}>
+        <Button size="block" disabled={!read()} onClick={() => navigate(to("home"), { state: { toast: "consent" } })}>
           {t("common.accept")}
         </Button>
       </BottomActionBar>

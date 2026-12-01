@@ -6,6 +6,7 @@ import { Card } from "~/components/ui/card";
 import { IconInfo } from "~/components/ui/icons";
 import { ConfirmModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
+import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
 import { requireMember } from "~/lib/member-gate";
 import { usePartnerPath } from "~/lib/theme";
@@ -21,6 +22,7 @@ import { platformService, type PlatformItem } from "~/services/platform-service"
  *   ("ไม่ต้องการ" | "ยกเลิกเชื่อมต่อ") → ยกเลิก → การ์ดกลับเป็นยังไม่เชื่อมต่อ (ไม่มี modal สำเร็จ) · เชื่อมต่อใหม่ได้ด้วยหมายเลขคำสั่งซื้อใหม่
  */
 export function PlatformConnectList(props: { class?: string }) {
+  const [toast, setToast] = createSignal<string>();
   const { t } = useI18n();
   const to = usePartnerPath();
   const navigate = useNavigate();
@@ -47,6 +49,9 @@ export function PlatformConnectList(props: { class?: string }) {
     await delay(500);
     platformService.unbind(target.platform);
     setLoading(false);
+    // toast ยืนยันว่ายกเลิกแล้ว (คู่กับ toast ตอนเชื่อมต่อสำเร็จ · 2026-12-01)
+    setToast(t("platform.unbound_toast", { platform: target.display_name }));
+    setTimeout(() => setToast(undefined), 3000);
   };
 
   return (
@@ -104,6 +109,8 @@ export function PlatformConnectList(props: { class?: string }) {
         confirmText={t("platform.unbind")}
         onConfirm={confirmUnbind}
       />
+      {/* หน้าเชื่อมต่อแพลตฟอร์มไม่มีแถบล่าง → ลอยเหนือขอบล่าง 32 */}
+      <Toast text={toast()} position="page" />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { A } from "@solidjs/router";
 import { createSignal, Show } from "solid-js";
 import { buttonVariants } from "~/components/ui/button";
 import { Avatar } from "~/components/ui/avatar";
-import { ResultModal } from "~/components/ui/modal";
+import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
@@ -45,7 +45,10 @@ export function MemberCard() {
       <div class="flex flex-col">
         <div class="flex items-center gap-1">
           <p class="text-14 font-semibold text-white">{t("component.card_member.total_points")}</p>
-          <button type="button" class="hit-area" aria-label={t("core.refresh_points")} onClick={() => setRefreshed(true)}>
+          <button type="button" class="hit-area" aria-label={t("core.refresh_points")} onClick={() => {
+            setRefreshed(true);
+            setTimeout(() => setRefreshed(false), 3000);
+          }}>
             <IconRefresh size={12} class="text-white" />
           </button>
         </div>
@@ -69,13 +72,8 @@ export function MemberCard() {
           </Show>
         </div>
       </div>
-      <ResultModal
-        open={refreshed()}
-        onOpenChange={setRefreshed}
-        unit="points"
-        title={t("dialog.refresh_point.points_is_now")}
-        description={t("core.total_points_amount", { points: formatNumber(session.customer.points) })}
-      />
+      {/* อัปเดตแล้วไม่มีอะไรใหม่ → toast แทน popup (2026-12-01) */}
+      <Toast text={refreshed() ? t("dialog.refresh_point.points_is_now") : undefined} />
     </div>
   );
 }

@@ -37,7 +37,7 @@ export default function OnlinePlatformConnection() {
       {/* Figma Connect_SelectPlatform (589:6122): ย้อนกลับ + หัวข้อ 18/700, กล่องแนะนำ, การ์ดแพลตฟอร์ม */}
       {/* ปุ่มรีเฟรชมุมขวา (ผลแบบหน้าเชื่อมต่อแพลตฟอร์มเดิม) — มีที่หน้าสะสมคะแนนด้วย (2026-11-25) */}
       {/* หัวชมพู ชื่อกึ่งกลาง — หน้ารายการ/หน้าหลักใช้หัวชมพู (DSL หัวหน้า 2026-11-28) */}
-      <PageHeader tone="primary" align="center" title={t("platform.connect_platform")} backTo="profile" right={<PlatformRefreshButton />} />
+      <PageHeader tone="primary" align="center" title={t("platform.connect_platform")} backTo="profile" right={<PlatformRefreshButton toastPosition="page" />} />
       <div class="px-4 pt-4">
         {/* กรอบม่วง: สถานะ + คำแนะนำ — ยังไม่เชื่อมเลย = "ยังไม่ได้เชื่อมต่อแพลตฟอร์ม" · เชื่อมแล้ว = "เชื่อมต่อแล้ว: Shopee, LINE"
             เชื่อม 1 แพลตฟอร์มก็ถือว่าเรียบร้อย — ไม่แสดง "x จาก 4" (เจ้าของกำหนด 2026-12-01) */}

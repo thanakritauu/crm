@@ -16,6 +16,7 @@ import { session } from "~/lib/session";
 import { missionService } from "~/services/mission-service";
 import { cardClass } from "~/components/ui/card";
 import { SortSheet } from "~/components/ui/sort-sheet";
+import { compareMissions } from "~/components/mission/mission-status";
 import { IconChevronRight, IconSort, IconMission } from "~/components/ui/icons";
 
 /**
@@ -29,7 +30,6 @@ import { IconChevronRight, IconSort, IconMission } from "~/components/ui/icons";
 type TabType = 1 | 2 | 3;
 type SortType = "" | "new" | "mission_success";
 
-const STATUS_ORDER: Record<string, number> = { not_started: 0, in_progress: 1, completed: 2, expired: 3 };
 
 export default function MissionList() {
   const { t } = useI18n();
@@ -50,7 +50,7 @@ export default function MissionList() {
     if (tab() === 2) list = list.filter((m) => m.status === "in_progress");
     if (tab() === 3) list = list.filter((m) => m.status === "completed");
     // ค่าเริ่มต้น: เรียงตามสถานะก่อน — ยังไม่ได้เริ่ม · กำลังทำ · สำเร็จ · หมดเวลา (ตัดสินใจ 2026-11-25) แล้วใหม่ล่าสุดในกลุ่มเดียวกัน
-    if (sort() === "new") list = [...list].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.start_date.localeCompare(a.start_date));
+    if (sort() === "new") list = [...list].sort(compareMissions);
     if (sort() === "mission_success") list = [...list].sort((a, b) => Number(b.status === "completed") - Number(a.status === "completed"));
     return list;
   });

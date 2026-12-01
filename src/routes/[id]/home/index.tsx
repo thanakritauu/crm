@@ -11,10 +11,12 @@ import { BalanceSplit } from "~/components/ui/balance-bar";
 import { Avatar } from "~/components/ui/avatar";
 import { MissionGridCard } from "~/components/mission/mission-grid-card";
 import { MissionShortcutList } from "~/components/mission/mission-shortcut-card";
+import { compareMissions } from "~/components/mission/mission-status";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { IconChevronRight } from "~/components/ui/icons";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
+import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
@@ -67,12 +69,20 @@ export default function Home() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const navigate = useNavigate();
-  const location = useLocation<{ new_member?: boolean }>();
+  const location = useLocation<{ new_member?: boolean; toast?: "consent" }>();
   const [welcome, setWelcome] = createSignal(false);
   // ทดลองดีไซน์ (2026-11-26): พื้นชมพูเข้ม + การ์ดขาว — สลับได้จากเมนู prototype
   const isDark = () => homeDark();
   // การ์ดยอดหน้าแรก = คะแนนอย่างเดียว (คอยน์ไม่แสดงหน้าแรก · เจ้าของกำหนด 2026-12-01) · ระดับสมาชิกอยู่ขวาในการ์ดเดียวกัน
   const tierInCard = () => tierSystem() && showTierCard();
+  // toast ที่ส่งมาจากหน้าอื่น (เช่น ยอมรับนโยบายความเป็นส่วนตัว → "บันทึกการยินยอมแล้ว") 3 วินาที (2026-12-01)
+  const [toast, setToast] = createSignal<string>();
+  onMount(() => {
+    if (location.state?.toast === "consent") {
+      setToast(t("privacy.consent_saved_toast"));
+      setTimeout(() => setToast(undefined), 3000);
+    }
+  });
   onMount(() => {
     // สมาชิกใหม่เห็นเสมอ · คนอื่นเห็นครั้งเดียวต่อการเปิดแอป จนกว่าจะติ๊ก "ไม่ต้องแสดงอีก"
     setWelcome(!!location.state?.new_member || (session.isMember && shouldShowWelcome()));
@@ -90,14 +100,14 @@ export default function Home() {
     const st = privilegeState(p);
     return st === "out_of_stock" ? t("common.stock_out_overlay") : st === "not_started" ? t("priv.starts_on", { date: formatDate(p.redeem_start) }) : undefined;
   };
-  // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production)
-  const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress"));
+  // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production) · ลำดับเดียวกับหน้าภารกิจ (compareMissions)
+  const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress").sort(compareMissions));
   // ส่วน "ภารกิจ" ด้านล่าง: ภารกิจที่ยังไม่ได้เริ่ม (ใหม่สุดก่อน 2 ใบ) — ที่กำลังทำแสดงเป็นการ์ดทางลัดด้านบนแล้ว ไม่ซ้ำกัน (เจ้าของเลือก 2026-12-01)
   const missions = createMemo(() =>
     missionService
       .list()
       .filter((m) => m.status === "not_started")
-      .sort((a, b) => b.start_date.localeCompare(a.start_date))
+      .sort(compareMissions)
       .slice(0, 2),
   );
 
@@ -151,7 +161,8 @@ export default function Home() {
           </div>
         </div>
         {/* ทางลัด 2 อัน บรรทัดเดียว (คูปองของฉัน · แลกคะแนนเป็นคูปอง) — เชื่อมต่อแพลตฟอร์มเป็นปุ่มใต้ชื่อ (2026-12-01) */}
-        <div class="mt-4 flex flex-col gap-4 px-4">
+        {/* แถบทางลัดห่างก้อนชมพู 8 (เดิม 16) ให้รู้สึกเป็นกลุ่มเดียวกับยอดคะแนน · ส่วนถัดไปห่าง 16 ตามเดิม (2026-12-01) */}
+        <div class="mt-2 flex flex-col gap-4 px-4">
           <HomeQuickActions />
           {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · อยู่ใต้ทางลัด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
           <Show when={ongoing().length}>
@@ -217,6 +228,7 @@ export default function Home() {
 
       {/* popup ต้อนรับ (Figma Popup welcome 1346:5123): รูป + X · ☐ ไม่ต้องแสดงอีก · ปิดหน้าต่างนี้ */}
       <WelcomePopup open={welcome()} onClose={() => setWelcome(false)} />
+      <Toast text={toast()} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { createSignal, onMount, Show } from "solid-js";
 import { IconRefresh } from "~/components/ui/icons";
 import { ResultModal } from "~/components/ui/modal";
+import { Toast } from "~/components/ui/toast";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
@@ -72,7 +73,13 @@ const mmss = (ms: number) => {
   const sec = Math.ceil(ms / 1000);
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 };
-export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline"; size?: "sm" }) {
+export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline"; size?: "sm"; toastPosition?: "nav" | "page" }) {
+  // ไม่มีอะไรใหม่ (เป็นปัจจุบันแล้ว) → toast แทน popup · ได้คะแนนใหม่ / ยังไม่เชื่อมต่อ → popup เหมือนเดิม (2026-12-01)
+  const [toast, setToast] = createSignal<string>();
+  const showToast = (text: string) => {
+    setToast(text);
+    setTimeout(() => setToast(undefined), 3000);
+  };
   const { t } = useI18n();
   const [loading, setLoading] = createSignal(false);
   const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string } | null>(null);
@@ -91,14 +98,15 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
     // เริ่มนับถอยหลัง 5 นาที (ใช้ร่วมทุกปุ่มอัปเดต)
     startCooldown();
     // หัวข้อผลลัพธ์แยกตามจุดที่กด: คอยน์ (หน้าแรก) · คะแนน (หน้าแรก) · หัวหน้าเชื่อมต่อแพลตฟอร์ม
-    if (coins()) return setResult({ variant: "success", title: t("club.coins_is_now"), description: t("mis.coins_amount", { coins: formatNumber(session.customer.coins) }) });
+    if (coins()) return showToast(t("club.coins_is_now"));
     // ปุ่มเดียวหน้าแรก: อัปเดตทั้งคะแนน (จากแพลตฟอร์ม) และคอยน์ พร้อมกัน
     if (props.unit === "all") {
       const r = earnService.syncPlatforms();
+      if (r.status !== "success") return showToast(t("club.balances_up_to_date"));
       const balances = t("club.balances_now", { points: formatNumber(session.customer.points), coins: formatNumber(session.customer.coins) });
       return setResult({
         variant: "success",
-        title: r.status === "success" ? `${t("club.balances_updated")}\n${t("dialog.refresh_point.you_received")} ${t("core.points_amount", { points: r.points })}` : t("club.balances_up_to_date"),
+        title: `${t("club.balances_updated")}\n${t("dialog.refresh_point.you_received")} ${t("core.points_amount", { points: r.points })}`,
         description: balances,
       });
     }
@@ -109,8 +117,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
       return home
         ? setResult({ variant: "success", title: t("club.points_is_now"), description: `${total}\n${t("club.connect_for_auto_points")}` })
         : setResult({ variant: "error", title: t("core.platform_not_connected_title"), description: t("core.platform_not_connected_desc") });
-    if (r.status === "up_to_date")
-      return setResult({ variant: "success", title: home ? t("club.points_is_now") : t("club.no_new_platform_orders"), description: total });
+    if (r.status === "up_to_date") return showToast(home ? t("club.points_is_now") : t("club.no_new_platform_orders"));
     setResult({
       variant: "success",
       title: home
@@ -149,7 +156,8 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
       >
         {/* ระหว่างนับถอยหลัง: แสดงเวลาที่เหลือแทนไอคอน */}
         <Show when={waiting()} fallback={<IconRefresh size={props.variant === "inline" ? 16 : props.size === "sm" ? 20 : 24} />}>
-          <span class="text-12 font-semibold tabular-nums text-gray">{mmss(refreshRemaining())}</span>
+          {/* ในวงกลม = 10/Medium (เล็กลงไม่ล้นวง 32 · 2026-12-01) · แบบในบรรทัด = 12 */}
+          <span class={cn("tabular-nums text-gray", props.variant === "inline" ? "text-12 font-semibold" : "text-10 font-medium")}>{mmss(refreshRemaining())}</span>
         </Show>
       </button>
       <ResultModal
@@ -160,6 +168,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         title={result()?.title ?? ""}
         description={result()?.description}
       />
+      <Toast text={toast()} position={props.toastPosition} />
     </>
   );
 }

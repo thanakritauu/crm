@@ -5,6 +5,10 @@ import type { Translate } from "~/lib/i18n";
  * ป้ายสถานะบนการ์ด (ต้นฉบับ: t.track = mission_complete / inprogress / have_not_start → common.<track>)
  * และสีพื้นป้ายตาม track
  */
+/** ลำดับภารกิจแบบเดียวทั้งแอป (หน้าภารกิจ "ใหม่ล่าสุด" + หน้าแรก): ยังไม่เริ่ม → กำลังทำ → สำเร็จ → หมดเวลา แล้วเริ่มใหม่สุดก่อน (2026-12-01) */
+const STATUS_ORDER: Record<string, number> = { not_started: 0, in_progress: 1, completed: 2, expired: 3 };
+export const compareMissions = (a: Mission, b: Mission) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.start_date.localeCompare(a.start_date);
+
 export function missionTrack(m: Mission): { key: string; class: string } | undefined {
   if (m.status === "completed") return { key: "common.mission_complete", class: "bg-success" };
   if (m.status === "in_progress") return { key: "common.inprogress", class: "bg-secondary" }; // กำลังทำ = ม่วง (เหลืองส้มสงวนให้คอยน์ · DSL 2026-11-28)

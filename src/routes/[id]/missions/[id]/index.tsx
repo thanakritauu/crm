@@ -382,8 +382,9 @@ function MissionProgressCard(props: { mission: Mission }) {
           {shown()}/{m().target} {unit()}
         </span>
       </div>
-      <div class={`h-2 w-full overflow-hidden rounded-full ${done() ? "bg-success-surface" : "bg-warning-surface"}`}>
-        <div class={`h-2 rounded-full ${done() ? "bg-success-bright" : "bg-teriary"}`} style={{ width: `${pct()}%` }} />
+      {/* แถบความคืบหน้า = รางเทา + แถบเหลืองเสมอ ทุกสถานะ รวมตอนครบแล้ว (DSL 2026-12-01 · เดิมรางเหลืองอ่อน/ครบแล้วเขียว) */}
+      <div class="h-2 w-full overflow-hidden rounded-full bg-surface-gray">
+        <div class="h-2 rounded-full bg-teriary" style={{ width: `${pct()}%` }} />
       </div>
       {/* สำเร็จแล้ว/ครบแล้ว: ✓ "ภารกิจสำเร็จ · ได้รับ 30 คอยน์" · สะสมคอยน์แบบมีจำนวนครั้ง = "สะสมครบ 5 ครั้งแล้ว" */}
       <Show

@@ -13,6 +13,7 @@ import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { pendingRegister } from "~/lib/pending-register";
 import { IconInfo } from "~/components/ui/icons";
+import { Toast } from "~/components/ui/toast";
 
 /**
  * /:partner/verify-by-phone?action=merge|register|signin|change_phone — ยืนยันตัวตนด้วยเบอร์โทร + OTP
@@ -111,6 +112,15 @@ export default function VerifyByPhone() {
     otpRequestedAt = Date.now();
     setRefCode(Math.random().toString(36).slice(2, 6).toUpperCase());
     startCountdown();
+  };
+
+  // กด "ขอรหัสอีกครั้ง" → toast ยืนยันว่าส่งแล้ว (เบอร์แบบซ่อน 4 ตัวท้ายเหมือนบรรทัดด้านบน) · ส่งไม่สำเร็จยังเป็น popup (2026-12-01)
+  const [toast, setToast] = createSignal<string>();
+  const resendOtp = () => {
+    requestOtp();
+    if (!refCode()) return;
+    setToast(t("otp.resent_toast", { phone: `${phone().slice(0, 3)} ${phone().slice(3, 6)} xxxx` }));
+    setTimeout(() => setToast(undefined), 3000);
   };
 
   const countdownText = () => {
@@ -303,7 +313,7 @@ export default function VerifyByPhone() {
                 }
               >
                 <div class="text-center">
-                  <button class="hit-area text-primary underline" type="button" onClick={requestOtp}>
+                  <button class="hit-area text-primary underline" type="button" onClick={resendOtp}>
                     {t("otp.request_again")}
                   </button>
                 </div>
@@ -345,6 +355,8 @@ export default function VerifyByPhone() {
         onConfirm={completeSuccess}
         onCancel={() => navigate(isGuest() ? to("home") : to("welcome"), { replace: true })}
       />
+      {/* ลอยเหนือแถบปุ่มล่าง (BottomActionBar) */}
+      <Toast text={toast()} />
     </div>
   );
 }

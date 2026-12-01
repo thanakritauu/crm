@@ -49,6 +49,7 @@ module.exports = {
       16: ["16px", { lineHeight: "1.5" }], // Header 16/Bold, 16/Semi
       14: ["14px", { lineHeight: "1.5" }], // Header 14/Bold, Semi, Med · Body 14/Reg
       12: ["12px", { lineHeight: "1.5" }], // Body 12/Semi, 12/Reg
+      10: ["10px", { lineHeight: "1.5" }], // เฉพาะตัวเลขนับถอยหลังในปุ่มไอคอนวงกลม (รีเฟรช) — ห้ามใช้กับข้อความทั่วไป (2026-12-01)
     },
     // ใช้ได้ 3 น้ำหนัก: Regular = ข้อความทั่วไป (พื้นฐานที่ body), Medium = แท็บ/badge/ป้ายกำกับ, Semibold = หัวข้อ · ไม่มี Bold
     fontWeight: {
