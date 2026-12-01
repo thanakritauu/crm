@@ -12,7 +12,7 @@ import { isCoinWallet, missionTrack } from "./mission-status";
 /**
  * ทางลัดภารกิจที่กำลังทำ (หน้าแรก ใต้เมนูทางลัด · ตาม production club.charmiss.co/charmiss/home · 2026-12-01)
  * production: การ์ดขาว มุม 16 สูง 125 padding 16 · รูป 93 มุม 16 ซ้าย · ชื่อ 14/Semi 1 บรรทัด · รายละเอียด 12 เทา 1 บรรทัด · แถบความคืบหน้า + "0/1"
- * ที่นี่: padding 8 · รูป 80 มุม 8 (ฐาน 8 · มุมซ้อนตาม DSL) · ตัวเลขความคืบหน้าสีดำ (DSL) · หลายภารกิจ = เลื่อนแนวนอน การ์ดกว้างเกือบเต็ม ให้เห็นใบถัดไปนิดหนึ่ง · ภารกิจเดียว = เต็มกว้าง
+ * ที่นี่: padding 8 · รูป 80 มุม 8 (ฐาน 8 · มุมซ้อนตาม DSL) · ตัวเลขความคืบหน้าสีดำ (DSL) · หลายภารกิจ = เลื่อนแนวนอน การ์ดกว้าง 100% − 16 (เห็นใบถัดไป ~24px พอรู้ว่าเลื่อนได้ · ชิดซ้ายเมื่อเลื่อน) · ภารกิจเดียว = เต็มกว้าง
  * แสดงเฉพาะเมื่อมีภารกิจ "กำลังทำ" (ไม่มี = ไม่แสดงอะไร)
  */
 export function MissionShortcutCard(props: { mission: Mission; class?: string }) {
@@ -59,7 +59,7 @@ export function MissionShortcutList(props: { missions: Mission[] }) {
             {/* py-2 เผื่อเงาการ์ดไม่ถูกตัด · -my-2 หักออก ให้ระยะหัวข้อ→การ์ด = 8 เท่าส่วนอื่น (DSL 2026-12-01) */}
       <div class={cn(many() && "hide-scrollbar -mx-4 -my-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 py-2")}>
         <For each={props.missions}>
-          {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-32px)] shrink-0 snap-center")} />}
+          {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4")} />}
         </For>
       </div>
     </Show>
