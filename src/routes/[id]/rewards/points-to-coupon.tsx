@@ -99,7 +99,7 @@ export default function ExchangePointPage() {
     setValue(balance() < cfg.min_points_per_redemption ? "" : amount() > balance() ? String(cfg.min_points_per_redemption) : value());
   };
 
-  const goCoupons = () => navigate(to("wallet/coupons"));
+  const goCoupons = () => navigate(to("rewards?type=mine"));
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">

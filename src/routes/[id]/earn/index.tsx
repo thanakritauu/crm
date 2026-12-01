@@ -184,8 +184,11 @@ export default function EarnPoint() {
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && choose("platform")}
             class={cn(cardClass, "relative flex w-full cursor-pointer flex-col items-center gap-4 p-4 text-center transition active:scale-[0.98]")}
           >
-            {/* ป้ายมุมซ้ายบน "แนะนำ" — ทรงเดียวกับป้ายสถานะบนการ์ดภารกิจ (rounded-r-lg rounded-tl-2xl) · แดงตาม DSL (2026-11-28) */}
+            {/* ป้ายมุมซ้ายบน "แนะนำ" — ทรงเดียวกับป้ายสถานะบนการ์ดภารกิจ (rounded-r-lg rounded-tl-2xl) · แดงตาม DSL (2026-11-28)
+                แสดงเฉพาะตอนยังไม่เชื่อมเลย — เชื่อม 1 แพลตฟอร์มก็ถือว่าเรียบร้อย (2026-12-01) */}
+            <Show when={!enabledPlatforms().some((p) => p.status)}>
             <span class="absolute left-0 top-0 rounded-r-lg rounded-tl-2xl bg-error px-2 py-1 text-12 font-medium text-white">{t("club.connect_hero_badge")}</span>
+            </Show>
             {/* แถวไอคอนแพลตฟอร์ม 40 บนสุด (ถูกเขียว = เชื่อมแล้ว) · หัวข้อ 14/Medium ด้านล่าง · กึ่งกลางทั้งหมด · ไม่มีปุ่ม — ทั้งการ์ดกดได้ (2026-11-27) */}
             <div class="flex items-center justify-center gap-2">
               <For each={enabledPlatforms()}>{(p) => <PlatformTile platform={p} connected={!!p.status} size={40} />}</For>

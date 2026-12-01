@@ -17,12 +17,13 @@ export function PlatformIcon(props: { platform: PlatformConfig; disabled?: boole
  * ไอคอนแพลตฟอร์มขนาดคงที่ + ป้ายถูกสีเขียวมุมขวาล่างเมื่อเชื่อมต่อแล้ว (2026-11-27)
  * ใช้ชุดเดียวกันทั้งการ์ดชวนเชื่อม (หน้าสะสมคะแนน · size 32) และรายการหน้าเชื่อมต่อแพลตฟอร์ม (size 40) ให้สองหน้าดูเป็นเรื่องเดียวกัน
  */
-export function PlatformTile(props: { platform: PlatformConfig; connected?: boolean; size?: 32 | 40 }) {
+export function PlatformTile(props: { platform: PlatformConfig; connected?: boolean; size?: 20 | 32 | 40 }) {
+  const small = () => props.size === 20;
   return (
-    <span class={cn("relative block shrink-0", props.size === 32 ? "size-8" : "size-10")}>
-      <PlatformIcon platform={props.platform} />
+    <span class={cn("relative block shrink-0", small() ? "size-5" : props.size === 32 ? "size-8" : "size-10")}>
+      <PlatformIcon platform={props.platform} class={small() ? "rounded-lg" : undefined} />
       {props.connected && (
-        <span class="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border-2 border-white bg-success">
+        <span class={cn("absolute flex items-center justify-center rounded-full border-2 border-white bg-success", small() ? "-bottom-1 -right-1 size-3 border" : "-bottom-1 -right-1 size-4")}>
           <svg viewBox="0 0 12 12" class="size-2" fill="none" aria-hidden="true">
             <path d="M2.5 6.2 5 8.5l4.5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>

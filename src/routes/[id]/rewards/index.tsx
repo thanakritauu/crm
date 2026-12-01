@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from "@solidjs/router";
+import { useSearchParams } from "@solidjs/router";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { PageHeader } from "~/components/layout/page-header";
@@ -18,29 +18,26 @@ import type { Privilege } from "~/mocks/privileges";
 import { privilegeService, type PrivilegeSort } from "~/services/privilege-service";
 import { rewardService } from "~/services/reward-service";
 import { CouponCatalog } from "~/views/coupon-catalog";
+import { MyCoupons } from "~/views/my-coupons";
 
 /**
- * /:partner/rewards — แลกรางวัล (แท็บในแถบล่าง) — ทุกอย่างที่แลกด้วยคะแนน
- * ?type=products (ค่าเริ่มต้น) | coupons · ?type=mine (URL เดิม) → /wallet/coupons
+ * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง · เดิมชื่อ "แลกรางวัล" — เปลี่ยน 2026-12-01)
+ * ?type=products (ค่าเริ่มต้น) | coupons | mine
  * - แลกสินค้า: สิทธิพิเศษที่เป็นสินค้า + ของรางวัล รวมใน grid เดียว + เรียงลำดับ → /rewards/:id
  * - แลกคูปอง: แลกคะแนนเป็นคูปองส่วนลด + สิทธิพิเศษที่เป็นคูปอง + แคตตาล็อกคูปอง
- * - คูปองของฉัน: แยกเป็นหน้าเดี่ยว /wallet/coupons (2026-11-27) — ไม่มีทางเข้าจากหน้านี้แล้ว (เข้าจากทางลัดหน้าแรก / โปรไฟล์ / popup แลกสำเร็จ / แจ้งเตือน)
+ * - คูปองของฉัน: แท็บที่ 3 (2026-12-01 · เดิมหน้าเดี่ยว /wallet/coupons ซึ่งตอนนี้ส่งต่อมาที่นี่) · ตัวเรียง &status=ready|expiring|history
  * ?type=privileges (URL เดิม) → แลกสินค้า
  */
-type Type = "products" | "coupons";
+type Type = "products" | "coupons" | "mine";
 
 export default function RewardsPage() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const [params, setParams] = useSearchParams<{ type?: string; status?: string }>();
-  const type = (): Type => (params.type === "coupons" ? "coupons" : "products");
+  const type = (): Type => (params.type === "coupons" || params.type === "mine" ? params.type : "products");
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
-      {/* URL เดิม ?type=mine → หน้าคูปองของฉัน (คง status) */}
-      <Show when={params.type === "mine"}>
-        <Navigate href={to(`wallet/coupons${params.status ? `?status=${params.status}` : ""}`)} />
-      </Show>
       <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
         {/* คะแนนของคุณ (ในหัวหน้า) — แตะแถบไม่ไปไหน (อยู่หน้าแลกรางวัลแล้ว) มีลิงก์ประวัติ */}
         <BalanceBar unit="points" inline />
@@ -54,6 +51,7 @@ export default function RewardsPage() {
           items={[
             { value: "products", label: t("rw.tab_products") },
             { value: "coupons", label: t("rw.tab_coupons") },
+            { value: "mine", label: t("rw.tab_mine") },
           ]}
         />
       </div>
@@ -64,6 +62,9 @@ export default function RewardsPage() {
         </Match>
         <Match when={type() === "coupons"}>
           <CouponCatalog extra={<CouponPrivileges />} />
+        </Match>
+        <Match when={type() === "mine"}>
+          <MyCoupons />
         </Match>
       </Switch>
 

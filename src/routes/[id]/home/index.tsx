@@ -1,16 +1,16 @@
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { BannerCarousel, type BannerSlide } from "~/components/home/banner-carousel";
-import { HomeQuickActions } from "~/components/home/home-shortcuts";
+import { HomeConnectChip, HomeQuickActions } from "~/components/home/home-shortcuts";
 import { MemberCard } from "~/components/home/member-card";
 import { shouldShowWelcome, WelcomePopup } from "~/components/home/welcome-popup";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { NotificationBell } from "~/components/layout/notification-bell";
 import { PlatformRefreshButton } from "~/components/platform/platform-refresh-button";
 import { BalanceSplit } from "~/components/ui/balance-bar";
-import { cardClass } from "~/components/ui/card";
 import { Avatar } from "~/components/ui/avatar";
 import { MissionGridCard } from "~/components/mission/mission-grid-card";
+import { MissionShortcutList } from "~/components/mission/mission-shortcut-card";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { IconChevronRight } from "~/components/ui/icons";
@@ -18,12 +18,11 @@ import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { cn, formatDate, formatNumber } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { missionService } from "~/services/mission-service";
 import { privilegeService } from "~/services/privilege-service";
-import { tierStatus } from "~/services/tier-service";
-import { homeBalance, homeDark, showTierCard, tierSystem } from "~/prototype/settings";
+import { homeDark, showTierCard, tierSystem } from "~/prototype/settings";
 
 /**
  * /:partner/home — หน้าแรกสมาชิก (โครงแบบ Okya · token ตาม Figma Charmiss)
@@ -72,12 +71,8 @@ export default function Home() {
   const [welcome, setWelcome] = createSignal(false);
   // ทดลองดีไซน์ (2026-11-26): พื้นชมพูเข้ม + การ์ดขาว — สลับได้จากเมนู prototype
   const isDark = () => homeDark();
-  // การ์ดยอด: "both" = คะแนน | คอยน์ · "points" / "coins" = สกุลเดียว (เมนู prototype)
-  const tierInCard = () => tierSystem() && showTierCard() && homeBalance() === "points";
-  const balanceOnly = () => {
-    const v = homeBalance();
-    return v === "both" ? undefined : v;
-  };
+  // การ์ดยอดหน้าแรก = คะแนนอย่างเดียว (คอยน์ไม่แสดงหน้าแรก · เจ้าของกำหนด 2026-12-01) · ระดับสมาชิกอยู่ขวาในการ์ดเดียวกัน
+  const tierInCard = () => tierSystem() && showTierCard();
   onMount(() => {
     // สมาชิกใหม่เห็นเสมอ · คนอื่นเห็นครั้งเดียวต่อการเปิดแอป จนกว่าจะติ๊ก "ไม่ต้องแสดงอีก"
     setWelcome(!!location.state?.new_member || (session.isMember && shouldShowWelcome()));
@@ -95,16 +90,16 @@ export default function Home() {
     const st = privilegeState(p);
     return st === "out_of_stock" ? t("common.stock_out_overlay") : st === "not_started" ? t("priv.starts_on", { date: formatDate(p.redeem_start) }) : undefined;
   };
-  // หน้าแรก: ภารกิจที่กำลังทำ · ไม่มีเลย → ภารกิจล่าสุด (เริ่มใหม่สุด ไม่รวมที่หมดเวลา) แทน (ตัดสินใจ 2026-11-25)
-  const missions = createMemo(() => {
-    const list = missionService.list().filter((m) => m.type === "coin" || m.reward_coins > 0);
-    const doing = list.filter((m) => m.status === "in_progress");
-    if (doing.length) return doing.slice(0, 2);
-    return list
-      .filter((m) => m.status !== "expired")
+  // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production)
+  const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress"));
+  // ส่วน "ภารกิจ" ด้านล่าง: ภารกิจที่ยังไม่ได้เริ่ม (ใหม่สุดก่อน 2 ใบ) — ที่กำลังทำแสดงเป็นการ์ดทางลัดด้านบนแล้ว ไม่ซ้ำกัน (เจ้าของเลือก 2026-12-01)
+  const missions = createMemo(() =>
+    missionService
+      .list()
+      .filter((m) => m.status === "not_started")
       .sort((a, b) => b.start_date.localeCompare(a.start_date))
-      .slice(0, 2);
-  });
+      .slice(0, 2),
+  );
 
   return (
     <div class="relative min-h-screen bg-white">
@@ -123,20 +118,27 @@ export default function Home() {
       >
         {/* ชมพูเข้ม: พื้นคลุมทักทาย + การ์ดคะแนน|คอยน์ + การ์ดระดับสมาชิก ทั้งหมด โค้งล่าง (2026-11-26) */}
         <div class={cn("relative flex flex-col gap-4 px-4 pt-6", isDark() && "rounded-b-3xl bg-primary pb-4")}>
-          {/* ทักทาย + กระดิ่งแจ้งเตือน */}
+          {/* ทักทาย: รูปโปรไฟล์ 64 (สูงเท่าชื่อ + แถวปุ่ม) | ชื่อ / แถวปุ่ม: เชื่อมต่อแพลตฟอร์ม … รีเฟรช · แจ้งเตือน (2026-12-01) */}
           <div class="flex items-center gap-2">
-            <A href={to("profile")} class="flex min-w-0 flex-1 items-center gap-2">
-              <Avatar size={40} />
-              <span class="flex min-w-0 flex-col">
-                <span class={cn("truncate text-18 font-semibold", isDark() ? "text-white" : "text-dark")}>{t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}</span>
-                {/* รหัสสมาชิก (เช่น charmiss000000005) แทนชื่อระดับ */}
-                <span class={cn("truncate text-12", isDark() ? "text-white" : "text-gray")}>{session.customer.member_code}</span>
-              </span>
+            <A href={to("profile")} class="shrink-0" aria-label={t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}>
+              <Avatar size={64} onBrand={isDark()} />
             </A>
-            {/* ปุ่มเดียวอัปเดตทั้งคะแนนและคอยน์ — วงกลมขาวข้างกระดิ่ง (ตัดสินใจ 2026-11-25) */}
-            <div class="flex shrink-0 items-center gap-2">
-              <PlatformRefreshButton unit="all" />
-              <NotificationBell />
+            {/* ชื่อ + แถวปุ่ม ห่าง 4 (ชิดกัน) · ทั้งกลุ่มกึ่งกลางแนวตั้งกับรูป 64 ตามที่ตาเห็น:
+                บรรทัด 18px มีที่ว่างเหนือตัวอักษร ~4px → ยกทั้งกลุ่ม -mt-1 (เลื่อนขึ้น 2px) ให้กลุ่มที่เห็น (ตัวอักษร + ปุ่ม) กึ่งกลางตรงกับรูป (เจ้าของขอ 2026-12-01) */}
+            <div class="-mt-1 flex min-w-0 flex-1 flex-col gap-1">
+              <A href={to("profile")} class={cn("truncate text-18 font-semibold", isDark() ? "text-white" : "text-dark")}>
+                {t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}
+              </A>
+              {/* แถวเดียวเสมอ (ไม่ตัดบรรทัด): ปุ่มเชื่อมต่อย่อ/ตัดข้อความเองถ้าที่แคบ · รีเฟรช + แจ้งเตือนไม่หด */}
+              <div class="flex flex-nowrap items-center gap-2">
+                {/* ปุ่มเชื่อมต่อแพลตฟอร์มแทนรหัสสมาชิก (รหัสย้ายไปหน้าโปรไฟล์) */}
+                <div class="min-w-0 flex-1">
+                  <HomeConnectChip />
+                </div>
+                {/* รีเฟรช (คะแนน + คอยน์) · แจ้งเตือน — วง 32 ไอคอน 20 อยู่แถวเดียวกับปุ่มเชื่อมต่อ */}
+                <PlatformRefreshButton unit="all" size="sm" />
+                <NotificationBell size="sm" />
+              </div>
             </div>
           </div>
 
@@ -144,17 +146,20 @@ export default function Home() {
           {/* ระดับสมาชิก = การ์ดขาวสอดอยู่ใต้การ์ดชมพู (ชมพูทับขอบบน 16px — ตัดสินใจ 2026-11-25) · เปิด/ปิดได้จากเมนู prototype */}
           <div class="flex flex-col">
             {/* พื้นชมพูเข้ม → การ์ดขาว (tone white) · พื้นชมพูอ่อน → การ์ดชมพูเข้ม (tone brand) */}
-            {/* แสดงทั้งคะแนน|คอยน์ หรือสกุลเดียว — สลับได้จากเมนู prototype (homeBalance) */}
-            {/* คะแนนอย่างเดียว + เปิดการ์ดระดับ → ซ้ายคะแนน | ขวาระดับ ในการ์ดใบเดียวกัน (แบบ A) แทนการ์ดระดับแยก */}
-            <BalanceSplit size="lg" tone={isDark() ? "white" : "brand"} countUp only={balanceOnly()} tierInline={tierInCard()} class="relative z-raised" />
-            <Show when={tierSystem() && showTierCard() && !tierInCard()}>
-              <TierRow />
-            </Show>
+            {/* คะแนนอย่างเดียว · เปิดการ์ดระดับ → ซ้ายคะแนน | ขวาระดับ ในการ์ดใบเดียวกัน */}
+            <BalanceSplit size="lg" tone={isDark() ? "white" : "brand"} countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
           </div>
         </div>
-        {/* ทางลัด (คูปองของฉัน · เชื่อมต่อแพลตฟอร์ม · แลกคะแนนเป็นคูปอง · ประวัติคะแนน) (2026-11-26 · แถบเตือนคูปองใกล้หมดอายุ และการ์ดชวนเชื่อมต่อแพลตฟอร์ม เอาออกแล้ว) */}
+        {/* ทางลัด 2 อัน บรรทัดเดียว (คูปองของฉัน · แลกคะแนนเป็นคูปอง) — เชื่อมต่อแพลตฟอร์มเป็นปุ่มใต้ชื่อ (2026-12-01) */}
         <div class="mt-4 flex flex-col gap-4 px-4">
           <HomeQuickActions />
+          {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · อยู่ใต้ทางลัด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
+          <Show when={ongoing().length}>
+            <section class="flex flex-col gap-2">
+              <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
+              <MissionShortcutList missions={ongoing()} />
+            </section>
+          </Show>
         </div>
       </Show>
 
@@ -164,7 +169,7 @@ export default function Home() {
         <BannerCarousel slides={BANNER_SLIDES} />
       </div>
 
-      {/* ภารกิจสะสมคอยน์ (ก่อนส่วนแลกสินค้า) — ที่กำลังทำ หรือภารกิจล่าสุดถ้าไม่มี · ไม่มีภารกิจเลย (และเป็นสมาชิก) → ซ่อนทั้งส่วน */}
+      {/* ภารกิจ (ก่อนส่วนแลกสินค้า) — ภารกิจที่ยังไม่ได้เริ่ม · ไม่มี (และเป็นสมาชิก) → ซ่อนทั้งส่วน */}
       <Show when={!session.isMember || missions().length > 0}>
       <section class="relative mt-6 flex flex-col gap-2 px-4">
         <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
@@ -213,31 +218,5 @@ export default function Home() {
       {/* popup ต้อนรับ (Figma Popup welcome 1346:5123): รูป + X · ☐ ไม่ต้องแสดงอีก · ปิดหน้าต่างนี้ */}
       <WelcomePopup open={welcome()} onClose={() => setWelcome(false)} />
     </div>
-  );
-}
-
-/** แถวระดับสมาชิก (ชื่อ/เหรียญเหมือนเว็บ ecom) — คิดจากคะแนนที่ได้รับในปีนี้ (คอยน์ไม่นับ) */
-function TierRow() {
-  const { t } = useI18n();
-  const to = usePartnerPath();
-  const s = () => tierStatus();
-  return (
-    // การ์ดขาวเดิม ดันขึ้นไปใต้การ์ดชมพู (-mt-4) แล้วเติมพื้นที่บน (pt-8) ให้เนื้อหาไม่โดนทับ
-    <A href={to("profile/tier")} class={cn(cardClass, "-mt-4 flex items-center gap-2 rounded-t-none px-4 pb-4 pt-8")}>
-      <img src={s().current.mark} alt="" width="40" height="40" class="size-10 shrink-0 object-contain" />
-      {/* ชื่อระดับ (ยาว เช่น Charmiss Radiance) บรรทัดบน · แถบความคืบหน้า · ข้อความถึงระดับถัดไปบรรทัดล่าง */}
-      <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="truncate text-14 font-semibold text-dark">{t(`tier.name_${s().current.id}`)}</span>
-        <span class="h-1 w-full overflow-hidden rounded-full bg-surface-gray">
-          <span class="block h-1 rounded-full bg-primary" style={{ width: `${Math.round(s().progress * 100)}%` }} />
-        </span>
-        <span class="truncate text-12 text-gray">
-          <Show when={s().next} fallback={t("tier.top")}>
-            {(n) => t("tier.to_next", { points: formatNumber(s().needed), tier: t(`tier.name_${n().id}`) })}
-          </Show>
-        </span>
-      </span>
-      <IconChevronRight size={16} class="shrink-0 text-gray" />
-    </A>
   );
 }

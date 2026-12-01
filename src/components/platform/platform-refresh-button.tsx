@@ -72,7 +72,7 @@ const mmss = (ms: number) => {
   const sec = Math.ceil(ms / 1000);
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 };
-export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline" }) {
+export function PlatformRefreshButton(props: { class?: string; unit?: "points" | "coins" | "all"; variant?: "header" | "inline"; size?: "sm" }) {
   const { t } = useI18n();
   const [loading, setLoading] = createSignal(false);
   const [result, setResult] = createSignal<{ variant: "success" | "error"; title: string; description?: string } | null>(null);
@@ -133,7 +133,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         class={cn(
           props.variant === "inline"
             ? "hit-area relative z-raised flex shrink-0 items-center justify-center"
-            : "flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-dark shadow-card",
+            : cn("flex shrink-0 items-center justify-center rounded-full bg-white text-dark shadow-card", props.size === "sm" ? "size-8" : "size-10"),
           props.class,
         )}
         disabled={waiting()}
@@ -148,7 +148,7 @@ export function PlatformRefreshButton(props: { class?: string; unit?: "points" |
         }
       >
         {/* ระหว่างนับถอยหลัง: แสดงเวลาที่เหลือแทนไอคอน */}
-        <Show when={waiting()} fallback={<IconRefresh size={props.variant === "inline" ? 16 : 24} />}>
+        <Show when={waiting()} fallback={<IconRefresh size={props.variant === "inline" ? 16 : props.size === "sm" ? 20 : 24} />}>
           <span class="text-12 font-semibold tabular-nums text-gray">{mmss(refreshRemaining())}</span>
         </Show>
       </button>

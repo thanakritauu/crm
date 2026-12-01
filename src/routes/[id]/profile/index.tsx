@@ -84,7 +84,7 @@ export default function Profile() {
       group: t("rw.wallet_group"),
       menu: [
         // คูปองของฉัน: แสดงเมื่อเคยแลกคูปองแล้ว → แท็บคูปองของฉันในหน้าแลกรางวัล
-        ...(session.myCoupons.length ? [{ name: t("home.my_coupon"), icon: Icons.ticket, path: "wallet/coupons" }] : []),
+        ...(session.myCoupons.length ? [{ name: t("home.my_coupon"), icon: Icons.ticket, path: "rewards?type=mine" }] : []),
         // ลำดับ (ตัดสินใจ 2026-11-25): คูปองของฉัน · แลกคะแนนเป็นคูปอง · ประวัติคะแนนและคอยน์ · ประวัติการแลกของรางวัล
         { name: t("profile.exchange_points_menu"), icon: Icons.coin, path: "rewards/points-to-coupon" },
         { name: t("rw.history_menu"), icon: Icons.history, path: "wallet/history" },
@@ -137,6 +137,10 @@ export default function Profile() {
           <p class="mt-1 text-18 font-semibold text-white">
             {isGuest() ? t("me.guest_name") : session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
           </p>
+          {/* รหัสสมาชิก (ย้ายมาจากหน้าแรก — ที่นั่นเป็นปุ่มเชื่อมต่อแพลตฟอร์มแทน · 2026-12-01) */}
+          <Show when={!isGuest()}>
+            <p class="text-12 text-white">{session.customer.member_code}</p>
+          </Show>
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
         <Show when={!isGuest()} fallback={<BalanceBar unit="points" inline history={false} />}>

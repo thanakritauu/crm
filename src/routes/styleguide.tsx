@@ -473,12 +473,10 @@ export default function StyleGuide() {
                 </div>
               </div>
               <div class="flex flex-col gap-1">
-                <span class="text-12 font-semibold text-gray">CountBadge: แจ้งเตือน/ยังเชื่อมไม่ครบ = แดง (เด้งเบาๆ) · ครบ 4/4 = เขียว</span>
+                <span class="text-12 font-semibold text-gray">CountBadge: แจ้งเตือนที่ยังไม่อ่าน = แดง (ป้าย x/4 เลิกใช้ — เชื่อม 1 แพลตฟอร์มก็พอ)</span>
                 <div class="flex items-center gap-2">
                   <CountBadge count={3} />
                   <CountBadge count={12} />
-                  <CountBadge text="2/4" />
-                  <CountBadge text="4/4" tone="success" />
                 </div>
               </div>
               <div class="flex flex-col gap-1">

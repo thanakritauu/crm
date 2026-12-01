@@ -40,7 +40,8 @@ export const customer: Customer = {
   email: "ploy@example.com",
   birthday: "1998-03-14",
   gender: "female",
-  profile_image: "/images/figma/home-avatar.png",
+  // ค่าเริ่มต้น = ไม่มีรูปโปรไฟล์ → Avatar แสดงวงขาว + ไอคอนผู้ใช้ (เจ้าของกำหนด 2026-12-01)
+  profile_image: "",
   tier: "Pink Member",
   member_since: "2025-06-01",
   points: 1250,

@@ -1,13 +1,13 @@
 import { A, useLocation } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { applyFrameMode } from "~/components/layout/mobile-frame";
-import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeDark, setHomeDark, homeBalance, setHomeBalance } from "./settings";
+import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeDark, setHomeDark } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { resetSession, session, sessionActions } from "~/lib/session";
-import { customer as mockCustomer } from "~/mocks/customer";
 
 /** รูปโปรไฟล์ตั้งต้นของผู้ใช้จำลอง (ใช้ตอนปิดสวิตช์ "ไม่มีรูปโปรไฟล์") */
-const DEFAULT_PHOTO = mockCustomer.profile_image;
+// รูปตัวอย่างเมื่อเปิดสวิตช์ "มีรูปโปรไฟล์" — ค่าเริ่มต้นของ mock = ไม่มีรูป (2026-12-01) · ลิงก์ pravatar.cc (รูปจาก Unsplash) ไม่ได้เก็บไฟล์ในโปรเจกต์
+const DEFAULT_PHOTO = "https://i.pravatar.cc/300?img=5";
 import { platformStoreActions } from "~/mocks/platforms";
 import { resetExchangeState } from "~/services/history-service";
 import { earnService } from "~/services/earn-service";
@@ -154,27 +154,6 @@ export function PrototypeNav() {
             <span>ผู้ใช้ไม่มีรูปโปรไฟล์ (หน้าแรก / โปรไฟล์แสดงไอคอนผู้ใช้แทน)</span>
             <ToggleSwitch on={!session.customer.profile_image} />
           </button>
-          {/* การ์ดยอดหน้าแรก: ทั้งคู่ / คะแนน / คอยน์ (2026-11-26) */}
-          <div class="mt-1 rounded-xl px-4 py-2">
-            <p class="text-14 text-dark">การ์ดยอดหน้าแรก</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-              {(
-                [
-                  ["both", "คะแนน + คอยน์"],
-                  ["points", "คะแนนอย่างเดียว"],
-                  ["coins", "คอยน์อย่างเดียว"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  type="button"
-                  class={chipClass(homeBalance() === value)}
-                  onClick={() => setHomeBalance(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
           <div class="mt-1 rounded-xl px-4 py-2">
             <p class="text-14 text-dark">คูปองของฉัน (ดู 3 สถานะในหน้าแรก)</p>
             <div class="mt-2 flex flex-wrap gap-2">

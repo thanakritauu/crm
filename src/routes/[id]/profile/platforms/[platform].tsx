@@ -346,7 +346,8 @@ export default function PlatformQuestionAnswer() {
         }
         onButton={() => {
           resetToStep1();
-          backWith("profile/platforms");
+          // กลับหน้ารายการพร้อม toast "เชื่อมต่อบัญชี … เรียบร้อยแล้ว" ด้านล่าง (2026-12-01)
+          backWith("profile/platforms", { connected: name() });
         }}
       />
     </div>

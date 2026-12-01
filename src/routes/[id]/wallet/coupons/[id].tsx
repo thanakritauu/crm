@@ -56,7 +56,7 @@ export default function CouponDetail() {
       when={coupon()}
       fallback={
         <div class="min-h-screen bg-white">
-          <PageHeader title={t("home.my_coupon")} backTo="wallet/coupons" />
+          <PageHeader title={t("home.my_coupon")} backTo="rewards?type=mine" />
           <EmptyData icon={IconTicket} class="pt-16" title={t("core.coupon_not_found")} />
         </div>
       }
@@ -64,7 +64,7 @@ export default function CouponDetail() {
       {(c) => (
         <DetailLayout
           title={t("home.my_coupon")}
-          backTo="wallet/coupons"
+          backTo="rewards?type=mine"
           cover={{
             colors: c().cover,
             src: c().image,
@@ -132,7 +132,7 @@ export default function CouponDetail() {
             code={c().code}
             expiresAt={c().code_expires_at ?? Date.now() + 600_000}
             backText={t("core.back_to_my_coupons")}
-            onBack={() => backWith("wallet/coupons")}
+            onBack={() => backWith("rewards?type=mine")}
           />
         </DetailLayout>
       )}

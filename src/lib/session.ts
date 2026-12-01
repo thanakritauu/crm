@@ -65,8 +65,8 @@ export function restoreSession() {
       // การแจ้งเตือนแบบเก่า (ไม่มี key) → ใช้ชุดตั้งต้นใหม่
       const notis = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
       const customer = { ...base.customer, ...saved.customer };
-      // รูปโปรไฟล์ตั้งต้นเดิม (ไอคอนผู้ใช้แบบรูป) → ใช้รูปจำลองใหม่ ให้หน้าแรกกับโปรไฟล์ตรงกัน
-      if (customer.profile_image === "/images/default-profile.png") customer.profile_image = base.customer.profile_image;
+      // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
+      if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
       // รหัสสมาชิกแก้ไม่ได้ → ใช้ค่าจาก mock เสมอ (รูปแบบ charmiss000000005)
       customer.member_code = base.customer.member_code;
       setSession({ ...base, ...saved, notifications: notis, customer });
