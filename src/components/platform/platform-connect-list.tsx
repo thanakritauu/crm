@@ -69,8 +69,9 @@ export function PlatformConnectList(props: { class?: string }) {
                   <p class="flex items-center gap-2 text-14 font-semibold text-dark">
                     <span class="truncate">{p.display_name}</span>
                     <Show when={p.platform === "line"}>
-                      {/* ป้ายโปรในบรรทัด = พื้นแดงอ่อน ตัวแดงเข้ม (DSL ป้ายเด่น · 2026-11-28) */}
-                      <span class="shrink-0 rounded-full bg-error-surface px-2 text-12 font-medium text-error">{t("core.line_promo_badge")}</span>
+                      {/* ป้ายโปรในบรรทัด = พื้นแดงอ่อน ตัวแดงเข้ม (DSL ป้ายเด่น · 2026-11-28)
+                          ยังไม่เชื่อมต่อ LINE → เด้งเบาๆ ทุก 2 วินาที แบบไอคอนปุ่มเชื่อมต่อหน้าแรก (ปิดเมื่อตั้งลดการเคลื่อนไหว · 2026-12-01) */}
+                      <span class={cn("shrink-0 rounded-full bg-error-surface px-2 text-12 font-medium text-error", !p.status && "motion-safe:animate-badge-nudge")}>{t("core.line_promo_badge")}</span>
                     </Show>
                   </p>
                   <p class="truncate text-12 text-gray">
