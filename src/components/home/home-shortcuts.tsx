@@ -57,6 +57,7 @@ export function HomeQuickActions() {
         {(it, i) => (
           <>
             <Show when={i() > 0}>
+              {/* เส้นคั่นม่วงจาง 30% ห่างบน-ล่าง 16 (สูง 24 ในแถบ 56) — แบบเดียวกับกล่องตัวเลขหน้ารายละเอียดรางวัล (DSL 2026-12-01) */}
               <span class="h-6 w-px shrink-0 bg-secondary opacity-30" aria-hidden="true" />
             </Show>
             <A href={to(it.href)} class="flex h-full min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-2">

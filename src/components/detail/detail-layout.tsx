@@ -127,7 +127,7 @@ export function DetailMeta(props: { items: (DetailMetaItem | false | undefined)[
   );
 }
 
-/** กล่องตัวเลข 2 ช่องมีเส้นคั่น (พื้นม่วงอ่อน มุม 16) — ค่า 16/Semibold สีชมพู + ป้าย 12 สีเทา */
+/** กล่องตัวเลข 2 ช่องมีเส้นคั่น (พื้นม่วงอ่อน มุม 16 · เส้นคั่นม่วง 30%) — ค่า 16/Semibold สีชมพู (คะแนน) + ป้าย 12 สีเทา */
 export function StatSplitBox(props: { items: [StatItem, StatItem] }) {
   return (
     <div class="relative grid grid-cols-2 rounded-2xl bg-secondary-surface">
@@ -142,7 +142,8 @@ export function StatSplitBox(props: { items: [StatItem, StatItem] }) {
           </div>
         )}
       </For>
-      <div class="absolute inset-y-4 left-1/2 w-px bg-secondary" aria-hidden="true" />
+      {/* เส้นคั่นม่วงจาง 30% ห่างบน-ล่าง 16 — แบบเดียวกับแถบทางลัดหน้าแรก (DSL พื้นม่วงอ่อน + เส้นคั่นม่วง · 2026-12-01 · เดิมม่วงทึบดูเป็นเส้นดำ) */}
+      <div class="absolute inset-y-4 left-1/2 w-px bg-secondary opacity-30" aria-hidden="true" />
     </div>
   );
 }
