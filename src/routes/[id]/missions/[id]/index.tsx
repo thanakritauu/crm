@@ -356,33 +356,32 @@ export default function MissionDetail() {
   );
 }
 
-/** จุดความคืบหน้าภารกิจ (แบบหน้าระดับสมาชิก) — จุด 16 ขอบขาว บนราง 4 · ป้ายใต้จุด 12: ถึงแล้ว = ตัวดำ Medium · ยังไม่ถึง = เทา */
+/**
+ * จุดความคืบหน้าภารกิจ (แบบหน้าระดับสมาชิก · 2026-12-01) — ใช้รูปเหรียญ C 20 (เท่าเหรียญหน้า "คอยน์ที่สะสมได้จากภารกิจนี้") เป็นจุดบนราง 4
+ * เก็บแล้ว = เหรียญสี · ยังเก็บไม่ได้ = เหรียญเทาแบบ disable (grayscale + จาง) · ป้ายใต้เหรียญ = ตัวเลขคอยน์สะสมอย่างเดียว (ไม่มี C ซ้ำ)
+ * ป้าย 12: เก็บแล้ว = ดำ Medium · ยังไม่ถึง = เทา · ราง/แถบเริ่ม-จบที่กึ่งกลางเหรียญแรก/สุดท้าย (ห่างขอบ 10)
+ */
 function MissionStepDots(props: { mission: Mission; reached: number }) {
   const m = () => props.mission;
   const steps = () => Array.from({ length: m().target }, (_, i) => i + 1);
-  /** ป้ายใต้จุดที่ n: คอยน์ที่ได้สะสมถึงครั้งนั้น (ใช้เฉพาะภารกิจที่ได้คอยน์ทุกครั้ง) */
+  /** คอยน์ที่ได้สะสมถึงครั้งที่ n (ภารกิจที่ได้คอยน์ทุกครั้ง) */
   const coinsAt = (n: number) => n * (m().coins_per_collect ?? 0);
   const fill = () => (props.reached <= 1 ? 0 : (props.reached - 1) / (m().target - 1));
   return (
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-1">
       <div class="relative flex items-center justify-between">
-        <span class="absolute left-2 right-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-gray" />
-        <span class="absolute left-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-teriary" style={{ width: `calc((100% - 16px) * ${fill()})` }} />
-        <For each={steps()}>{(n) => <span class={cn("relative size-4 rounded-full border-2 border-white", n <= props.reached ? "bg-teriary" : "bg-surface-gray")} />}</For>
+        <span class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-gray" style={{ left: "10px", right: "10px" }} />
+        <span class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-teriary" style={{ left: "10px", width: `calc((100% - 20px) * ${fill()})` }} />
+        <For each={steps()}>{(n) => <CoinIcon size={20} class={cn("relative", n > props.reached && "opacity-50 grayscale")} />}</For>
       </div>
       <div class="flex justify-between">
         <For each={steps()}>
-          {(n) => {
-            return (
-              // ป้ายกว้างเท่าจุด (16) ไม่ดันจุด · กึ่งกลางใต้จุด ยกเว้นป้ายแรกชิดซ้าย / ป้ายสุดท้ายชิดขวา (ไม่ล้นขอบ · แบบหน้าระดับสมาชิก)
-              <span class={cn("flex w-4", n === 1 ? "justify-start" : n === m().target ? "justify-end" : "justify-center")}>
-                <span class={cn("flex items-center gap-1 whitespace-nowrap text-12", n <= props.reached ? "font-medium text-dark" : "text-gray")}>
-                  <CoinIcon size={12} />
-                  {formatNumber(coinsAt(n))}
-                </span>
-              </span>
-            );
-          }}
+          {(n) => (
+            // ป้ายกว้างเท่าเหรียญ (20) กึ่งกลางใต้เหรียญ
+            <span class="flex w-5 justify-center">
+              <span class={cn("whitespace-nowrap text-12", n <= props.reached ? "font-medium text-dark" : "text-gray")}>{formatNumber(coinsAt(n))}</span>
+            </span>
+          )}
         </For>
       </div>
     </div>
