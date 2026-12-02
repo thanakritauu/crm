@@ -5,8 +5,10 @@ import { PageHeader } from "~/components/layout/page-header";
 import { BalanceBar } from "~/components/ui/balance-bar";
 import { CoinIcon } from "~/components/mission/coin-icon";
 import { MissionGridCard } from "~/components/mission/mission-grid-card";
+import { ConnectMissionCard } from "~/components/mission/mission-shortcut-card";
+import { connectMission } from "~/services/connect-mission";
 import { EmptyData } from "~/components/ui/empty-data";
-import { PillTabs } from "~/components/ui/pill-tabs";
+import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { useI18n } from "~/lib/i18n";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
@@ -21,7 +23,7 @@ import { IconChevronRight, IconMission } from "~/components/ui/icons";
  * - PageHeader ชมพู (ไม่มียอดคอยน์รวมแล้ว · 2026-12-02 — คอยน์แสดงในแต่ละภารกิจ)
  * - (เอาภารกิจสำคัญออก 2026-11-23) PillTabs ทั้งหมด / กำลังทำ / สำเร็จ อยู่นอกพื้นหัวหน้า
  * - ไม่มี "เรียงลำดับโดย" แล้ว (2026-12-02): ซ้ำกับแท็บสถานะ · ใช้ลำดับเดียวทั้งแอป compareMissions (ยังไม่เริ่ม → กำลังทำ → สำเร็จ → หมดเวลา · ใหม่ล่าสุดก่อน)
- * - grid การ์ด col-span-6
+ * - grid การ์ด col-span-6 · การ์ดแรก = ภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์ม" (แนวนอนเต็มกว้าง แบบหน้าแรก) เฉพาะแท็บทั้งหมด + ยังไม่ได้ทำ (เจ้าของขอ 2026-12-02)
  * Mock: missionService (ข้อมูลจาก src/mocks/missions.ts + ความคืบหน้าใน store)
  */
 type TabType = 1 | 2 | 3;
@@ -31,7 +33,10 @@ export default function MissionList() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const [tab, setTab] = createSignal<TabType>(1);
-  onMount(() => missionService.restore());
+  onMount(() => {
+    missionService.restore();
+    connectMission.restore();
+  });
 
   const items = createMemo(() => {
     let list = missionService.list();
@@ -61,8 +66,8 @@ export default function MissionList() {
         </A>
       </PageHeader>
 
-      <div class="flex flex-col gap-4 p-4">
-        {/* แท็บสถานะ — อยู่นอกพื้นหัวหน้า */}
+      {/* แท็บสถานะ — อยู่นอกพื้นหัวหน้า · ยึดติดขอบบนเมื่อเลื่อน (StickyTabBar · DSL 2026-12-02) */}
+      <StickyTabBar class="pt-4">
         <PillTabs
           value={tab()}
           onChange={setTab}
@@ -72,7 +77,9 @@ export default function MissionList() {
             { value: 3, label: t("common.success") },
           ]}
         />
+      </StickyTabBar>
 
+      <div class="flex flex-col gap-4 px-4 pb-4 pt-2">
 
         {/* รายการภารกิจ */}
         <div class="grid grid-cols-12 gap-4">
@@ -80,6 +87,10 @@ export default function MissionList() {
             <div class="col-span-12 flex h-full min-h-[300px] items-center justify-center">
               <EmptyData icon={IconMission} title={missionService.list().length ? t("mis.no_match") : t("mis.no_missions")} />
             </div>
+          </Show>
+          {/* ภารกิจสำคัญอยู่การ์ดแรก (ยังไม่สำเร็จ = แท็บทั้งหมดเท่านั้น · เชื่อมแล้ว/รับแล้ว = หายไป) */}
+          <Show when={tab() === 1 && connectMission.visible()}>
+            <ConnectMissionCard class="col-span-12" />
           </Show>
           <For each={items()}>{(m) => <MissionGridCard mission={m} />}</For>
         </div>

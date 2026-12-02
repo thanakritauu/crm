@@ -195,6 +195,7 @@ function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: strin
   const coins = () => props.unit === "coins";
   const body = () => (
     <>
+      {/* ความสูงแถบ: ตัวเลข 24 มีบรรทัดสูง 36 → p-4 ทำให้บน-ล่างดูหนากว่าซ้าย-ขวา · ใช้ h-14 (56) + px-4 จัดกลางแนวตั้ง = สูงเท่าแถบ "ดูประวัติคอยน์" (เจ้าของขอ 2026-12-02 · ทุกจุด) · แบบมีปุ่ม (2 บรรทัด) ใช้ py-2 */}
       {/* ไอคอน 24 · ป้าย 14 Medium (ใหญ่กว่าการ์ดคู่ เพราะมีที่ทั้งบรรทัด) · ตัวเลข 24 Semibold · หน่วย 14 Medium · ">" 16 เว้นจากหน่วย 8 */}
       <span class="flex min-w-0 items-center gap-2">
         <BalanceIcon unit={props.unit} size={24} />
@@ -221,7 +222,7 @@ function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: strin
     <Show
       when={!props.action}
       fallback={
-        <div class="flex items-center justify-between gap-2 p-4">
+        <div class="flex items-center justify-between gap-2 px-4 py-2">
           <div class="flex min-w-0 flex-col gap-1">
             <span class="flex min-w-0 items-center gap-1">
               <BalanceIcon unit={props.unit} size={16} />
@@ -238,8 +239,8 @@ function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: strin
         </div>
       }
     >
-    <Show when={props.link !== false} fallback={<div class="flex items-center justify-between gap-2 p-4">{body()}</div>}>
-      <A href={to(HISTORY[props.unit])} class="flex items-center justify-between gap-2 p-4" aria-label={t(coins() ? "club.coins_history" : "club.points_history")}>
+    <Show when={props.link !== false} fallback={<div class="flex h-14 items-center justify-between gap-2 px-4">{body()}</div>}>
+      <A href={to(HISTORY[props.unit])} class="flex h-14 items-center justify-between gap-2 px-4" aria-label={t(coins() ? "club.coins_history" : "club.points_history")}>
         {body()}
       </A>
     </Show>

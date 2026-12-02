@@ -21,7 +21,7 @@ const STEPS = [
 export const notificationService = {
   unreadCount: () => session.notifications.filter((n) => !n.read).length,
 
-  /** แท็บ: "ทั้งหมด" = ทุกประเภท · ภารกิจ / การแลกสินค้า = เฉพาะประเภทนั้น */
+  /** แท็บ (เจ้าของ 2026-12-02): ทั้งหมด | คะแนน (earn) | ภารกิจ (mission) | สิทธิพิเศษ (redeem) — "ทั้งหมด" = ทุกประเภท */
   list: (filter: "all" | "earn" | "mission" | "redeem"): AppNotification[] =>
     filter === "all" ? session.notifications : session.notifications.filter((n) => n.type === filter),
 
@@ -32,13 +32,11 @@ export const notificationService = {
     for (const r of session.receiptReviews) {
       if (r.status === "pending" && new Date(r.submitted_at).getTime() + RECEIPT_REVIEW_MS <= now) sessionActions.approveReceiptReview(r.id);
     }
-    // คะแนนใกล้หมดอายุ (เมื่อเปิดโหมดคะแนนมีวันหมดอายุ) — ก้อนที่หมดภายใน 30 วัน แจ้งครั้งเดียวต่อก้อน · แท็บ "ทั้งหมด"
+    // คะแนนใกล้หมดอายุ (เมื่อเปิดโหมดคะแนนมีวันหมดอายุ) — แจ้งครั้งเดียวต่อก้อน · อยู่แท็บ "คะแนน" (เจ้าของขอ 2026-12-02 · เดิมเฉพาะ "ทั้งหมด")
     if (pointsExpire()) {
-      const soon = expiringPoints().find((e) => {
-        const at = new Date(`${e.id.slice(4)}T23:59:59+07:00`).getTime();
-        return at >= now && at - now <= 30 * 86_400_000;
-      });
-      if (soon) sessionActions.pushNotification({ key: "points_expiring", params: { text: soon.title }, type: "other", icon: "bell", link: "wallet/points-history?filter=expired", ref: soon.id });
+      // ก้อนถัดไปที่ยังไม่หมด (ข้อความเดียวกับบรรทัดส้มในการ์ดคะแนน) — ไม่จำกัด 30 วันแล้ว ให้กระดิ่งมีแจ้งเตือนเสมอเมื่อมีคะแนนรอหมดอายุ (เจ้าของขอ 2026-12-02)
+      const soon = expiringPoints().find((e) => new Date(`${e.id.slice(4)}T23:59:59+07:00`).getTime() >= now);
+      if (soon) sessionActions.pushNotification({ key: "points_expiring", params: { text: soon.title }, type: "earn", icon: "bell", link: "wallet/points-history?filter=expired", ref: soon.id });
     }
   },
 

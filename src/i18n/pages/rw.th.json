@@ -25,5 +25,7 @@
   "rw.filter_sort": "เรียง",
   "rw.category_title": "เลือกหมวด",
   "rw.sort_points_asc": "คะแนนน้อย → มาก",
-  "rw.sort_points_desc": "คะแนนมาก → น้อย"
+  "rw.sort_points_desc": "คะแนนมาก → น้อย",
+  "rw.tab_ready": "พร้อมใช้",
+  "rw.tab_used_expired": "ใช้แล้ว/หมดอายุ"
 }

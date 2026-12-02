@@ -25,5 +25,7 @@
   "rw.filter_sort": "Sort",
   "rw.category_title": "Choose category",
   "rw.sort_points_asc": "Points low → high",
-  "rw.sort_points_desc": "Points high → low"
+  "rw.sort_points_desc": "Points high → low",
+  "rw.tab_ready": "Ready to use",
+  "rw.tab_used_expired": "Used/Expired"
 }

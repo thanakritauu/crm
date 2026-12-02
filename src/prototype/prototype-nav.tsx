@@ -15,6 +15,7 @@ import { addressService } from "~/services/address-service";
 import { missionService } from "~/services/mission-service";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
+import { IconClose } from "~/components/ui/icons";
 import { screenGroups } from "./screens";
 import { resetWelcome } from "~/components/home/welcome-popup";
 import { resetRefreshCooldown } from "~/components/platform/platform-refresh-button";
@@ -53,12 +54,18 @@ export function PrototypeNav() {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay class="fixed inset-0 z-devtools bg-black/50 data-[expanded]:animate-in data-[expanded]:fade-in-0" />
         <DialogPrimitive.Content class="fixed-frame bottom-0 z-devtools max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-8 data-[expanded]:animate-in data-[expanded]:slide-in-from-bottom">
-          <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-surface-gray" />
-          <div class="mb-2 flex items-center justify-between">
-            <DialogPrimitive.Title class="text-18 font-semibold text-dark">หน้าทั้งหมดใน prototype</DialogPrimitive.Title>
-            <A href="/prototype" class="text-14 font-semibold text-primary" onClick={() => setOpen(false)}>
-              หน้ารวม
-            </A>
+          {/* หัวแผ่นยึดติดบน + ปุ่ม X — Safari: พอเลื่อนรายการแล้วปัดลงปิดไม่ได้ ต้องมีปุ่มปิด (เจ้าของขอ 2026-12-02) */}
+          <div class="sticky -top-4 z-raised -mx-4 -mt-4 mb-2 bg-white px-4 pb-2 pt-4">
+            <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-surface-gray" />
+            <div class="flex items-center justify-between gap-2">
+              <DialogPrimitive.Title class="min-w-0 flex-1 truncate text-18 font-semibold text-dark">หน้าทั้งหมดใน prototype</DialogPrimitive.Title>
+              <A href="/prototype" class="text-14 font-semibold text-primary" onClick={() => setOpen(false)}>
+                หน้ารวม
+              </A>
+              <DialogPrimitive.CloseButton class="hit-area flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-gray text-dark" aria-label="ปิด">
+                <IconClose size={20} />
+              </DialogPrimitive.CloseButton>
+            </div>
           </div>
           <For each={screenGroups}>
             {(group) => (

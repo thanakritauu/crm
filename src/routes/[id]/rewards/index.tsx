@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
 import { IconChevronDown, IconGift } from "~/components/ui/icons";
 import { BalanceBar } from "~/components/ui/balance-bar";
-import { PillTabs } from "~/components/ui/pill-tabs";
+import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { SortSheet } from "~/components/ui/sort-sheet";
 import { useI18n } from "~/lib/i18n";
@@ -55,7 +55,7 @@ export default function RewardsPage() {
       </PageHeader>
 
       {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}
-      <div class="sticky top-0 z-header flex flex-col gap-2 bg-white px-4 pb-2 pt-2">
+      <StickyTabBar>
         <PillTabs
           value={type()}
           onChange={(v) => setParams({ type: v === "products" ? undefined : v, status: undefined }, { replace: true })}
@@ -68,7 +68,7 @@ export default function RewardsPage() {
         <Show when={type() === "products"}>
           <CatalogFilters cat={cat()} onCat={setCat} sort={sort()} onSort={setSort} />
         </Show>
-      </div>
+      </StickyTabBar>
 
       <Switch>
         <Match when={type() === "products"}>

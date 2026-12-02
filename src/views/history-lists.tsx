@@ -3,7 +3,7 @@ import { ActivityEmpty, ActivityGroupTitle, ActivityRow } from "~/components/his
 import { TransactionList } from "~/components/history/transaction-list";
 import { Button } from "~/components/ui/button";
 import { IconClock, IconCoins, IconGift, IconHistory } from "~/components/ui/icons";
-import { PillTabs } from "~/components/ui/pill-tabs";
+import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { translate, useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { cn, formatDate, formatNumber, txText } from "~/lib/utils";
@@ -39,9 +39,10 @@ function Filters<T extends string>(props: { tabs?: boolean; value: T; items: { v
         </div>
       }
     >
-      <div class="px-4 pt-4">
+      {/* แท็บยึดติดขอบบนเมื่อเลื่อน (DSL 2026-12-02) */}
+      <StickyTabBar class="pt-4">
         <PillTabs value={props.value} onChange={props.onChange} items={props.items} />
-      </div>
+      </StickyTabBar>
     </Show>
   );
 }

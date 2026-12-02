@@ -811,7 +811,7 @@
   "platform.intro_short": "สั่งซื้อจากร้าน Charmiss Official ผ่านบัญชีที่เชื่อมต่อไว้ ได้คะแนนอัตโนมัติ ไม่ต้องกรอกเอง",
   "platform.status_not_connected": "ยังไม่เชื่อมต่อ",
   "platform.unbind_short": "ยกเลิก",
-  "notification.earn_title": "สะสมคะแนน",
+  "notification.earn_title": "คะแนน",
   "common.coupon_use.valid_until": "ใช้ได้ถึง {{date}}",
   "notification.no_notifications_desc": "เราจะแจ้งเมื่อคุณได้รับคะแนน ทำภารกิจสำเร็จ หรือมีความคืบหน้าของการแลกรางวัล"
 }

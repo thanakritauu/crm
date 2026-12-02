@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, type JSX } from "solid-js";
 import { cn } from "~/lib/utils";
 
 /**
@@ -6,6 +6,16 @@ import { cn } from "~/lib/utils";
  * กรอบขาว rounded-full + เงา Card · แต่ละแท็บสูง 40, 14/Medium
  * ตัวที่เลือก: Surface ม่วงอ่อน + ตัวชมพู · ตัวอื่น: Text/Disable
  */
+/**
+ * StickyTabBar — แถบแท็บของหน้า (ใต้ก้อนชมพู) ยึดติดขอบบนเมื่อเลื่อน (DSL เจ้าของกำหนด 2026-12-02: ทุกหน้าที่มีแท็บแบบนี้)
+ * พื้นขาวทึบ ระยะ 16 ซ้ายขวา 8 บนล่าง · ใส่ชิปตัวกรองต่อใต้แท็บได้ (gap 8)
+ * ข้อควรรู้: sticky ใช้ได้เพราะ MobileFrame ใช้ overflow-x-clip (ห้ามเปลี่ยนเป็น overflow-x-hidden)
+ * ไม่ใช้กับแท็บที่อยู่ในก้อนชมพู (เช่น หน้าแจ้งเตือน — เจ้าของให้คงไว้ ไม่ sticky)
+ */
+export function StickyTabBar(props: { children: JSX.Element; class?: string }) {
+  return <div class={cn("sticky top-0 z-header flex flex-col gap-2 bg-white px-4 py-2", props.class)}>{props.children}</div>;
+}
+
 export function PillTabs<T extends string | number>(props: {
   value: T;
   onChange: (v: T) => void;

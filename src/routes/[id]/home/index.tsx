@@ -9,7 +9,6 @@ import { NotificationBell } from "~/components/layout/notification-bell";
 import { PlatformRefreshButton } from "~/components/platform/platform-refresh-button";
 import { BalanceSplit } from "~/components/ui/balance-bar";
 import { Avatar } from "~/components/ui/avatar";
-import { MissionGridCard } from "~/components/mission/mission-grid-card";
 import { MissionShortcutList } from "~/components/mission/mission-shortcut-card";
 import { compareMissions } from "~/components/mission/mission-status";
 import { connectMission } from "~/services/connect-mission";
@@ -104,14 +103,7 @@ export default function Home() {
   };
   // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production) · ลำดับเดียวกับหน้าภารกิจ (compareMissions)
   const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress").sort(compareMissions));
-  // ส่วน "ภารกิจ" ด้านล่าง: ภารกิจที่ยังไม่ได้เริ่ม (ใหม่สุดก่อน 2 ใบ) — ที่กำลังทำแสดงเป็นการ์ดทางลัดด้านบนแล้ว ไม่ซ้ำกัน (เจ้าของเลือก 2026-12-01)
-  const missions = createMemo(() =>
-    missionService
-      .list()
-      .filter((m) => m.status === "not_started")
-      .sort(compareMissions)
-      .slice(0, 2),
-  );
+  // การ์ดภารกิจหน้าแรก = แนวนอนอย่างเดียว (ส่วนการ์ดแนวตั้ง "ยังไม่ได้เริ่ม" ใต้แบนเนอร์เอาออก — เจ้าของ 2026-12-02 · ดูได้ที่เมนูภารกิจ)
 
   return (
     <div class="relative min-h-screen bg-white">
@@ -179,12 +171,10 @@ export default function Home() {
         <BannerCarousel slides={BANNER_SLIDES} />
       </div>
 
-      {/* ภารกิจ (ก่อนส่วนแลกสินค้า) — ภารกิจที่ยังไม่ได้เริ่ม · ไม่มี (และเป็นสมาชิก) → ซ่อนทั้งส่วน */}
-      <Show when={!session.isMember || missions().length > 0}>
+      {/* Guest (Figma Home_Guest mode): ส่วนภารกิจ = กล่องชวนสมัครสมาชิกอย่างเดียว · สมาชิกไม่มีส่วนนี้ (ภารกิจแสดงเป็นการ์ดแนวนอนด้านบน) */}
+      <Show when={!session.isMember}>
       <section class="relative mt-6 flex flex-col gap-2 px-4">
         <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
-        <Show when={!session.isMember}>
-          {/* Guest (Figma Home_Guest mode): ชวนสมัครสมาชิก */}
           <div class="flex items-center gap-2 rounded-2xl bg-secondary-surface p-4">
             <div class="min-w-0 flex-1">
               <p class="text-14 font-semibold text-dark">{t("auth.guest_mission_title")}</p>
@@ -194,10 +184,6 @@ export default function Home() {
               {t("auth.sign_up_now")}
             </Button>
           </div>
-        </Show>
-        <div class="grid grid-cols-12 gap-4">
-          <For each={missions()}>{(m) => <MissionGridCard mission={m} />}</For>
-        </div>
       </section>
       </Show>
 

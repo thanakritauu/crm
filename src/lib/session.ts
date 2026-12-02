@@ -66,6 +66,10 @@ export function restoreSession() {
       const notis: AppNotification[] = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
       // แจ้งเตือนภารกิจสำเร็จแบบเก่า (ไม่มีจำนวนคอยน์) → ใส่จำนวนจาก mock (ข้อความใหม่ "ได้รับ X คอยน์" · 2026-12-02)
       for (const n of notis) if (n.key === "seed_mission_done" && n.params?.coins === undefined) n.params = { ...n.params, coins: 20 };
+      // คะแนนใกล้หมดอายุที่บันทึกไว้แบบเก่า (type other = เห็นเฉพาะ "ทั้งหมด") → แท็บ "คะแนน" (2026-12-02)
+      for (const n of notis) if (n.key === "points_expiring") n.type = "earn";
+      // ประวัติการแลกตั้งต้นที่บันทึกไว้ก่อนมีรูป → เติมรูปจาก mock (2026-12-02)
+      if (Array.isArray(saved.redeemHistory)) for (const r of saved.redeemHistory as RedeemRecord[]) if (!r.image) r.image = initialRedeem.find((x) => x.id === r.id)?.image;
       const customer = { ...base.customer, ...saved.customer };
       // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
       if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
