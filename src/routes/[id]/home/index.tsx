@@ -1,7 +1,7 @@
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { BannerCarousel, type BannerSlide } from "~/components/home/banner-carousel";
-import { HomeConnectChip, HomeQuickActions } from "~/components/home/home-shortcuts";
+import { HomeConnectChip } from "~/components/home/home-shortcuts";
 import { MemberCard } from "~/components/home/member-card";
 import { shouldShowWelcome, WelcomePopup } from "~/components/home/welcome-popup";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
@@ -162,18 +162,15 @@ export default function Home() {
             <BalanceSplit size="lg" tone={isDark() ? "white" : "brand"} countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
           </div>
         </div>
-        {/* ทางลัด 2 อัน บรรทัดเดียว (คูปองของฉัน · แลกคะแนนเป็นคูปอง) — เชื่อมต่อแพลตฟอร์มเป็นปุ่มใต้ชื่อ (2026-12-01) */}
-        {/* แถบทางลัดห่างก้อนชมพู 8 (กลุ่มเดียวกับยอดคะแนน) · ระยะระหว่าง section หน้าแรก = 24 เท่ากันทุกส่วน (ทางลัด → ภารกิจ → แบนเนอร์ → ภารกิจ → แลกสิทธิพิเศษ · DSL 2026-12-01) */}
-        <div class="mt-2 flex flex-col gap-6 px-4">
-          <HomeQuickActions />
-          {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · อยู่ใต้ทางลัด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
-          <Show when={ongoing().length || connectMission.visible()}>
-            <section class="flex flex-col gap-2">
-              <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
-              <MissionShortcutList missions={ongoing()} />
-            </section>
-          </Show>
-        </div>
+        {/* ไม่มีแถบทางลัดแล้ว (คูปองของฉัน · แลกคะแนนเป็นคูปอง อยู่ในเมนูสิทธิพิเศษ — เจ้าของเอาออก 2026-12-02) */}
+        {/* ระยะระหว่าง section หน้าแรก = 24 เท่ากันทุกส่วน (ก้อนชมพู → ภารกิจ → แบนเนอร์ → ภารกิจ → สิทธิพิเศษ · DSL 2026-12-01) */}
+        {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
+        <Show when={ongoing().length || connectMission.visible()}>
+          <section class="mt-6 flex flex-col gap-2 px-4">
+            <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
+            <MissionShortcutList missions={ongoing()} />
+          </section>
+        </Show>
       </Show>
 
       {/* แบนเนอร์ */}

@@ -166,22 +166,17 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
   );
 }
 
-/** บรรทัดคะแนนใกล้หมดอายุ (ท้ายแถบคะแนน) */
+/** บรรทัดคะแนนใกล้หมดอายุ (ท้ายแถบคะแนน) — ข้อความอย่างเดียว ไม่มี ">" ไม่เป็นลิงก์ (เจ้าของ 2026-12-02: ทางเข้าประวัติคะแนนมีแค่หน้าแรก ">" กับปุ่มในโปรไฟล์) */
 function ExpiringLine(props: { onBrand?: boolean }) {
-  const to = usePartnerPath();
   // ก้อนที่ใกล้หมดอายุที่สุดที่ยังไม่หมด (id = "exp-<วันหมดอายุ YYYY-MM-DD>")
   const next = () => (pointsExpire() ? expiringPoints().find((e) => new Date(e.id.slice(4)).getTime() >= Date.now()) : undefined);
   return (
     <Show when={next()}>
       {(e) => (
-        <A
-          href={to("wallet/points-history?filter=expired")}
-          class={cn("flex items-center gap-2 border-t px-4 py-2 text-12", props.onBrand ? "border-white/30 text-white" : "border-stroke text-warning")}
-        >
+        <p class={cn("flex items-center gap-2 border-t px-4 py-2 text-12", props.onBrand ? "border-white/30 text-white" : "border-stroke text-warning")}>
           <IconClock size={16} class="shrink-0" />
           <span class="min-w-0 flex-1 truncate">{e().title}</span>
-          <IconChevronRight size={16} class={cn("shrink-0", props.onBrand ? "text-white" : "text-gray")} />
-        </A>
+        </p>
       )}
     </Show>
   );

@@ -129,7 +129,8 @@ function CatalogFilters(props: { cat: string; onCat: (v: string) => void; sort: 
   const catLabel = () => catOptions().find((o) => o.type === props.cat)?.title ?? "";
   const sortLabel = () => sortOptions.find((o) => o.type === props.sort)?.title ?? "";
   const chip = (active: boolean) =>
-    cn("min-w-0 gap-1", active ? "border-secondary-surface bg-secondary-surface text-secondary" : "border-stroke text-gray");
+    // ตัวอักษร 12/Regular (เล็กและบางกว่าชิปปกติ 14/Medium · เจ้าของขอ 2026-12-02) · ลูกศร 16
+    cn("min-w-0 gap-1 text-12 font-normal", active ? "border-secondary-surface bg-secondary-surface text-secondary" : "border-stroke text-gray");
   return (
     <div class="flex items-center gap-2">
       <Button size="chip" variant="outline" class={chip(props.cat !== "all")} onClick={() => setSheet("cat")} aria-haspopup="dialog">
