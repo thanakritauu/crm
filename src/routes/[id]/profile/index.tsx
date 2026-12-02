@@ -87,9 +87,7 @@ export default function Profile() {
         ...(session.myCoupons.length ? [{ name: t("home.my_coupon"), icon: Icons.ticket, path: "rewards?type=mine" }] : []),
         // ลำดับ (ตัดสินใจ 2026-11-25): คูปองของฉัน · แลกคะแนนเป็นคูปอง · ประวัติคะแนนและคอยน์ · ประวัติการแลกของรางวัล
         { name: t("profile.exchange_points_menu"), icon: Icons.coin, path: "rewards/points-to-coupon" },
-        // ประวัติคะแนน / ประวัติคอยน์ แยก 2 เมนู 2 หน้า (เจ้าของขอ 2026-12-02 · เดิมหน้ารวมมีแท็บ)
-        { name: t("history.point_history"), icon: Icons.history, path: "wallet/points-history" },
-        { name: t("club.coins_history"), icon: Icons.history, path: "wallet/coins-history" },
+        // ไม่มีเมนูประวัติคะแนน/คอยน์ (เจ้าของเอาออก 2026-12-02) — ประวัติคะแนน = "ดูประวัติ >" บนการ์ดคะแนน · ประวัติคอยน์ = แถบ "ดูประวัติคอยน์" หน้าภารกิจ
         { name: t("rw.my_redemptions"), icon: Icons.gift, path: "wallet/redemptions" },
       ],
     },
