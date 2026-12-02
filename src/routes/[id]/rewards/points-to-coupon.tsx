@@ -100,14 +100,14 @@ export default function ExchangePointPage() {
     setValue(balance() < cfg.min_points_per_redemption ? "" : amount() > balance() ? String(cfg.min_points_per_redemption) : value());
   };
 
-  const goCoupons = () => navigate(to("rewards?type=mine"));
+  const goCoupons = () => navigate(to("wallet/coupons"));
   // ก้อนคะแนนที่ใกล้หมดอายุที่สุดที่ยังไม่หมด (id = "exp-<YYYY-MM-DD>")
   const nextExpiring = () => (pointsExpire() ? expiringPoints().find((e) => new Date(e.id.slice(4)).getTime() >= Date.now() && e.amount > 0) : undefined);
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       {/* หัวหน้าแบบเดียวกับแลกรางวัล: ชื่อกึ่งกลาง + คะแนนของคุณ (BalanceBar บรรทัดเดียว) */}
-      <PageHeader tone="primary" align="center" title={t("profile.exchange_points_menu")} backTo="rewards?type=mine">
+      <PageHeader tone="primary" align="center" title={t("profile.exchange_points_menu")} backTo="rewards">
         <BalanceBar unit="points" inline expiring={false} history={false} />
       </PageHeader>
 

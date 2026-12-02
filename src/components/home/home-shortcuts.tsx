@@ -10,7 +10,7 @@ import { platformService } from "~/services/platform-service";
 
 /**
  * ทางลัดหน้าแรก
- * 1. HomeQuickActions: 2 ทางลัดใต้การ์ดคะแนน (2026-12-01) — คูปองของฉัน (→ แท็บในหน้าสิทธิพิเศษ) · แลกคะแนนเป็นคูปอง — **ไม่ได้ใช้แล้ว** (เจ้าของเอาออกจากหน้าแรก 2026-12-02 · ทั้งสองอยู่ในเมนูสิทธิพิเศษ)
+ * 1. HomeQuickActions: แถบม่วง 2 ทางลัด คูปองของฉัน (→ /wallet/coupons) · แลกคะแนนเป็นคูปอง — เดิมอยู่หน้าแรก (เอาออก 2026-12-02) · ตอนนี้อยู่หน้าสิทธิพิเศษ ใต้ก้อนชมพู เหนือแท็บ (2026-12-02)
  *    แคปซูลม่วงอ่อนอันเดียว แบ่ง 2 ฝั่ง + เส้นคั่นกลาง (แบบแท็บที่เลือก) · ไอคอน 16 + ชื่อบรรทัดเดียว 14/Medium สีม่วง (ประวัติคะแนนเอาออก — มีที่การ์ดคะแนน ">")
  *    (เชื่อมต่อแพลตฟอร์มย้ายไปเป็นปุ่มใต้ชื่อด้านบน — 2026-12-01)
  * 2. HomeConnectChip: ปุ่มเชื่อมต่อแพลตฟอร์มใต้ชื่อ (แทนรหัสสมาชิก · รหัสย้ายไปหน้าโปรไฟล์)
@@ -47,7 +47,7 @@ export function HomeQuickActions() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const items = () => [
-    { key: "coupons", label: t("club.qa_coupons_line"), icon: IconTicket, href: "rewards?type=mine" },
+    { key: "coupons", label: t("club.qa_coupons_line"), icon: IconTicket, href: "wallet/coupons" },
     { key: "exchange", label: t("club.qa_exchange_line"), icon: IconCoins, href: "rewards/points-to-coupon" },
   ];
   return (

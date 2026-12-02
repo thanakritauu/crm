@@ -1,4 +1,4 @@
-import { useSearchParams } from "@solidjs/router";
+import { Navigate, useSearchParams } from "@solidjs/router";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { PageHeader } from "~/components/layout/page-header";
@@ -19,49 +19,53 @@ import { privilegeService, type PrivilegeSort } from "~/services/privilege-servi
 import { rewardService } from "~/services/reward-service";
 import { rewardCategories } from "~/mocks/rewards";
 import { cn } from "~/lib/utils";
-import { MyCoupons } from "~/views/my-coupons";
+import { HomeQuickActions } from "~/components/home/home-shortcuts";
 import { RedemptionList } from "~/views/redemption-list";
 import { tierAllows } from "~/services/tier-service";
 
 /**
  * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง)
  * Sitemap (เจ้าของอนุมัติ 2026-12-02): ทุกอย่างที่ได้จาก "คะแนน" อยู่ในเมนูนี้ที่เดียว — ของรางวัลจากคอยน์อยู่ในภารกิจ
- *   ?type= (ไม่ใส่) สิทธิพิเศษ: แถบแลกคะแนนเป็นคูปอง · ชิปหมวด (ทั้งหมด/ผิวหน้า/ดวงตา/ริมฝีปาก/คูปอง) · ตัวเรียง · สินค้า + คูปองที่แลกด้วยคะแนน + ของฟรี + สิทธิ์ตามระดับสมาชิก
- *   ?type=mine คูปองของฉัน (รวมคูปองที่ได้ฟรี · เรียงอัตโนมัติ ไม่มีตัวเรียง)
+ * ลำดับ (เจ้าของเลือก 2026-12-02): ก้อนชมพู + การ์ดคะแนน (ไม่มีปุ่ม/">") → แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง] → แท็บ (sticky) → ชิปตัวกรอง → รายการ
+ * แท็บตาม production: สิทธิพิเศษ | ประวัติการแลก
+ *   ?type= (ไม่ใส่) สิทธิพิเศษ: ชิป [หมวด ▾] [เรียง ▾] · สินค้า + คูปองที่แลกด้วยคะแนน + ของฟรี + สิทธิ์ตามระดับสมาชิก
  *   ?type=history ประวัติการแลก (เดิม /wallet/redemptions ส่งต่อมาที่นี่)
+ *   ?type=mine (URL เดิม) → /wallet/coupons (คูปองของฉันเป็นหน้าเดี่ยวอีกครั้ง)
  * ?type=coupons / privileges (URL เดิม) → แท็บสิทธิพิเศษ
  */
-type Type = "products" | "mine" | "history";
+type Type = "products" | "history";
 
 export default function RewardsPage() {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams<{ type?: string; status?: string }>();
-  const type = (): Type => (params.type === "mine" ? "mine" : params.type === "history" ? "history" : "products");
+  const type = (): Type => (params.type === "history" ? "history" : "products");
+  const to = usePartnerPath();
   // ตัวกรองของแท็บสิทธิพิเศษ — อยู่ที่หน้า เพราะแถวชิปอยู่ในแถบ sticky ร่วมกับแท็บ
   const [cat, setCat] = createSignal("all");
   // เริ่มต้น "ใหม่ล่าสุด" เสมอ
   const [sort, setSort] = createSignal<PrivilegeSort>("new");
 
   return (
+    <Show when={params.type !== "mine"} fallback={<Navigate href={to("wallet/coupons")} />}>
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
-        {/* คะแนนของคุณ + ปุ่ม "แลกเป็นคูปอง" (ย้ายจากแถบชมพูแยก · ลดแถว 2026-12-02) · ยอด = ลิงก์ประวัติคะแนน */}
-        <BalanceBar
-          unit="points"
-          inline
-          action={{ href: "rewards/points-to-coupon", label: t("rw.exchange_short") }}
-        />
+        {/* คะแนนของคุณ — ไม่มีปุ่ม ไม่มี ">" (ปุ่มแลกเป็นคูปองย้ายไปแถบม่วงด้านล่าง · 2026-12-02) */}
+        <BalanceBar unit="points" inline history={false} />
       </PageHeader>
+
+      {/* แถบม่วงทางลัด (ดีไซน์เดิมจากหน้าแรก): คูปองของฉัน | แลกคะแนนเป็นคูปอง — ใต้ก้อนชมพู เหนือแท็บ · เลื่อนหายไปได้ */}
+      <div class="px-4 pt-4">
+        <HomeQuickActions />
+      </div>
 
       {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}
       <div class="sticky top-0 z-header flex flex-col gap-2 bg-white px-4 pb-2 pt-2">
         <PillTabs
           value={type()}
           onChange={(v) => setParams({ type: v === "products" ? undefined : v, status: undefined }, { replace: true })}
-          // สิทธิพิเศษ | คูปองของฉัน | ประวัติการแลก (เจ้าของตั้งชื่อ 2026-12-02)
+          // สิทธิพิเศษ | ประวัติการแลก (ตาม production · 2026-12-02)
           items={[
             { value: "products" as Type, label: t("rw.tab_products") },
-            { value: "mine" as Type, label: t("rw.tab_mine") },
             { value: "history" as Type, label: t("rw.tab_history") },
           ]}
         />
@@ -74,9 +78,6 @@ export default function RewardsPage() {
         <Match when={type() === "products"}>
           <ProductCatalog cat={cat()} sort={sort()} />
         </Match>
-        <Match when={type() === "mine"}>
-          <MyCoupons />
-        </Match>
         <Match when={type() === "history"}>
           <RedemptionList />
         </Match>
@@ -85,6 +86,7 @@ export default function RewardsPage() {
       <BottomNavSpacer />
       <BottomNav />
     </div>
+    </Show>
   );
 }
 
