@@ -264,6 +264,8 @@ export function BalanceBar(props: {
   extra?: JSX.Element;
   /** (inline) ปุ่มชมพูด้านขวาของแถบยอด เช่น "แลกเป็นคูปอง" (path แบบ usePartnerPath) */
   action?: BalanceAction;
+  /** ส่วนท้ายการ์ด (หลังบรรทัดคะแนนใกล้หมดอายุ) เช่น แถบม่วงทางลัด หน้าสิทธิพิเศษ — การ์ดจะตัดมุมให้ (overflow-hidden) */
+  footer?: JSX.Element;
   /** false = ไม่แสดงบรรทัดคะแนนใกล้หมดอายุ (หน้าแลกคะแนนเป็นคูปองมีกล่องแจ้งของตัวเองแล้ว · 2026-12-02) */
   expiring?: boolean;
 }) {
@@ -280,6 +282,7 @@ export function BalanceBar(props: {
       <Show when={props.unit === "points" && props.amount === undefined && props.expiring !== false}>
         <ExpiringLine />
       </Show>
+      {props.footer}
     </div>
   );
 }

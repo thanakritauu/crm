@@ -26,7 +26,7 @@ import { tierAllows } from "~/services/tier-service";
 /**
  * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง)
  * Sitemap (เจ้าของอนุมัติ 2026-12-02): ทุกอย่างที่ได้จาก "คะแนน" อยู่ในเมนูนี้ที่เดียว — ของรางวัลจากคอยน์อยู่ในภารกิจ
- * ลำดับ (เจ้าของเลือก 2026-12-02): ก้อนชมพู + การ์ดคะแนน (ไม่มีปุ่ม/">") → แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง] → แท็บ (sticky) → ชิปตัวกรอง → รายการ
+ * ลำดับ (เจ้าของเลือก 2026-12-02): ก้อนชมพู + การ์ดคะแนน 2 ส่วน (บน คะแนน · ล่าง แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง]) → แท็บ (sticky) → ชิปตัวกรอง → รายการ
  * แท็บตาม production: สิทธิพิเศษ | ประวัติการแลก
  *   ?type= (ไม่ใส่) สิทธิพิเศษ: ชิป [หมวด ▾] [เรียง ▾] · สินค้า + คูปองที่แลกด้วยคะแนน + ของฟรี + สิทธิ์ตามระดับสมาชิก
  *   ?type=history ประวัติการแลก (เดิม /wallet/redemptions ส่งต่อมาที่นี่)
@@ -49,14 +49,10 @@ export default function RewardsPage() {
     <Show when={params.type !== "mine"} fallback={<Navigate href={to("wallet/coupons")} />}>
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
-        {/* คะแนนของคุณ — ไม่มีปุ่ม ไม่มี ">" (ปุ่มแลกเป็นคูปองย้ายไปแถบม่วงด้านล่าง · 2026-12-02) */}
-        <BalanceBar unit="points" inline history={false} />
+        {/* การ์ดเดียว 2 ส่วน (เจ้าของขอ 2026-12-02): บน = คะแนนของคุณ (พื้นขาว ไม่มีปุ่ม/">") · ล่าง = แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง] เต็มกว้างชิดขอบล่างการ์ด
+            แบ่ง section ด้วยพื้น ขาว → ม่วงอ่อน (ไม่ต้องมีเส้น) · การ์ดตัดมุม (overflow-hidden) ให้แถบม่วงโค้งตามมุมล่าง */}
+        <BalanceBar unit="points" inline history={false} class="overflow-hidden" footer={<HomeQuickActions class="rounded-none" />} />
       </PageHeader>
-
-      {/* แถบม่วงทางลัด (ดีไซน์เดิมจากหน้าแรก): คูปองของฉัน | แลกคะแนนเป็นคูปอง — ใต้ก้อนชมพู เหนือแท็บ · เลื่อนหายไปได้ */}
-      <div class="px-4 pt-4">
-        <HomeQuickActions />
-      </div>
 
       {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}
       <div class="sticky top-0 z-header flex flex-col gap-2 bg-white px-4 pb-2 pt-2">

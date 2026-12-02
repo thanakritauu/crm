@@ -43,7 +43,7 @@ export function HomeConnectChip() {
   );
 }
 
-export function HomeQuickActions() {
+export function HomeQuickActions(props: { class?: string }) {
   const { t } = useI18n();
   const to = usePartnerPath();
   const items = () => [
@@ -51,17 +51,18 @@ export function HomeQuickActions() {
     { key: "exchange", label: t("club.qa_exchange_line"), icon: IconCoins, href: "rewards/points-to-coupon" },
   ];
   return (
-    // แถบม่วงอ่อนอันเดียว (สีรองของแบรนด์) มุม 16 สูง 56 — ไม่ใช่ทรงแคปซูล จะได้ไม่ดูเป็นปุ่ม · แบ่ง 2 ฝั่ง + เส้นคั่นกลาง (สูง 24 ม่วงจาง) · ไอคอน 20 / ตัว 14 ม่วง (เจ้าของขอ 2026-12-01)
-    <nav class="flex h-14 items-center rounded-2xl bg-secondary-surface text-secondary" aria-label={t("club.qa_title")}>
+    // สี (เจ้าของขอ 2026-12-02): พื้นชมพูอ่อน · ไอคอนชมพูเข้ม · ตัวอักษรดำ · ยังจัดกลาง ไม่มี ">" (ลองชิดซ้าย+">" แล้ว คำยาวโดนตัด → ไม่เอา)
+    // เดิม: แถบม่วงอ่อนอันเดียว (สีรองของแบรนด์) มุม 16 สูง 56 — ไม่ใช่ทรงแคปซูล จะได้ไม่ดูเป็นปุ่ม · แบ่ง 2 ฝั่ง + เส้นคั่นกลาง (สูง 24 ม่วงจาง) · ไอคอน 20 / ตัว 14 ม่วง (เจ้าของขอ 2026-12-01)
+    <nav class={cn("flex h-14 items-center rounded-2xl bg-primary-surface text-dark", props.class)} aria-label={t("club.qa_title")}>
       <For each={items()}>
         {(it, i) => (
           <>
             <Show when={i() > 0}>
               {/* เส้นคั่นม่วงจาง 30% ห่างบน-ล่าง 16 (สูง 24 ในแถบ 56) — แบบเดียวกับกล่องตัวเลขหน้ารายละเอียดรางวัล (DSL 2026-12-01) */}
-              <span class="h-6 w-px shrink-0 bg-secondary opacity-30" aria-hidden="true" />
+              <span class="h-6 w-px shrink-0 bg-primary opacity-30" aria-hidden="true" />
             </Show>
             <A href={to(it.href)} class="flex h-full min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-2">
-              <Dynamic component={it.icon} size={20} class="shrink-0" />
+              <Dynamic component={it.icon} size={20} class="shrink-0 text-primary" />
               {/* ชื่อบรรทัดเดียว (คีย์ *_line — ไม่ตัดบรรทัด) */}
               <span class="truncate text-14 font-medium">{it.label}</span>
             </A>
