@@ -60,7 +60,7 @@ export const coinHistory: PointTransaction[] = [
 export const redeemHistory: RedeemRecord[] = [
   { id: "rh-1", name: "คูปองส่วนลด 15% ทุกรายการ", points: 200, date: "2026-11-16T14:20:00+07:00", status: "completed", kind: "coupon", image: "/images/missions/m15.png" },
   { id: "rh-2", name: "Crystal Cube", points: 300, date: "2026-10-20T11:00:00+07:00", status: "shipped", kind: "reward", image: "/images/figma/privilege-1.png" },
-  { id: "rh-3", name: "Brookie Brow Slim Pencil", points: 250, date: "2026-09-02T15:30:00+07:00", status: "cancelled", kind: "reward", image: "/images/missions/m05.jpg" },
+  // rh-3 Brookie Brow (คืนคะแนน) เอาออกก่อน — เจ้าของ 2026-12-02
 ];
 
 /** คะแนนที่หมดอายุ (แท็บ "คะแนนที่หมดอายุ" ในหน้า /history — ต้นฉบับ: fetch expire transactions) */

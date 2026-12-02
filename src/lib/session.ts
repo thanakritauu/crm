@@ -69,7 +69,11 @@ export function restoreSession() {
       // คะแนนใกล้หมดอายุที่บันทึกไว้แบบเก่า (type other = เห็นเฉพาะ "ทั้งหมด") → แท็บ "คะแนน" (2026-12-02)
       for (const n of notis) if (n.key === "points_expiring") n.type = "earn";
       // ประวัติการแลกตั้งต้นที่บันทึกไว้ก่อนมีรูป → เติมรูปจาก mock (2026-12-02)
-      if (Array.isArray(saved.redeemHistory)) for (const r of saved.redeemHistory as RedeemRecord[]) if (!r.image) r.image = initialRedeem.find((x) => x.id === r.id)?.image;
+      if (Array.isArray(saved.redeemHistory)) {
+        // รายการตั้งต้นคืนคะแนน rh-3 (Brookie Brow) เอาออก (เจ้าของ 2026-12-02)
+        saved.redeemHistory = (saved.redeemHistory as RedeemRecord[]).filter((r) => r.id !== "rh-3");
+        for (const r of saved.redeemHistory as RedeemRecord[]) if (!r.image) r.image = initialRedeem.find((x) => x.id === r.id)?.image;
+      }
       const customer = { ...base.customer, ...saved.customer };
       // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
       if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
