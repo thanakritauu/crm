@@ -63,7 +63,9 @@ export function restoreSession() {
       const base = initialState();
       // รวม customer แบบลึก เพื่อให้ฟิลด์ใหม่ใน mock ไม่หายเมื่อมีข้อมูลเก่าใน localStorage
       // การแจ้งเตือนแบบเก่า (ไม่มี key) → ใช้ชุดตั้งต้นใหม่
-      const notis = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
+      const notis: AppNotification[] = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
+      // แจ้งเตือนภารกิจสำเร็จแบบเก่า (ไม่มีจำนวนคอยน์) → ใส่จำนวนจาก mock (ข้อความใหม่ "ได้รับ X คอยน์" · 2026-12-02)
+      for (const n of notis) if (n.key === "seed_mission_done" && n.params?.coins === undefined) n.params = { ...n.params, coins: 20 };
       const customer = { ...base.customer, ...saved.customer };
       // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
       if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
