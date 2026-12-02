@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { ActivityEmpty, ActivityRow } from "~/components/history/activity-row";
+import { ActivityEmpty, ActivityGroupTitle, ActivityRow } from "~/components/history/activity-row";
 import { TransactionList } from "~/components/history/transaction-list";
 import { Button } from "~/components/ui/button";
 import { IconClock, IconCoins, IconGift, IconHistory } from "~/components/ui/icons";
@@ -9,7 +9,7 @@ import { session } from "~/lib/session";
 import { cn, formatDate, formatNumber, txText } from "~/lib/utils";
 import type { PointTransaction } from "~/mocks/history";
 import { pointsExpire } from "~/prototype/settings";
-import { expiringPoints, historyService } from "~/services/history-service";
+import { expiringPoints, groupByMonth, historyService } from "~/services/history-service";
 
 /**
  * รายการประวัติคะแนน / คอยน์ — ใช้ร่วมกัน 2 แบบ (2026-11-26)
@@ -62,8 +62,13 @@ export function PointHistory(props: { filter?: string; onFilter: (f: PointFilter
   return (
     <>
       <Filters tabs={props.tabs} value={filter()} items={filters()} onChange={props.onFilter} />
+      {/* หัวเดือนแบบเดียวกับประวัติคอยน์ (TransactionList · 2026-12-02) */}
       <Show when={items().length} fallback={<ActivityEmpty icon={IconHistory} title={t("core.no_points_history_yet")} />}>
-        <For each={items()}>
+        <For each={groupByMonth(items())}>
+          {(group) => (
+            <section>
+            <ActivityGroupTitle>{group.month}</ActivityGroupTitle>
+            <For each={group.items}>
           {(it) => (
             <ActivityRow
               icon={POINT_ICON[filter()]}
@@ -75,6 +80,9 @@ export function PointHistory(props: { filter?: string; onFilter: (f: PointFilter
               }}
               details={it.items?.map((d) => ({ name: d.name, amount: `+${formatNumber(d.amount)}` }))}
             />
+          )}
+            </For>
+            </section>
           )}
         </For>
       </Show>

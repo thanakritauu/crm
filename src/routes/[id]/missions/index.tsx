@@ -22,7 +22,7 @@ import { IconChevronRight, IconSort, IconMission } from "~/components/ui/icons";
 /**
  * /:partner/missions — รายการภารกิจ (แท็บในแถบล่าง — ไม่มีปุ่มย้อนกลับ)
  * ต้นฉบับ: index-9f791726.js (+ tab-slide-64307185.js สำหรับ "ภารกิจสำคัญ")
- * - PageHeader ชมพู + การ์ดยอดคอยน์ของฉัน + ลิงก์ประวัติคอยน์ (→ wallet/coins-history)
+ * - PageHeader ชมพู (ไม่มียอดคอยน์รวมแล้ว · 2026-12-02 — คอยน์แสดงในแต่ละภารกิจ)
  * - (เอาภารกิจสำคัญออก 2026-11-23) PillTabs ทั้งหมด / กำลังทำ / สำเร็จ อยู่นอกพื้นหัวหน้า, "เรียงลำดับโดย" (Sheet: ใหม่ล่าสุด / ภารกิจสำเร็จ)
  * - grid การ์ด col-span-6
  * Mock: missionService (ข้อมูลจาก src/mocks/missions.ts + ความคืบหน้าใน store)
@@ -63,9 +63,15 @@ export default function MissionList() {
         hideBack
         title={t("mission.mission")}
       >
-        {/* คอยน์ของคุณ — BalanceBar (อยู่หน้าภารกิจแล้ว → แตะแถบไม่ไปไหน มีแค่ลิงก์ประวัติ) */}
-        {/* countId "coins" = ปลายทางเหรียญ C ปลิว + ตัวเลขนับขึ้น (2026-11-27) */}
-        <BalanceBar unit="coins" inline countId="coins" />
+        {/* ไม่แสดงยอดคอยน์รวม — คอยน์อยู่ในแต่ละภารกิจ ไม่รวมกับคะแนน · ทำภารกิจสำเร็จได้คอยน์ตามที่ตั้งค่าไว้ (เจ้าของขอ 2026-12-02)
+            ทางเข้าประวัติคอยน์ = แถบขาวในหัวหน้า (ทรงเดียวกับแถบยอดของหน้าอื่น ไม่มีตัวเลข): ไอคอน C + "ดูประวัติคอยน์" + ">" */}
+        <A href={to("wallet/coins-history")} class={cn(cardClass, "flex items-center justify-between gap-2 p-4")}>
+          <span class="flex items-center gap-2 text-14 font-medium text-dark">
+            <CoinIcon size={24} />
+            {t("club.view_coins_history")}
+          </span>
+          <IconChevronRight size={16} class="shrink-0 text-gray" />
+        </A>
       </PageHeader>
 
       <div class="flex flex-col gap-4 p-4">

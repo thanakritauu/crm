@@ -16,7 +16,7 @@ export function CouponTicket(props: { coupon: Coupon; footer?: JSX.Element; onCl
   const { t } = useI18n();
   const c = () => props.coupon;
   return (
-    <div class="relative w-full max-w-[400px] cursor-pointer drop-shadow-card" onClick={props.onClick} role="button" tabIndex={0}>
+    <div class="relative w-full max-w-[400px] cursor-pointer rounded-lg shadow-card" onClick={props.onClick} role="button" tabIndex={0}>
       <div class="flex min-h-[110px] w-full items-center rounded-lg bg-surface-gray p-4" style={ticketStyle}>
         <div class="mx-2 size-16 shrink-0 overflow-hidden rounded-full">
           <CoverImage colors={c().cover} src={c().image} class="size-16" />

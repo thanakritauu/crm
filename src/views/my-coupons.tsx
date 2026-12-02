@@ -4,6 +4,7 @@ import { FigmaCouponCard } from "~/components/figma/coupon-card";
 import { Button } from "~/components/ui/button";
 import { IconSort, IconTicket } from "~/components/ui/icons";
 import { SortSheet } from "~/components/ui/sort-sheet";
+import { ExchangePointsBar } from "~/components/coupon/exchange-points-bar";
 import { EmptyData } from "~/components/ui/empty-data";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
@@ -37,6 +38,8 @@ export function MyCoupons() {
   };
   return (
     <div class="flex flex-col gap-4 p-4">
+      {/* แลกคะแนนเป็นคูปอง — บนสุดของแท็บคูปองของฉัน (แท็บคูปองซ่อนอยู่ · เจ้าของขอ 2026-12-02) */}
+      <ExchangePointsBar />
       {/* เรียงลำดับโดย + ปุ่มเปิดตัวเลือก (แบบเดียวกับแท็บแลกสินค้า) — ไม่มีคูปองเลย = ซ่อน (ไม่มีอะไรให้เรียง · 2026-11-28) */}
       <Show when={session.myCoupons.length > 0}>
       <div class="flex items-center justify-between">
@@ -52,7 +55,7 @@ export function MyCoupons() {
         when={list().length}
         fallback={
           <div class="pt-12">
-            <EmptyData icon={IconTicket} title={t("core.no_coupons_yet")} description={t("core.no_coupons_desc")} action={{ label: t("core.redeem_coupon_cta"), href: to("rewards?type=coupons") }} />
+            <EmptyData icon={IconTicket} title={t("core.no_coupons_yet")} description={t("core.no_coupons_desc")} action={{ label: t("core.redeem_coupon_cta"), href: to("rewards/points-to-coupon") }} />
           </div>
         }
       >

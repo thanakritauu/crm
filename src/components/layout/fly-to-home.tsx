@@ -26,6 +26,8 @@ export const flightPending = (target: string) => pending.some((f) => f.target ==
 
 export const emitEarned = (unit: Unit, amount: number, target = "home") => {
   if (typeof window === "undefined" || amount <= 0) return;
+  // คอยน์ไม่ปลิวไปเมนูล่าง/หน้าแรกแล้ว (คอยน์อยู่ในแต่ละภารกิจ ไม่ใช่ยอดรวม · เจ้าของขอ 2026-12-02) — ยังปลิวในหน้าภารกิจ (mission-coins:<id>)
+  if (unit === "coins" && !target.startsWith("mission-coins:")) return;
   window.dispatchEvent(new CustomEvent("charmiss:earned", { detail: { unit, amount, target } }));
 };
 /** ปลายทางเพิ่งแสดงบนจอ (เมนูล่าง / ยอดคอยน์ภารกิจ) → ปลิวเที่ยวที่ค้างอยู่ */

@@ -30,7 +30,7 @@ export default function OnlinePlatformConnection() {
     const platform = flash?.connected;
     if (!platform) return;
     // เชื่อมต่อแพลตฟอร์มแรก (ภารกิจสำคัญ) → บอกคอยน์ที่ได้ใน toast ด้วย
-    setToast(flash?.bonus ? t("platform.connected_bonus_toast", { platform, coins: flash.bonus }) : t("platform.connected_toast", { platform }));
+    setToast(flash?.bonus ? t("platform.connected_bonus_toast", { platform, points: flash.bonus }) : t("platform.connected_toast", { platform }));
     const timer = setTimeout(() => setToast(undefined), 3000);
     onCleanup(() => clearTimeout(timer));
   });

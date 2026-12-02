@@ -337,9 +337,9 @@ export default function StyleGuide() {
                 <div class="text-14 font-semibold text-dark">shadow-card</div>
                 <Code>0 2px 12px rgba(90,106,133,.1) — Figma effect “Card”</Code>
               </div>
-              <div class="rounded-2xl bg-white p-4 drop-shadow-card">
-                <div class="text-14 font-semibold text-dark">drop-shadow-card</div>
-                <Code>รูปทรงที่มีรอยบาก เช่น คูปอง</Code>
+              <div class="flex flex-col justify-center rounded-2xl bg-surface-gray p-4">
+                <div class="text-14 font-semibold text-dark">เงาการ์ดมีแบบเดียว</div>
+                <Code>การ์ดทุกใบ (รวมคูปอง · แถบเมนูล่าง) ใช้ shadow-card · drop-shadow-card เหลือเฉพาะตัวอักษรบนรูป / เหรียญที่ปลิว (2026-12-02)</Code>
               </div>
             </div>
           </div>

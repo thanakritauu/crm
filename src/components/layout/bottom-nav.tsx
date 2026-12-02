@@ -9,7 +9,7 @@ import { IconGift, IconGiftBold, IconHome, IconHomeBold, IconMission, IconMissio
 
 /**
  * NavBottom — ตาม Figma "Nav" (component 2022:*)
- * พื้นขาว drop-shadow-card (ให้เงาตามปุ่มกลางที่ยกขึ้น) pb-8 · ช่องละ 60px · ไอคอน 16px + ข้อความ 12/400
+ * พื้นขาว shadow-card (เงาแบบเดียวทั้งเว็บ · 2026-12-02) pb-8 · ช่องละ 60px · ไอคอน 16px + ข้อความ 12/400
  * active: ไอคอนชมพู (+พื้นชมพูอ่อน) และตัวอักษร text-primary, ปกติ text-dark
  * ช่องกลาง "สะสมคะแนน": ไอคอน EarnPoint 48px ยกขึ้น (top -24px)
  * เรียง: หน้าแรก · แลกรางวัล (คะแนน) · [สะสมคะแนน] · ภารกิจ (คอยน์) · โปรไฟล์ — ฝั่งซ้ายเรื่องคะแนน ฝั่งขวาเรื่องคอยน์
@@ -34,7 +34,7 @@ export function BottomNav() {
   onMount(emitFlyTargetReady);
 
   return (
-    <nav class="fixed-frame bottom-0 z-bar bg-white pb-8 drop-shadow-card">
+    <nav class="fixed-frame bottom-0 z-bar bg-white pb-8 shadow-card">
       {/* 5 ช่องกว้างเท่ากันเต็มความกว้าง (ไม่มี padding ซ้ายขวา) — ระยะห่างเท่ากันทุกขนาดจอ */}
       <div class="relative grid grid-cols-5 items-end">
         <For each={ITEMS}>

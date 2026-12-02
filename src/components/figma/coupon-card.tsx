@@ -6,7 +6,7 @@ import { CouponDefaultCover } from "~/components/coupon/coupon-default-cover";
 
 /**
  * การ์ดคูปอง (Figma My Coupon 583:1753)
- * รูป h-[160px] rounded-t-2xl · drop-shadow-card (ทรงมีรอยเว้า) · เส้นประด้านบนส่วนชื่อ · ชื่อ 14/600 Text/Black สูงสุด 2 บรรทัด เกินตัด … (สูง 2 บรรทัดเสมอ การ์ดจึงเท่ากัน)
+ * รูป h-[160px] rounded-t-2xl · shadow-card (เงาแบบเดียวทั้งเว็บ) · เส้นประด้านบนส่วนชื่อ · ชื่อ 14/600 Text/Black สูงสุด 2 บรรทัด เกินตัด … (สูง 2 บรรทัดเสมอ การ์ดจึงเท่ากัน)
  * รอยเว้า 2 ข้างตรงรอยต่อ (Subtract 8x16) · ใช้แล้ว/หมดอายุ: ทับรูปด้วยแถบมืด + ข้อความ
  */
 export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
@@ -15,7 +15,8 @@ export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
   const overlay = () => (c().status === "used" ? t("common.expired_use_overlay") : c().status === "expired" ? t("core.coupon_expired") : "");
   return (
     <A href={props.href} class="relative block min-w-0">
-      <div class="drop-shadow-card">
+      {/* เงาการ์ดแบบเดียวทั้งเว็บ = shadow-card (เดิม drop-shadow ตามรอยบาก · 2026-12-02) */}
+      <div class="rounded-2xl shadow-card">
         <div class="relative aspect-square overflow-hidden rounded-t-2xl bg-white">
           {/* ไม่มีรูป = ภาพปกเริ่มต้นของระบบ (ไอคอนตั๋ว + มูลค่าส่วนลด · 2026-11-27) */}
           <Show when={c().image} fallback={<CouponDefaultCover discount={c().discount} class="h-full w-full" />}>

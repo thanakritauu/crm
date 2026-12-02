@@ -86,7 +86,8 @@ export default function TierPage() {
             </div>
             <div class="flex justify-between">
               <For each={TIERS}>
-                {(tier, i) => <span class={cn("text-12", i() === currentIdx() ? "font-medium text-primary" : "text-gray")}>{t(`tier.name_${tier.id}`)}</span>}
+                {/* ใต้แถบ: ชื่อระดับแบบสั้น ตัดคำว่า "Charmiss" ออก (Glow, Radiance …) ไม่ให้แน่น (2026-12-02) */}
+                {(tier, i) => <span class={cn("text-12", i() === currentIdx() ? "font-medium text-primary" : "text-gray")}>{t(`tier.name_${tier.id}`).replace(/^Charmiss\s+/i, "")}</span>}
               </For>
             </div>
           </div>

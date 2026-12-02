@@ -8,10 +8,10 @@ import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
 import type { Mission } from "~/mocks/missions";
 import { isCoinWallet, missionTrack } from "./mission-status";
-import { CoinIcon } from "./coin-icon";
 import { PlatformIcon } from "~/components/platform/platform-icon";
 import { platformService } from "~/services/platform-service";
-import { CONNECT_MISSION_COINS, connectMission } from "~/services/connect-mission";
+import { CONNECT_MISSION_POINTS, connectMission } from "~/services/connect-mission";
+import { UnitIcon } from "~/components/ui/unit-icon";
 
 /**
  * ทางลัดภารกิจที่กำลังทำ (หน้าแรก ใต้เมนูทางลัด · ตาม production club.charmiss.co/charmiss/home · 2026-12-01)
@@ -56,7 +56,7 @@ export function MissionShortcutCard(props: { mission: Mission; class?: string })
 }
 
 /**
- * การ์ดภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์มออนไลน์ 1 แพลตฟอร์ม รับ 10 คอยน์" (2026-12-01)
+ * การ์ดภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์มออนไลน์ 1 แพลตฟอร์ม รับ 10 คะแนน" (2026-12-01 · คะแนนแทนคอยน์ 2026-12-02)
  * หน้าตาเดียวกับการ์ดภารกิจ · ป้ายแดง "ภารกิจสำคัญ" (DSL ป้ายเด่น = แดง) · รูป = โลโก้ 4 แพลตฟอร์มบนพื้นม่วงอ่อน · กด → หน้าเชื่อมต่อแพลตฟอร์ม
  */
 export function ConnectMissionCard(props: { class?: string }) {
@@ -72,10 +72,11 @@ export function ConnectMissionCard(props: { class?: string }) {
       <div class="flex min-w-0 flex-1 flex-col gap-2">
         <div class="min-w-0">
           <h3 class="line-clamp-1 text-14 font-semibold text-dark">{t("mission.connect_title")}</h3>
-          <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { coins: CONNECT_MISSION_COINS })}</p>
+          <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { points: CONNECT_MISSION_POINTS })}</p>
         </div>
-        <p class="flex items-center gap-1 text-14 font-medium text-teriary-text">
-          <CoinIcon size={16} />+{CONNECT_MISSION_COINS} {t("common.coins")}
+        {/* คะแนน = ชมพู + ไอคอน P (DSL บทบาทสี) */}
+        <p class="flex items-center gap-1 text-14 font-medium text-primary">
+          <UnitIcon unit="points" size={16} />+{CONNECT_MISSION_POINTS} {t("common.points")}
         </p>
       </div>
     </A>

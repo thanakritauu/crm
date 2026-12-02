@@ -9,13 +9,12 @@ import { useTheme } from "~/lib/theme";
 import { cn, formatNumber } from "~/lib/utils";
 
 /**
- * การ์ดแถว "รูปซ้าย 102px + ป้าย + ชื่อ" — ใช้ร่วมกันทุกหน้า
- * (หน้าแรก สิทธิพิเศษ, รายการสิทธิพิเศษ/ประวัติการแลก, ของรางวัล, รางวัลของภารกิจสะสมคอยน์)
- * - รูปเต็มกรอบซ้าย กว้าง 102 สูงเท่าการ์ด (การ์ดสูง 102 = รูป 1:1 พอดี: ป้าย + ชื่อ 2 บรรทัด) · ไฟล์รูปต้องเป็น 1:1
- * - image: { colors, src } หรือ undefined (พื้นเทา)
+ * การ์ดแนวนอน "รูปซ้าย + ชื่อ + ป้าย" — DSL เดียวกับการ์ดภารกิจแนวนอน (MissionShortcutCard · 2026-12-02)
+ * การ์ดขาว มุม 16 + shadow-card · padding 8 · รูป 80×80 มุม 8 (มุมซ้อน 16 − 8) · ห่างข้อความ 16
+ * ข้อความ: ชื่อ 14/Semi สูงสุด 2 บรรทัด → ป้าย (เช่น "ใช้ X คอยน์" / "ใช้ X คะแนน") → บรรทัดเพิ่ม 12 เทา
+ * ใช้ทุกที่: รางวัลที่แลกได้ในภารกิจ · รายการสิทธิพิเศษ · ประวัติการแลก
+ * - image: { colors, src } หรือ undefined (พื้นม่วงอ่อน + ไอคอนของขวัญ)
  * - overlay: ข้อความทับรูป (หมดเขต / หมด / แลกแล้ว) · overlayTone dark = ดำโปร่ง, gray = เทา
- * - badge: ป้ายด้านบน (ใช้ <PointsBadge/> สำหรับ "ใช้ X คะแนน")
- * - children: บรรทัดเพิ่มเติมใต้ชื่อ (12 สีเทา)
  * - href = ลิงก์ · onClick = ปุ่ม
  */
 export function ImageRowCard(props: {
@@ -35,10 +34,7 @@ export function ImageRowCard(props: {
   const extra = children(() => props.children);
   const body = () => (
     <>
-      {/* รูปเต็มกรอบซ้ายเสมอ (ไม่มีขอบขาวบน/ล่าง — 2026-11-26): กว้าง 102 สูงเท่าการ์ด (ขั้นต่ำ 102 = 1:1) · object-cover
-          ไฟล์รูปต้องเป็น 1:1 — การ์ดที่มีบรรทัดเพิ่ม (สูงกว่า 102) รูปถูกครอปบน/ล่างเล็กน้อย ไม่ยืด */}
-      <div class="relative min-h-[102px] w-[102px] shrink-0 self-stretch border-r border-stroke">
-        {/* ไม่มีรูป = ภาพเริ่มต้น: พื้นม่วงอ่อน + ไอคอนของขวัญม่วง (เดิมกล่องเทาว่าง ดูเหมือนยังทำไม่เสร็จ · 2026-11-28) */}
+      <div class="relative size-20 shrink-0 overflow-hidden rounded-lg">
         <Show
           when={props.image}
           fallback={
@@ -52,7 +48,7 @@ export function ImageRowCard(props: {
         <Show when={props.overlay}>
           <span
             class={cn(
-              "absolute inset-0 flex items-center justify-center px-2 text-center text-12 font-medium text-white",
+              "absolute inset-0 flex items-center justify-center px-1 text-center text-12 font-medium text-white",
               props.overlayTone === "gray" ? "bg-gray/70" : "bg-black/40",
             )}
           >
@@ -60,18 +56,18 @@ export function ImageRowCard(props: {
           </span>
         </Show>
       </div>
-      <div class="flex min-h-[102px] min-w-0 flex-1 flex-col justify-center gap-1 p-4">
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <p class="line-clamp-2 break-words text-14 font-semibold text-dark">{props.title}</p>
         <Show when={badge()}>
           <div class="self-start">{badge()}</div>
         </Show>
-        <p class="line-clamp-2 break-words text-14 font-semibold text-dark">{props.title}</p>
         <Show when={extra()}>
           <div class="flex flex-col text-12 text-gray">{extra()}</div>
         </Show>
       </div>
     </>
   );
-  const cls = () => cn(cardClass, "flex w-full overflow-hidden text-left", props.class);
+  const cls = () => cn(cardClass, "flex w-full items-center gap-4 p-2 text-left", props.class);
   return (
     <Show
       when={props.href}

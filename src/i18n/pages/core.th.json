@@ -87,7 +87,7 @@
   "core.receipt_number": "เลขที่ใบเสร็จ",
   "core.receipt_review_time": "ใช้เวลาตรวจสอบคะแนนประมาณ 48 ชั่วโมง",
   "core.receipt_submitted_title": "ส่งตรวจสอบการสะสมคะแนน\nเรียบร้อยแล้ว",
-  "core.redeem_coupon_cta": "แลกคูปอง",
+  "core.redeem_coupon_cta": "แลกคะแนนเป็นคูปอง",
   "core.refresh_platform_points": "กดเพื่ออัปเดตคะแนนจากแพลตฟอร์มออนไลน์",
   "core.refresh_points": "อัปเดตคะแนน",
   "core.see_all_section": "ดู{{title}}ทั้งหมด",

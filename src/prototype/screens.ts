@@ -37,7 +37,7 @@ export const screenGroups: ScreenGroup[] = [
   {
     title: "รางวัล คูปอง สิทธิพิเศษ",
     screens: [
-      { path: "rewards?type=coupons", title: "แลกคูปอง", status: "done" },
+      { path: "rewards/points-to-coupon", title: "แลกคะแนนเป็นคูปอง", status: "done" },
       { path: "rewards?type=mine", title: "คูปองของฉัน", status: "done" },
       { path: "rewards/r-001", title: "รายละเอียดรางวัล", status: "done" },
       { path: "rewards/r-001/checkout", title: "สรุปก่อนแลก", status: "done" },
@@ -56,11 +56,9 @@ export const screenGroups: ScreenGroup[] = [
       { path: "profile/addresses", title: "ที่อยู่", status: "done" },
       { path: "profile", title: "การตั้งค่า", status: "done" },
       { path: "profile/privacy", title: "นโยบายคุ้มครองข้อมูลส่วนบุคคล", status: "done" },
-      { path: "wallet/history", title: "ประวัติการแลก", status: "done" },
       { path: "wallet/redemptions", title: "การแลกรางวัลของฉัน", status: "done" },
-      { path: "wallet/history?type=coins", title: "ประวัติคอยน์ / คะแนน (หน้ารวม — เมนูโปรไฟล์)", status: "done" },
-      { path: "wallet/points-history", title: "ประวัติคะแนน (หน้าแยก)", status: "done" },
-      { path: "wallet/coins-history", title: "ประวัติคอยน์ (หน้าแยก)", status: "done" },
+      { path: "wallet/points-history", title: "ประวัติคะแนน", status: "done" },
+      { path: "wallet/coins-history", title: "ประวัติคอยน์", status: "done" },
       { path: "notifications", title: "การแจ้งเตือน", status: "done" },
       { path: "profile/platforms", title: "เชื่อมต่อแพลตฟอร์มออนไลน์", status: "done" },
       { path: "profile/platforms/lazada", title: "ยืนยันบัญชีแพลตฟอร์ม (Lazada)", status: "done" },

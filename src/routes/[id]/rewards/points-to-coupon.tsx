@@ -104,7 +104,7 @@ export default function ExchangePointPage() {
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       {/* หัวหน้าแบบเดียวกับแลกรางวัล: ชื่อกึ่งกลาง + คะแนนของคุณ (BalanceBar บรรทัดเดียว) */}
-      <PageHeader tone="primary" align="center" title={t("profile.exchange_points_menu")} backTo="rewards?type=coupons">
+      <PageHeader tone="primary" align="center" title={t("profile.exchange_points_menu")} backTo="rewards?type=mine">
         <BalanceBar unit="points" inline />
       </PageHeader>
 

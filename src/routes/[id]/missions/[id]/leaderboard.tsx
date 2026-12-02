@@ -23,6 +23,9 @@ import { missionService } from "~/services/mission-service";
  * - กล่อง "คอยน์ที่สะสมทั้งหมด / คุณอยู่อันดับที่" ของผู้ใช้ (prototype ปักไว้ด้านล่างจอ)
  * Mock: missionService.leaderboard (แถว me ใช้คอยน์ปัจจุบันจาก session)
  */
+/** คอยน์สมมุติของแถวเราในหน้าอันดับ (ยังไม่มีคอยน์ต่อภารกิจจริง) */
+const LEADERBOARD_ME_COINS = 320;
+
 const MEDAL = ["bg-medal-gold", "bg-medal-silver", "bg-medal-bronze"];
 
 function Medal(props: { rank: number; class?: string }) {
@@ -44,7 +47,8 @@ export default function Leaderboard() {
 
   const mission = createMemo(() => missionService.get(params.id ?? ""));
   const rows = createMemo<LeaderboardEntry[]>(() =>
-    missionService.leaderboard(params.id ?? "").map((r) => (r.me ? { ...r, name: session.customer.name, coins: session.customer.coins } : r)),
+    // แถวของเรา: คอยน์สมมุติ 320 ไปก่อน — ไม่ใช้ยอดคอยน์รวมของบัญชี (ไม่แสดงยอดรวมคอยน์ทุกหน้า · เจ้าของขอ 2026-12-02)
+    missionService.leaderboard(params.id ?? "").map((r) => (r.me ? { ...r, name: session.customer.name, coins: LEADERBOARD_ME_COINS } : r)),
   );
   const top3 = () => rows().filter((r) => !r.me).slice(0, 3);
   const others = () => rows().filter((r) => !r.me && r.rank > 3);

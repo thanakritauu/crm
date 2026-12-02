@@ -1,7 +1,7 @@
-import { A, useNavigate } from "@solidjs/router";
+import { ExchangePointsBar } from "~/components/coupon/exchange-points-bar";
+import { useNavigate } from "@solidjs/router";
 import { createSignal, For, Show, type JSX } from "solid-js";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
-import { IconChevronRight, IconCoins } from "~/components/ui/icons";
 import { TicketIcon } from "~/components/reward/icons";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
@@ -55,14 +55,7 @@ export function CouponCatalog(props: { extra?: JSX.Element }) {
     <div>
       {/* แลกคะแนนเป็นคูปองส่วนลด (เดิมอยู่ในเมนูโปรไฟล์) */}
       <div class="px-4 pt-4">
-        <A href={to("rewards/points-to-coupon")} class="flex items-center justify-between gap-2 rounded-2xl bg-primary-surface p-4">
-          <span class="flex items-center gap-2 text-14 font-semibold text-dark">
-            {/* ไอคอนเดียวกับเมนู "แลกคะแนนเป็นคูปอง" ในโปรไฟล์ (Solar Coins) */}
-            <IconCoins size={20} class="text-primary" />
-            {t("profile.exchange_points_menu")}
-          </span>
-          <IconChevronRight size={16} class="text-gray" />
-        </A>
+        <ExchangePointsBar />
       </div>
       {/* คูปองแบบการ์ดแนวตั้ง 2 คอลัมน์ — แบบเดียวกับการ์ดแลกสินค้าหน้าแรก (เดิมเป็นตั๋วแนวนอน) · แตะ = ยืนยันแลก */}
       <div class="grid grid-cols-2 gap-4 p-4">

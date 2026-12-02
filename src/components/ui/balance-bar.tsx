@@ -66,6 +66,8 @@ function BalanceBody(props: {
   refresh?: boolean;
   /** ตัวเลขนับขึ้น/ลงเมื่อยอดเปลี่ยน (หน้าแรก) */
   countUp?: boolean;
+  /** แสดงคำว่า "ดูประวัติ" หน้า ">" (การ์ดโปรไฟล์ · หน้าแรกไม่ใส่ — ที่แคบ · 2026-12-02) */
+  historyLabel?: boolean;
 }) {
   const { t } = useI18n();
   const to = usePartnerPath();
@@ -80,6 +82,10 @@ function BalanceBody(props: {
         class={cn("hit-area relative z-raised flex shrink-0 items-center", props.onBrand ? "text-white" : "text-gray")}
         aria-label={t(coins() ? "club.coins_history" : "club.points_history")}
       >
+        {/* การ์ดโปรไฟล์: "ดูประวัติ >" ตัวเล็ก 12 ให้รู้ว่ากดได้ (เจ้าของขอ 2026-12-02) · หน้าแรก/แถบอื่น ">" อย่างเดียว */}
+        <Show when={props.historyLabel}>
+          <span class="mr-1 whitespace-nowrap text-12">{t("club.view_history")}</span>
+        </Show>
         <IconChevronRight size={16} />
       </A>
     </Show>
@@ -267,6 +273,8 @@ export function BalanceSplit(props: {
   /** false = ไม่มี ">" ประวัติ (หน้าแรก: อัปเดตด้วยปุ่มรีเฟรชข้างกระดิ่งแทน) */
   history?: boolean;
   /** แสดงสกุลเดียว (หน้าแรก — ตัวเลือก prototype) · ไม่ใส่ = ทั้งคะแนนและคอยน์ */
+  /** "ดูประวัติ >" แทน ">" (โปรไฟล์) */
+  historyLabel?: boolean;
   only?: "points" | "coins";
   /** ระดับสมาชิกเป็นคอลัมน์ขวาของการ์ดคะแนน (ใช้กับ only="points" — แบบ A) */
   tierInline?: boolean;
@@ -283,13 +291,13 @@ export function BalanceSplit(props: {
       {/* คะแนนอย่างเดียว + ระดับ (แบบ A) = 2 คอลัมน์ คะแนน | ระดับ */}
       <div class={cn("grid divide-x", props.only && !tierCol() ? "grid-cols-1" : "grid-cols-2", pink() ? "divide-white" : brand() ? "divide-white/30" : "divide-stroke")}>
         <Show when={props.only !== "coins"}>
-          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.points_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.history} />
+          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.points_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
         </Show>
         <Show when={tierCol()}>
           <TierColumn onBrand={brand()} size={props.size} />
         </Show>
         <Show when={props.only !== "points"}>
-          <BalanceBody unit="coins" amount={session.customer.coins} label={t("club.your_coins")} hint={t("club.coins_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} countUp={props.countUp} history={props.history} />
+          <BalanceBody unit="coins" amount={session.customer.coins} label={t("club.your_coins")} hint={t("club.coins_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
         </Show>
       </div>
       <Show when={props.only !== "coins"}>
@@ -316,11 +324,14 @@ export function RedeemSummary(props: { unit: BalanceUnit; cost: number; balance?
       >
         <span class="font-semibold text-error">{t(coins() ? "club.short_coins" : "club.short_points", { amount: formatNumber(short()) })}</span>
       </Show>
-      <span class="flex shrink-0 items-center gap-1 text-gray">
-        {t("club.balance")}
-        <BalanceIcon unit={props.unit} size={16} />
-        <span class={cn("font-semibold", coins() ? "text-teriary-text" : "text-primary")}>{formatNumber(balance())}</span>
-      </span>
+      {/* "คงเหลือ" เฉพาะคะแนน — คอยน์ไม่แสดงยอดรวม (2026-12-02) */}
+      <Show when={!coins()}>
+        <span class="flex shrink-0 items-center gap-1 text-gray">
+          {t("club.balance")}
+          <BalanceIcon unit={props.unit} size={16} />
+          <span class="font-semibold text-primary">{formatNumber(balance())}</span>
+        </span>
+      </Show>
     </div>
   );
 }

@@ -29,12 +29,14 @@ import { MyCoupons } from "~/views/my-coupons";
  * ?type=privileges (URL เดิม) → แลกสินค้า
  */
 type Type = "products" | "coupons" | "mine";
+/** แท็บ "คูปอง" (แคตตาล็อกแลกคูปอง) ซ่อนไว้ก่อน — อาจเปิดภายหลัง (เจ้าของขอ 2026-12-02) · เปิด = true */
+const SHOW_COUPON_TAB = false;
 
 export default function RewardsPage() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const [params, setParams] = useSearchParams<{ type?: string; status?: string }>();
-  const type = (): Type => (params.type === "coupons" || params.type === "mine" ? params.type : "products");
+  const type = (): Type => (params.type === "mine" ? "mine" : params.type === "coupons" && SHOW_COUPON_TAB ? "coupons" : "products");
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
@@ -48,10 +50,11 @@ export default function RewardsPage() {
         <PillTabs
           value={type()}
           onChange={(v) => setParams({ type: v === "products" ? undefined : v, status: undefined }, { replace: true })}
+          // สินค้า | (คูปอง — ซ่อนอยู่) | คูปองของฉัน
           items={[
-            { value: "products", label: t("rw.tab_products") },
-            { value: "coupons", label: t("rw.tab_coupons") },
-            { value: "mine", label: t("rw.tab_mine") },
+            { value: "products" as Type, label: t("rw.tab_products") },
+            ...(SHOW_COUPON_TAB ? [{ value: "coupons" as Type, label: t("rw.tab_coupons") }] : []),
+            { value: "mine" as Type, label: t("rw.tab_mine") },
           ]}
         />
       </div>
