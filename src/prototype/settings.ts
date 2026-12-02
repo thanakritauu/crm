@@ -18,11 +18,13 @@ const [showWelcome, setShowWelcomeSignal] = createSignal(true);
 /** homeDark: หน้าแรกพื้นหลังชมพูเข้ม + การ์ดคะแนน|คอยน์สีขาว (ปิด = พื้นชมพูอ่อน + การ์ดชมพูเข้มแบบเดิม) — ทดลอง 2026-11-26 */
 const [homeDark, setHomeDarkSignal] = createSignal(true);
 // การ์ดยอดหน้าแรก = คะแนนอย่างเดียวเสมอ — สวิตช์ คะแนน/คอยน์ เอาออกแล้ว (เจ้าของกำหนด 2026-12-01: คอยน์ไม่แสดงหน้าแรก)
-export { homeDark, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
+/** homeNoPrivileges: จำลองยังไม่มีสิทธิพิเศษให้แสดงที่หน้าแรก → ซ่อนส่วน "ใช้คะแนนแลกสินค้า" ทั้งส่วน (เจ้าของขอ 2026-12-02 · ค่าเริ่มต้น ปิด) */
+const [homeNoPrivileges, setHomeNoPrivilegesSignal] = createSignal(false);
+export { homeDark, homeNoPrivileges, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeDark: homeDark() }));
+    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeDark: homeDark(), homeNoPrivileges: homeNoPrivileges() }));
   } catch {
     /* ignore */
   }
@@ -38,6 +40,7 @@ export function restorePrototypeSettings() {
     setShowTierCardSignal(s.showTierCard !== false);
     setShowWelcomeSignal(s.showWelcome !== false);
     setHomeDarkSignal(s.homeDark !== false);
+    setHomeNoPrivilegesSignal(!!s.homeNoPrivileges);
   } catch {
     /* ignore */
   }
@@ -75,6 +78,11 @@ export function welcomeEnabled() {
   } catch {
     return true;
   }
+}
+
+export function setHomeNoPrivileges(v: boolean) {
+  setHomeNoPrivilegesSignal(v);
+  save();
 }
 
 export function setHomeDark(v: boolean) {

@@ -24,7 +24,7 @@ import { cn, formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { missionService } from "~/services/mission-service";
 import { privilegeService } from "~/services/privilege-service";
-import { homeDark, showTierCard, tierSystem } from "~/prototype/settings";
+import { homeDark, homeNoPrivileges, showTierCard, tierSystem } from "~/prototype/settings";
 
 /**
  * /:partner/home — หน้าแรกสมาชิก (โครงแบบ Okya · token ตาม Figma Charmiss)
@@ -187,7 +187,8 @@ export default function Home() {
       </section>
       </Show>
 
-      {/* ใช้คะแนนแลกสินค้า */}
+      {/* ใช้คะแนนแลกสินค้า — ไม่มีสิทธิพิเศษให้แสดง (หรือเปิดตัวเลือก prototype "หน้าแรกยังไม่มีสิทธิพิเศษ") = ซ่อนทั้งส่วน แบบเดียวกับส่วนภารกิจ */}
+      <Show when={!homeNoPrivileges() && privileges().length > 0}>
       <section class="relative mt-6 flex flex-col gap-2 px-4">
         <SectionTitle title={t("club.redeem_with_points")} href={to("rewards")} />
         <div class="grid grid-cols-2 gap-4">
@@ -206,6 +207,7 @@ export default function Home() {
           </For>
         </div>
       </section>
+      </Show>
 
       <div class="h-6" aria-hidden="true" />
       <BottomNavSpacer />
