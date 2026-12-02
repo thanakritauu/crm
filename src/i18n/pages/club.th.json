@@ -60,5 +60,6 @@
   "club.connect_hero_badge": "แนะนำ",
   "club.connect_hero_title": "เชื่อมต่อแพลตฟอร์มออนไลน์",
   "club.connect_hero_desc": "เพื่อรับคะแนนอัตโนมัติ",
-  "club.connect_hero_count": "เชื่อมต่อแล้ว {{connected}}/{{total}} แพลตฟอร์ม"
+  "club.connect_hero_count": "เชื่อมต่อแล้ว {{connected}}/{{total}} แพลตฟอร์ม",
+  "club.view_points_history": "ดูประวัติคะแนน"
 }

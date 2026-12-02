@@ -11,6 +11,6 @@ export default function HistoryRedirect() {
   const [params] = useSearchParams<{ type?: string; filter?: string }>();
   const q = () => (params.filter ? `?filter=${params.filter}` : "");
   const target = () =>
-    params.type === "redemptions" ? "wallet/redemptions" : params.type === "coins" ? `wallet/coins-history${q()}` : `wallet/points-history${q()}`;
+    params.type === "redemptions" ? "rewards?type=history" : params.type === "coins" ? `wallet/coins-history${q()}` : `wallet/points-history${q()}`;
   return <Navigate href={to(target())} />;
 }

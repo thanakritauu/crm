@@ -25,6 +25,8 @@ export function RewardGridCard(props: {
   unit: "points" | "coins";
   balance: number;
   overlay?: string;
+  /** ป้ายมุมซ้ายบนของรูป เช่น "เฉพาะ Radiance" (สิทธิ์ตามระดับสมาชิก · ม่วง = ข้อมูล) */
+  tag?: string;
   class?: string;
 }) {
   const { t } = useI18n();
@@ -38,6 +40,9 @@ export function RewardGridCard(props: {
         <CoverImage colors={props.image.colors} src={props.image.src} label={props.title} class="absolute inset-0 size-full" />
         <Show when={props.overlay}>
           <span class="absolute inset-0 flex items-center justify-center bg-black/40 px-2 text-center text-14 font-medium text-white">{props.overlay}</span>
+        </Show>
+        <Show when={props.tag}>
+          <span class="absolute left-0 top-0 rounded-br-lg bg-secondary px-2 py-1 text-12 font-medium text-white">{props.tag}</span>
         </Show>
         <Show when={locked()}>
           <span class="absolute inset-0 flex items-center justify-center bg-white/50">
@@ -54,7 +59,8 @@ export function RewardGridCard(props: {
             <Show when={coins()} fallback={<img src={theme().image_point} alt="" class="size-4 rounded-full object-cover" />}>
               <CoinIcon size={16} />
             </Show>
-            {coins() ? t("mis.use_coins", { coins: formatNumber(props.cost) }) : t("core.use_points", { points: formatNumber(props.cost) })}
+            {/* 0 คะแนน = "ฟรี" (ของขวัญสมาชิกใหม่ · 2026-12-02) */}
+            {props.cost === 0 ? t("priv.free") : coins() ? t("mis.use_coins", { coins: formatNumber(props.cost) }) : t("core.use_points", { points: formatNumber(props.cost) })}
           </p>
           <Show when={locked()}>
             {/* "ขาดอีก x คะแนน/คอยน์" = แดงทุกที่ (DSL แจ้งเตือน = แดง · 2026-12-01) */}

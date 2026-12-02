@@ -721,6 +721,7 @@
   "profile.exchange_copy_code": "Copy code",
   "profile.exchange_discount_preview_label": "Discount coupon you'll get",
   "profile.exchange_error_insufficient": "The points entered exceed your balance ({{available}} points remaining)",
+  "profile.exchange_expiring_notice": "{{points}} points will expire soon",
   "profile.exchange_error_max": "You can redeem up to {{max}} points per transaction",
   "profile.exchange_error_min": "Please enter at least {{min}} points",
   "profile.exchange_error_step": "Please enter points in multiples of {{step}} (e.g. {{example1}}, {{example2}})",

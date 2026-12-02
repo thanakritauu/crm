@@ -24,6 +24,8 @@ export type RedeemRecord = {
   method?: "pickup" | "delivery";
   address?: { name: string; surname: string; phone: string; text: string; type: "home" | "work" | "other" };
   code?: string;
+  /** ตัวเลือกที่เลือกตอนแลก เช่น เฉดสี (ของขวัญสมาชิกใหม่ · 2026-12-02) */
+  option?: string;
 };
 
 /** ข้อความตาม Figma Point History (583:5440) */

@@ -41,3 +41,10 @@ export function tierStatus(): TierStatus {
   if (!next) return { current, earned, needed: 0, progress: 1 };
   return { current, next, earned, needed: next.min - earned, progress: (earned - current.min) / (next.min - current.min) };
 }
+
+/** ระดับปัจจุบันแลกสิทธิ์ที่กำหนดระดับต่ำสุด `min` ได้ไหม (ไม่กำหนด = ได้ทุกระดับ) */
+export function tierAllows(min?: TierId): boolean {
+  if (!min) return true;
+  const cur = TIERS.findIndex((t) => t.id === tierStatus().current.id);
+  return cur >= TIERS.findIndex((t) => t.id === min);
+}

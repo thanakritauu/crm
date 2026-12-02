@@ -2,6 +2,7 @@ import { A } from "@solidjs/router";
 import { Show, type JSX } from "solid-js";
 import { CoinIcon } from "~/components/mission/coin-icon";
 import { cardClass } from "~/components/ui/card";
+import { buttonVariants } from "~/components/ui/button";
 import { IconChevronRight, IconClock } from "~/components/ui/icons";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
@@ -190,7 +191,10 @@ function ExpiringLine(props: { onBrand?: boolean }) {
  * แบบบรรทัดเดียว (หน้าแลกรางวัล = คะแนน · หน้าภารกิจ = คอยน์): "คะแนนของคุณ ······ 1,250 คะแนน >"
  * อยู่หน้าที่ใช้สกุลนั้นแล้ว → ทั้งแถบแตะไปประวัติของสกุลนั้น
  */
-function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: string; link?: boolean; countId?: string }) {
+/** ปุ่มด้านขวาของแถบยอดบรรทัดเดียว — ส่งเป็นข้อมูล (ไม่ใช่ JSX) เพื่อไม่ให้ hydration ผิดลำดับ */
+export type BalanceAction = { href: string; label: string };
+
+function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: string; link?: boolean; countId?: string; action?: BalanceAction }) {
   const { t } = useI18n();
   const to = usePartnerPath();
   const coins = () => props.unit === "coins";
@@ -217,11 +221,33 @@ function BalanceInline(props: { unit: BalanceUnit; amount: number; label?: strin
       </span>
     </>
   );
+  // มีปุ่มด้านขวา (เช่น "แลกเป็นคูปอง" หน้าสิทธิพิเศษ · 2026-12-02): ซ้าย = จัดวาง/ขนาดเดียวกับการ์ดหน้าแรก (P 16 + "คะแนนของคุณ" 14/Medium ดำ · ยอด 24/Semi + หน่วย 14/Medium) ไม่มี ">" ไม่เป็นลิงก์ · ขวา = ปุ่ม
   return (
+    <Show
+      when={!props.action}
+      fallback={
+        <div class="flex items-center justify-between gap-2 p-4">
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="flex min-w-0 items-center gap-1">
+              <BalanceIcon unit={props.unit} size={16} />
+              <span class="truncate text-14 font-medium text-dark">{props.label ?? t(coins() ? "club.your_coins" : "club.your_points")}</span>
+            </span>
+            <span class={cn("flex items-baseline gap-1", coins() ? "text-teriary-text" : "text-primary")}>
+              <span class="truncate text-24 font-semibold">{formatNumber(props.amount)}</span>
+              <span class="shrink-0 text-14 font-medium">{coins() ? t("common.coins") : t("common.points")}</span>
+            </span>
+          </div>
+          <A href={to(props.action!.href)} class={buttonVariants({ variant: "primary", size: "sm" })}>
+            {props.action!.label}
+          </A>
+        </div>
+      }
+    >
     <Show when={props.link !== false} fallback={<div class="flex items-center justify-between gap-2 p-4">{body()}</div>}>
       <A href={to(HISTORY[props.unit])} class="flex items-center justify-between gap-2 p-4" aria-label={t(coins() ? "club.coins_history" : "club.points_history")}>
         {body()}
       </A>
+    </Show>
     </Show>
   );
 }
@@ -241,6 +267,10 @@ export function BalanceBar(props: {
   countId?: string;
   /** เนื้อหาเพิ่มใต้แถบยอดในการ์ดเดียวกัน (เช่น ความคืบหน้าจำนวนครั้งของภารกิจสะสมคอยน์) */
   extra?: JSX.Element;
+  /** (inline) ปุ่มชมพูด้านขวาของแถบยอด เช่น "แลกเป็นคูปอง" (path แบบ usePartnerPath) */
+  action?: BalanceAction;
+  /** false = ไม่แสดงบรรทัดคะแนนใกล้หมดอายุ (หน้าแลกคะแนนเป็นคูปองมีกล่องแจ้งของตัวเองแล้ว · 2026-12-02) */
+  expiring?: boolean;
 }) {
   const amount = () => props.amount ?? (props.unit === "coins" ? session.customer.coins : session.customer.points);
   return (
@@ -249,10 +279,10 @@ export function BalanceBar(props: {
         when={props.inline}
         fallback={<BalanceBody unit={props.unit} amount={amount()} label={props.label} size={props.size ?? "md"} href={props.href} history={props.history} />}
       >
-        <BalanceInline unit={props.unit} amount={amount()} label={props.label} link={props.history !== false} countId={props.countId} />
+        <BalanceInline unit={props.unit} amount={amount()} label={props.label} link={props.history !== false} countId={props.countId} action={props.action} />
       </Show>
       {props.extra}
-      <Show when={props.unit === "points" && props.amount === undefined}>
+      <Show when={props.unit === "points" && props.amount === undefined && props.expiring !== false}>
         <ExpiringLine />
       </Show>
     </div>

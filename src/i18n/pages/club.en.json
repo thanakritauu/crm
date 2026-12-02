@@ -60,5 +60,6 @@
   "club.connect_hero_badge": "Recommended",
   "club.connect_hero_title": "Connect online platforms",
   "club.connect_hero_desc": "to get points automatically",
-  "club.connect_hero_count": "{{connected}}/{{total}} platforms connected"
+  "club.connect_hero_count": "{{connected}}/{{total}} platforms connected",
+  "club.view_points_history": "View points history"
 }

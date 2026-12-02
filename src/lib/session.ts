@@ -257,7 +257,7 @@ export const sessionActions = {
 
   /** แลกสิทธิพิเศษ */
   /** แลกสิทธิพิเศษ → คืน id รายการประวัติการแลก (false = แลกไม่ได้) */
-  redeemPrivilege(privilegeId: string, opts: Pick<RedeemRecord, "method" | "address" | "code"> = {}): string | false {
+  redeemPrivilege(privilegeId: string, opts: Pick<RedeemRecord, "method" | "address" | "code" | "option"> = {}): string | false {
     const p = privileges.find((x) => x.id === privilegeId);
     if (!p || p.remaining <= 0 || session.customer.points < p.points) return false;
     const recordId = `rh-${Date.now()}`;

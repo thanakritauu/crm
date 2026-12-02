@@ -12,11 +12,12 @@ import { expiredPoints, type PointTransaction, type RedeemRecord } from "~/mocks
 /** ค่า burn_settings ของการแลกคะแนนเป็นคูปอง (ต้นฉบับมาจาก API — ใช้ค่า default ในโค้ดต้นฉบับ) */
 export const exchangeSettings = {
   is_enable_point_to_coupon: true,
-  min_points_per_redemption: 10,
+  // ค่าตาม UAT (2026-12-02): 100 คะแนน = ส่วนลด ฿10 · ขั้นต่ำ 300 · ทวีคูณทีละ 10 · คูปองอายุ 30 วัน
+  min_points_per_redemption: 300,
   max_points_per_redemption: 0, // 0 = ไม่จำกัด
   point_step: 10,
-  points_per_unit: 10,
-  discount_per_unit: 1,
+  points_per_unit: 100,
+  discount_per_unit: 10,
   coupon_validity_days: 30,
 };
 
@@ -84,7 +85,8 @@ export const historyService = {
   },
 
   /** คำนวณส่วนลดจากจำนวนคะแนน */
-  discountFor: (points: number) => Math.floor(points / exchangeSettings.points_per_unit) * exchangeSettings.discount_per_unit,
+  // ส่วนลดตามสัดส่วน (100 = ฿10 → 310 คะแนน = ฿31) ปัดลงเป็นบาทเต็ม
+  discountFor: (points: number) => Math.floor((points * exchangeSettings.discount_per_unit) / exchangeSettings.points_per_unit),
 
   /** แลกคะแนนเป็นคูปองส่วนลด — ตัดคะแนนผ่าน sessionActions.updateCustomer */
   exchangePoints(points: number): ExchangeRecord | undefined {

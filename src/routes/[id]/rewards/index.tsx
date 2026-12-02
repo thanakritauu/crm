@@ -5,7 +5,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
-import { IconSort, IconGift } from "~/components/ui/icons";
+import { IconChevronDown, IconGift } from "~/components/ui/icons";
 import { BalanceBar } from "~/components/ui/balance-bar";
 import { PillTabs } from "~/components/ui/pill-tabs";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
@@ -13,61 +13,72 @@ import { SortSheet } from "~/components/ui/sort-sheet";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { formatDate, formatNumber } from "~/lib/utils";
+import { formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { privilegeService, type PrivilegeSort } from "~/services/privilege-service";
 import { rewardService } from "~/services/reward-service";
-import { CouponCatalog } from "~/views/coupon-catalog";
+import { rewardCategories } from "~/mocks/rewards";
+import { cn } from "~/lib/utils";
 import { MyCoupons } from "~/views/my-coupons";
+import { RedemptionList } from "~/views/redemption-list";
+import { tierAllows } from "~/services/tier-service";
 
 /**
- * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง · เดิมชื่อ "แลกรางวัล" — เปลี่ยน 2026-12-01)
- * ?type=products (ค่าเริ่มต้น) | coupons | mine
- * - แลกสินค้า: สิทธิพิเศษที่เป็นสินค้า + ของรางวัล รวมใน grid เดียว + เรียงลำดับ → /rewards/:id
- * - แลกคูปอง: แลกคะแนนเป็นคูปองส่วนลด + สิทธิพิเศษที่เป็นคูปอง + แคตตาล็อกคูปอง
- * - คูปองของฉัน: แท็บที่ 3 (2026-12-01 · เดิมหน้าเดี่ยว /wallet/coupons ซึ่งตอนนี้ส่งต่อมาที่นี่) · ตัวเรียง &status=ready|expiring|history
- * ?type=privileges (URL เดิม) → แลกสินค้า
+ * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง)
+ * Sitemap (เจ้าของอนุมัติ 2026-12-02): ทุกอย่างที่ได้จาก "คะแนน" อยู่ในเมนูนี้ที่เดียว — ของรางวัลจากคอยน์อยู่ในภารกิจ
+ *   ?type= (ไม่ใส่) สิทธิพิเศษ: แถบแลกคะแนนเป็นคูปอง · ชิปหมวด (ทั้งหมด/ผิวหน้า/ดวงตา/ริมฝีปาก/คูปอง) · ตัวเรียง · สินค้า + คูปองที่แลกด้วยคะแนน + ของฟรี + สิทธิ์ตามระดับสมาชิก
+ *   ?type=mine คูปองของฉัน (รวมคูปองที่ได้ฟรี · เรียงอัตโนมัติ ไม่มีตัวเรียง)
+ *   ?type=history ประวัติการแลก (เดิม /wallet/redemptions ส่งต่อมาที่นี่)
+ * ?type=coupons / privileges (URL เดิม) → แท็บสิทธิพิเศษ
  */
-type Type = "products" | "coupons" | "mine";
-/** แท็บ "คูปอง" (แคตตาล็อกแลกคูปอง) ซ่อนไว้ก่อน — อาจเปิดภายหลัง (เจ้าของขอ 2026-12-02) · เปิด = true */
-const SHOW_COUPON_TAB = false;
+type Type = "products" | "mine" | "history";
 
 export default function RewardsPage() {
   const { t } = useI18n();
-  const to = usePartnerPath();
   const [params, setParams] = useSearchParams<{ type?: string; status?: string }>();
-  const type = (): Type => (params.type === "mine" ? "mine" : params.type === "coupons" && SHOW_COUPON_TAB ? "coupons" : "products");
+  const type = (): Type => (params.type === "mine" ? "mine" : params.type === "history" ? "history" : "products");
+  // ตัวกรองของแท็บสิทธิพิเศษ — อยู่ที่หน้า เพราะแถวชิปอยู่ในแถบ sticky ร่วมกับแท็บ
+  const [cat, setCat] = createSignal("all");
+  // เริ่มต้น "ใหม่ล่าสุด" เสมอ
+  const [sort, setSort] = createSignal<PrivilegeSort>("new");
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
-        {/* คะแนนของคุณ (ในหัวหน้า) — แตะแถบไม่ไปไหน (อยู่หน้าแลกรางวัลแล้ว) มีลิงก์ประวัติ */}
-        <BalanceBar unit="points" inline />
+        {/* คะแนนของคุณ + ปุ่ม "แลกเป็นคูปอง" (ย้ายจากแถบชมพูแยก · ลดแถว 2026-12-02) · ยอด = ลิงก์ประวัติคะแนน */}
+        <BalanceBar
+          unit="points"
+          inline
+          action={{ href: "rewards/points-to-coupon", label: t("rw.exchange_short") }}
+        />
       </PageHeader>
 
-      {/* แท็บอยู่นอกพื้นหัวหน้า */}
-      <div class="px-4 pt-4">
+      {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}
+      <div class="sticky top-0 z-header flex flex-col gap-2 bg-white px-4 pb-2 pt-2">
         <PillTabs
           value={type()}
           onChange={(v) => setParams({ type: v === "products" ? undefined : v, status: undefined }, { replace: true })}
-          // สินค้า | (คูปอง — ซ่อนอยู่) | คูปองของฉัน
+          // สิทธิพิเศษ | คูปองของฉัน | ประวัติการแลก (เจ้าของตั้งชื่อ 2026-12-02)
           items={[
             { value: "products" as Type, label: t("rw.tab_products") },
-            ...(SHOW_COUPON_TAB ? [{ value: "coupons" as Type, label: t("rw.tab_coupons") }] : []),
             { value: "mine" as Type, label: t("rw.tab_mine") },
+            { value: "history" as Type, label: t("rw.tab_history") },
           ]}
         />
+        <Show when={type() === "products"}>
+          <CatalogFilters cat={cat()} onCat={setCat} sort={sort()} onSort={setSort} />
+        </Show>
       </div>
 
       <Switch>
         <Match when={type() === "products"}>
-          <ProductCatalog />
-        </Match>
-        <Match when={type() === "coupons"}>
-          <CouponCatalog extra={<CouponPrivileges />} />
+          <ProductCatalog cat={cat()} sort={sort()} />
         </Match>
         <Match when={type() === "mine"}>
           <MyCoupons />
+        </Match>
+        <Match when={type() === "history"}>
+          <RedemptionList />
         </Match>
       </Switch>
 
@@ -77,7 +88,14 @@ export default function RewardsPage() {
   );
 }
 
-type Item = { id: string; title: string; points: number; cover: [string, string]; image?: string; start: string; popular: number; overlay?: string; soldOut?: boolean };
+type Item = { id: string; title: string; points: number; cover: [string, string]; image?: string; start: string; popular: number; overlay?: string; soldOut?: boolean; cats: string[]; tag?: string; tierLocked?: boolean };
+
+/** ชิปหมวดหมู่ (หลังบ้านกำหนดหมวดเอง): ทั้งหมด · หมวดสินค้า · คูปอง — "ยอดนิยม/ใหม่" ใช้ตัวเรียงแทน (ไม่ซ้ำกัน · sitemap 2026-12-02) */
+const CATEGORY_CHIPS: { value: string; label?: string; key?: string }[] = [
+  { value: "all", label: "ทั้งหมด" },
+  ...rewardCategories.filter((c) => c.value !== "all").map((c) => ({ value: c.value, label: c.label })),
+  { value: "coupon", key: "rw.cat_coupon" },
+];
 
 /** ป้ายทับรูปของสิทธิพิเศษ (หมดเขต / หมด / ยังไม่เริ่ม) */
 function usePrivilegeOverlay() {
@@ -94,26 +112,75 @@ function usePrivilegeOverlay() {
   };
 }
 
-/** แท็บแลกสินค้า: สิทธิพิเศษที่เป็นสินค้า + ของรางวัล · เรียงลำดับ · grid 2 คอลัมน์ */
-function ProductCatalog() {
+/**
+ * ตัวกรองแท็บสิทธิพิเศษ = ชิป dropdown 2 อัน (แบบ B · เจ้าของเลือก 2026-12-02): [หมวด: ทั้งหมด ▾] [เรียง: ใหม่ล่าสุด ▾]
+ * กดแล้วเปิด sheet ตัวเลือกเดียว (SortSheet) · ค่าเริ่มต้น = ขอบเทา ตัวเทา มีคำนำหน้า · เลือกค่าอื่น = ม่วงอ่อน ตัวม่วง แสดงแค่ค่าที่เลือก (รู้ว่ากำลังกรอง)
+ */
+function CatalogFilters(props: { cat: string; onCat: (v: string) => void; sort: PrivilegeSort; onSort: (v: PrivilegeSort) => void }) {
   const { t } = useI18n();
-  const to = usePartnerPath();
-  const overlayOf = usePrivilegeOverlay();
-  // เริ่มต้น "ใหม่ล่าสุด" เสมอ (เหมือนหน้าภารกิจ)
-  const [sort, setSort] = createSignal<PrivilegeSort>("new");
-  const [sheetOpen, setSheetOpen] = createSignal(false);
+  const [sheet, setSheet] = createSignal<"cat" | "sort" | undefined>();
+  const catOptions = () => CATEGORY_CHIPS.map((c) => ({ type: c.value, title: c.key ? t(c.key) : (c.label ?? c.value) }));
   const sortOptions: { type: PrivilegeSort; title: string }[] = [
     { type: "new", get title() { return t("common.new_arrival"); } },
     { type: "hot", get title() { return t("common.popular"); } },
-    { type: "asc", get title() { return t("common.sort_high_to_low"); } },
-    { type: "desc", get title() { return t("common.sort_low_to_high"); } },
+    { type: "asc", get title() { return t("rw.sort_points_asc"); } },
+    { type: "desc", get title() { return t("rw.sort_points_desc"); } },
   ];
+  const catLabel = () => catOptions().find((o) => o.type === props.cat)?.title ?? "";
+  const sortLabel = () => sortOptions.find((o) => o.type === props.sort)?.title ?? "";
+  const chip = (active: boolean) =>
+    cn("min-w-0 gap-1", active ? "border-secondary-surface bg-secondary-surface text-secondary" : "border-stroke text-gray");
+  return (
+    <div class="flex items-center gap-2">
+      <Button size="chip" variant="outline" class={chip(props.cat !== "all")} onClick={() => setSheet("cat")} aria-haspopup="dialog">
+        <span class="truncate">{props.cat === "all" ? `${t("rw.filter_category")}: ${catLabel()}` : catLabel()}</span>
+        <IconChevronDown size={16} class="shrink-0" />
+      </Button>
+      <Button size="chip" variant="outline" class={chip(props.sort !== "new")} onClick={() => setSheet("sort")} aria-haspopup="dialog">
+        <span class="truncate">{props.sort === "new" ? `${t("rw.filter_sort")}: ${sortLabel()}` : sortLabel()}</span>
+        <IconChevronDown size={16} class="shrink-0" />
+      </Button>
+      <SortSheet
+        open={sheet() === "cat"}
+        onOpenChange={(o) => !o && setSheet(undefined)}
+        value={props.cat}
+        options={catOptions()}
+        onChange={props.onCat}
+        title={t("rw.category_title")}
+      />
+      <SortSheet open={sheet() === "sort"} onOpenChange={(o) => !o && setSheet(undefined)} value={props.sort} options={sortOptions} onChange={props.onSort} />
+    </div>
+  );
+}
+
+/** แท็บสิทธิพิเศษ: สินค้า + คูปองที่แลกด้วยคะแนน + ของรางวัล · grid 2 คอลัมน์ (ตัวกรองอยู่ในแถบ sticky) */
+function ProductCatalog(props: { cat: string; sort: PrivilegeSort }) {
+  const { t } = useI18n();
+  const to = usePartnerPath();
+  const overlayOf = usePrivilegeOverlay();
+  const cat = () => props.cat;
+  const sort = () => props.sort;
   const items = (): Item[] => {
     const list: Item[] = [
-      ...privilegeService
-        .list()
-        .filter((p) => p.reward_type !== "coupon")
-        .map((p) => ({ id: p.id, title: p.title, points: p.points, cover: p.cover, image: p.image, start: p.redeem_start, popular: p.total - p.remaining, overlay: overlayOf(p), soldOut: privilegeState(p) === "out_of_stock" })),
+      // สินค้า + คูปองที่แลกด้วยคะแนน + สิทธิ์ตามระดับสมาชิก (ป้ายม่วง "เฉพาะ X" · ระดับยังไม่ถึง = ทับรูป)
+      ...privilegeService.list().map((p) => {
+        const tierName = p.tier ? t(`tier.name_${p.tier}`).replace(/^Charmiss\s+/i, "") : undefined;
+        return {
+          id: p.id,
+          title: p.title,
+          points: p.points,
+          cover: p.cover,
+          image: p.image,
+          start: p.redeem_start,
+          popular: p.total - p.remaining,
+          overlay: overlayOf(p) ?? (tierAllows(p.tier) ? undefined : t("rw.tier_locked", { tier: tierName ?? "" })),
+          // หมด หรือหมดเขตแลก → ท้ายสุด
+          soldOut: privilegeState(p) === "out_of_stock" || privilegeState(p) === "expired_redeem",
+          cats: p.reward_type === "coupon" ? ["coupon"] : p.category ? [p.category] : [],
+          tag: tierName ? t("rw.tier_only", { tier: tierName }) : undefined,
+          tierLocked: !tierAllows(p.tier),
+        };
+      }),
       ...rewardService.list().map((r) => ({
         id: r.id,
         title: r.name,
@@ -124,26 +191,20 @@ function ProductCatalog() {
         popular: 0,
         overlay: r.stock <= 0 ? t("common.stock_out_overlay") : undefined,
         soldOut: r.stock <= 0,
+        cats: [r.category],
       })),
-    ];
+    ].filter((i) => cat() === "all" || i.cats.includes(cat()));
     if (sort() === "asc") list.sort((a, b) => a.points - b.points);
     if (sort() === "desc") list.sort((a, b) => b.points - a.points);
     if (sort() === "new") list.sort((a, b) => b.start.localeCompare(a.start));
     if (sort() === "hot") list.sort((a, b) => b.popular - a.popular);
     // ของรางวัลที่หมดแล้วไปอยู่ท้ายสุดเสมอ (ทุกการเรียง — 2026-11-26)
-    return [...list.filter((i) => !i.soldOut), ...list.filter((i) => i.soldOut)];
+    // ระดับยังไม่ถึง ไว้หลังของที่แลกได้ (ก่อนของหมด · 2026-12-02)
+    return [...list.filter((i) => !i.soldOut && !i.tierLocked), ...list.filter((i) => !i.soldOut && i.tierLocked), ...list.filter((i) => i.soldOut)];
   };
 
   return (
-    <div class="flex flex-col gap-4 p-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-12 font-medium">
-          <span class="text-gray">{t("common.sort_by")}:</span> <span class="text-primary">{sortOptions.find((o) => o.type === sort())?.title ?? t("common.none")}</span>
-        </h2>
-        <Button variant="outline" size="sm" onClick={() => setSheetOpen(true)} aria-label={t("common.sort_by")}>
-          <IconSort size={16} />
-        </Button>
-      </div>
+    <div class="flex flex-col gap-4 px-4 pb-4 pt-2">
       <Show when={items().length} fallback={<div class="flex min-h-[40vh] items-center justify-center"><EmptyData icon={IconGift} title={t("loyalty.no_rewards")} /></div>}>
         {/* grid 2 คอลัมน์แบบ Okya · คะแนนไม่พอ = กุญแจ + "ขาดอีก X คะแนน" */}
         <div class="grid grid-cols-2 gap-4">
@@ -157,41 +218,12 @@ function ProductCatalog() {
                 unit="points"
                 balance={session.isMember ? session.customer.points : 0}
                 overlay={it.overlay}
+                tag={it.tag}
               />
             )}
           </For>
         </div>
       </Show>
-      <SortSheet open={sheetOpen()} onOpenChange={setSheetOpen} value={sort()} options={sortOptions} onChange={setSort} />
     </div>
-  );
-}
-
-/** สิทธิพิเศษที่เป็นคูปอง (แสดงในแท็บแลกคูปอง) → /rewards/:id */
-function CouponPrivileges() {
-  const to = usePartnerPath();
-  const overlayOf = usePrivilegeOverlay();
-  // หมดแล้วไปท้ายสุด
-  const list = () => {
-    const all = privilegeService.list().filter((p) => p.reward_type === "coupon");
-    return [...all.filter((p) => privilegeState(p) !== "out_of_stock"), ...all.filter((p) => privilegeState(p) === "out_of_stock")];
-  };
-  return (
-    // การ์ดอย่างเดียว (ไม่มี grid ห่อ) — CouponCatalog วางรวมใน grid เดียวกับคูปองอื่น
-    <Show when={list().length}>
-        <For each={list()}>
-          {(p) => (
-            <RewardGridCard
-              href={to(`rewards/${p.id}`)}
-              image={{ colors: p.cover, src: p.image }}
-              title={p.title}
-              cost={p.points}
-              unit="points"
-              balance={session.isMember ? session.customer.points : 0}
-              overlay={overlayOf(p)}
-            />
-          )}
-        </For>
-    </Show>
   );
 }

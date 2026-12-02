@@ -6,7 +6,8 @@ import { createSignal } from "solid-js";
  * outsideLine: จำลองเปิดแอปนอก LINE — หน้าเข้าสู่ระบบมีปุ่ม "เบอร์มือถือ" เพิ่ม (Figma Select_Register)
  */
 const KEY = "charmiss-prototype-settings";
-const [pointsExpire, setPointsExpireSignal] = createSignal(false);
+// ค่าเริ่มต้น = เปิด (ตาม UAT/production: มีคะแนนหมดอายุ · 2026-12-02)
+const [pointsExpire, setPointsExpireSignal] = createSignal(true);
 const [outsideLine, setOutsideLineSignal] = createSignal(false);
 /** tierSystem: มีระบบระดับสมาชิก (ปิด = ไม่มีระดับเลย: ไม่มีการ์ดระดับหน้าแรก/เมนูในโปรไฟล์ · หน้าระดับแสดงว่ายังไม่มี) */
 const [tierSystem, setTierSystemSignal] = createSignal(true);
@@ -30,7 +31,7 @@ function save() {
 export function restorePrototypeSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    setPointsExpireSignal(!!s.pointsExpire);
+    setPointsExpireSignal(s.pointsExpire !== false);
     setOutsideLineSignal(!!s.outsideLine);
     // สวิตช์ "มีระบบระดับสมาชิก" เอาออกจากเมนู prototype แล้ว (2026-11-26) → มีระบบระดับเสมอ (ไม่อ่านค่าเก่าที่อาจปิดไว้)
     setTierSystemSignal(true);

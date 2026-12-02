@@ -721,6 +721,7 @@
   "profile.exchange_copy_code": "คัดลอกรหัส",
   "profile.exchange_discount_preview_label": "คูปองส่วนลดที่จะได้รับ",
   "profile.exchange_error_insufficient": "จำนวนคะแนนที่ระบุมากกว่าคะแนนที่คุณมีอยู่ (คะแนนคงเหลือ {{available}} คะแนน)",
+  "profile.exchange_expiring_notice": "มีคะแนนสะสม {{points}} คะแนน ที่กำลังจะหมดอายุเร็วๆ นี้",
   "profile.exchange_error_max": "สามารถแลกได้สูงสุดไม่เกิน {{max}} คะแนนต่อครั้ง",
   "profile.exchange_error_min": "กรุณาระบุจำนวนคะแนนขั้นต่ำอย่างน้อย {{min}} คะแนน",
   "profile.exchange_error_step": "กรุณาระบุจำนวนคะแนนที่เพิ่มได้ครั้งละ {{step}} คะแนน (เช่น {{example1}}, {{example2}})",

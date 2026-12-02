@@ -1,5 +1,5 @@
 import { useNavigate, useParams, useSearchParams } from "@solidjs/router";
-import { createSignal, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { CodeDialog } from "~/components/coupon/code-dialog";
 import { InfoTabs } from "~/components/ui/info-tabs";
 import { Button } from "~/components/ui/button";
@@ -7,6 +7,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { DetailActionBar, DetailLayout, DetailMeta, DetailTitle, StatSplitBox } from "~/components/detail/detail-layout";
 import { Sheet } from "~/components/ui/sheet";
 import { privilegeState } from "~/components/privilege/privilege-card";
+import { tierAllows } from "~/services/tier-service";
 import { GiftIcon } from "~/components/reward/icons";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { EmptyData } from "~/components/ui/empty-data";
@@ -15,7 +16,7 @@ import { requireMember } from "~/lib/member-gate";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
-import { delay, formatDate, formatNumber } from "~/lib/utils";
+import { cn, delay, formatDate, formatNumber } from "~/lib/utils";
 import { privilegeService, REDEEM_STATUS } from "~/services/privilege-service";
 import { Badge } from "~/components/ui/badge";
 import { IconCalendar, IconDelivery, IconGift, IconShop } from "~/components/ui/icons";
@@ -58,10 +59,16 @@ export default function PrivilegeDetail() {
   const [code, setCode] = createSignal("");
   const [codeExpiresAt, setCodeExpiresAt] = createSignal(0);
   const [result, setResult] = createSignal<"success" | "failed" | null>(null);
+  // ตัวเลือกก่อนแลก (เช่น เฉดสี) — ต้องเลือกก่อนกดแลก
+  const [option, setOption] = createSignal<string>();
+  const needsOption = () => !!p()?.options && !option();
 
   const enough = () => session.customer.points >= (p()?.points ?? Infinity);
   const state = () => (p() ? privilegeState(p()!) : "active");
-  const disabled = () => !enough() || state() !== "active";
+  // สิทธิ์ตามระดับสมาชิก: ระดับยังไม่ถึง = แลกไม่ได้ (2026-12-02)
+  const tierOk = () => tierAllows(p()?.tier);
+  const tierName = () => (p()?.tier ? t(`tier.name_${p()!.tier}`).replace(/^Charmiss\s+/i, "") : "");
+  const disabled = () => !enough() || state() !== "active" || needsOption() || !tierOk();
   // Figma Confirm: "รหัสสำหรับรับรางวัล ซึ่งจะหมดอายุภายใน 10 นาที"
   const minutes = () => 10;
   const isCoupon = () => p()?.reward_type === "coupon";
@@ -78,7 +85,7 @@ export default function PrivilegeDetail() {
     setMethod(m);
     setMethodOpen(false);
     // จัดส่งถึงบ้าน → หน้าสรุปคำสั่ง (เลือกที่อยู่ แล้วยืนยันที่หน้านั้น)
-    if (m === "delivery") return navigate(to(`rewards/${p()!.id}/checkout`));
+    if (m === "delivery") return navigate(to(`rewards/${p()!.id}/checkout${option() ? `?option=${encodeURIComponent(option()!)}` : ""}`));
     setConfirmOpen(true);
   };
 
@@ -86,7 +93,7 @@ export default function PrivilegeDetail() {
     setLoading(true);
     await delay(700);
     const newCode = `PV-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const ok = sessionActions.redeemPrivilege(p()!.id, method() === "pickup" ? { method: "pickup", code: newCode } : {});
+    const ok = sessionActions.redeemPrivilege(p()!.id, { ...(method() === "pickup" ? { method: "pickup" as const, code: newCode } : {}), ...(option() ? { option: option() } : {}) });
     setLoading(false);
     if (!ok) return setResult("failed");
     if (method() === "pickup") {
@@ -96,7 +103,7 @@ export default function PrivilegeDetail() {
     else setResult("success");
   };
 
-  const goHistory = () => navigate(to("wallet/redemptions"));
+  const goHistory = () => navigate(to("rewards?type=history"));
 
   const confirmTitle = (): JSX.Element => (
     <>
@@ -184,7 +191,7 @@ export default function PrivilegeDetail() {
                 items={[
                   {
                     icon: <img src={theme().image_point} alt="" class="size-4 rounded-full" />,
-                    value: `${formatNumber(item().points)} ${t("common.points")}`,
+                    value: item().points === 0 ? t("priv.free") : `${formatNumber(item().points)} ${t("common.points")}`,
                     label: t("privilage.points_required"),
                   },
                   {
@@ -194,6 +201,30 @@ export default function PrivilegeDetail() {
                   },
                 ]}
               />
+            </Show>
+            {/* ตัวเลือกก่อนแลก (เช่น เฉดสี) — ชิป เลือกแล้ว = ชมพู (สิ่งที่กดเลือก · แบบตัวเลือกตอบคำถาม) · ต้องเลือกก่อนแลก */}
+            <Show when={!redeemed() && item().options}>
+              {(o) => (
+                <section class="flex flex-col gap-2">
+                  <h2 class="text-16 font-semibold text-dark">{o().label}</h2>
+                  <div class="flex flex-wrap gap-2">
+                    <For each={o().values}>
+                      {(v) => (
+                        <button
+                          type="button"
+                          onClick={() => setOption(v)}
+                          class={cn(
+                            "h-10 rounded-full border px-4 text-14 font-medium transition-colors",
+                            option() === v ? "border-primary bg-primary-surface text-primary" : "border-stroke bg-white text-dark",
+                          )}
+                        >
+                          {v}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </section>
+              )}
             </Show>
             <InfoTabs
               defaultValue="howto"
@@ -206,7 +237,7 @@ export default function PrivilegeDetail() {
 
             <Show when={!redeemed()}>
               <DetailActionBar
-                redeem={{ unit: "points", cost: item().points }}
+                redeem={item().points > 0 ? { unit: "points", cost: item().points } : undefined}
               >
                 <Button size="block" onClick={() => requireMember(startRedeem)} disabled={disabled()}>
                   {state() === "expired_redeem"
@@ -215,7 +246,9 @@ export default function PrivilegeDetail() {
                       ? t("priv.starts_on", { date: formatDate(item().redeem_start) })
                       : state() === "out_of_stock"
                         ? t("common.stock_out_overlay")
-                        : isCoupon()
+                        : !tierOk()
+                          ? t("rw.tier_locked", { tier: tierName() })
+                          : isCoupon()
                           ? t("common.redeem_coupon")
                           : t("common.redeem_item")}
                 </Button>

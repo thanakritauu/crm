@@ -5,7 +5,7 @@ import { cn } from "~/lib/utils";
 import { IconCheck } from "~/components/ui/icons";
 
 /**
- * bottom sheet "เรียงลำดับตาม" — ใช้ร่วมกัน (ภารกิจ / สิทธิพิเศษ)
+ * bottom sheet ตัวเลือกเดียว — "เรียงลำดับตาม" (ค่าเริ่มต้น) หรือหัวข้ออื่นผ่าน `title` เช่น "เลือกหมวด" (สิทธิพิเศษ)
  * แถวสูง 48px คั่นเส้น · ตัวที่เลือก = ตัวอักษรชมพู + เครื่องหมายถูก · กดแล้วปิด sheet
  */
 export function SortSheet<T extends string>(props: {
@@ -14,11 +14,14 @@ export function SortSheet<T extends string>(props: {
   value: T;
   options: { type: T; title: string }[];
   onChange: (value: T) => void;
+  /** หัวข้อ sheet (ค่าเริ่มต้น "เรียงลำดับโดย") */
+  title?: string;
 }) {
   const { t } = useI18n();
+  const title = () => props.title ?? t("common.sort_by");
   return (
-    <Sheet open={props.open} onOpenChange={props.onOpenChange} title={t("common.sort_by")}>
-      <div class="flex flex-col" role="radiogroup" aria-label={t("common.sort_by")}>
+    <Sheet open={props.open} onOpenChange={props.onOpenChange} title={title()}>
+      <div class="flex flex-col" role="radiogroup" aria-label={title()}>
         <For each={props.options}>
           {(o) => (
             <button

@@ -39,9 +39,9 @@ export const screenGroups: ScreenGroup[] = [
     screens: [
       { path: "rewards/points-to-coupon", title: "แลกคะแนนเป็นคูปอง", status: "done" },
       { path: "rewards?type=mine", title: "คูปองของฉัน", status: "done" },
+      { path: "rewards?type=history", title: "ประวัติการแลก", status: "done" },
       { path: "rewards/r-001", title: "รายละเอียดรางวัล", status: "done" },
       { path: "rewards/r-001/checkout", title: "สรุปก่อนแลก", status: "done" },
-      { path: "rewards?type=coupons", title: "แลกคูปอง", status: "done" },
       { path: "wallet/coupons/c-001", title: "รายละเอียดคูปอง", status: "done" },
       { path: "rewards", title: "สิทธิพิเศษ", status: "done" },
       { path: "rewards/p-002", title: "รายละเอียดสิทธิพิเศษ", status: "done" },
@@ -56,7 +56,6 @@ export const screenGroups: ScreenGroup[] = [
       { path: "profile/addresses", title: "ที่อยู่", status: "done" },
       { path: "profile", title: "การตั้งค่า", status: "done" },
       { path: "profile/privacy", title: "นโยบายคุ้มครองข้อมูลส่วนบุคคล", status: "done" },
-      { path: "wallet/redemptions", title: "การแลกรางวัลของฉัน", status: "done" },
       { path: "wallet/points-history", title: "ประวัติคะแนน", status: "done" },
       { path: "wallet/coins-history", title: "ประวัติคอยน์", status: "done" },
       { path: "notifications", title: "การแจ้งเตือน", status: "done" },

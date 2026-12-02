@@ -13,7 +13,8 @@ import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { cn, delay, formatNumber } from "~/lib/utils";
-import { exchangeSettings as cfg, historyService, restoreExchangeState, type ExchangeRecord } from "~/services/history-service";
+import { exchangeSettings as cfg, expiringPoints, historyService, restoreExchangeState, type ExchangeRecord } from "~/services/history-service";
+import { pointsExpire } from "~/prototype/settings";
 import { useMemberOnly } from "~/lib/member-gate";
 
 /**
@@ -100,12 +101,14 @@ export default function ExchangePointPage() {
   };
 
   const goCoupons = () => navigate(to("rewards?type=mine"));
+  // ก้อนคะแนนที่ใกล้หมดอายุที่สุดที่ยังไม่หมด (id = "exp-<YYYY-MM-DD>")
+  const nextExpiring = () => (pointsExpire() ? expiringPoints().find((e) => new Date(e.id.slice(4)).getTime() >= Date.now() && e.amount > 0) : undefined);
 
   return (
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       {/* หัวหน้าแบบเดียวกับแลกรางวัล: ชื่อกึ่งกลาง + คะแนนของคุณ (BalanceBar บรรทัดเดียว) */}
       <PageHeader tone="primary" align="center" title={t("profile.exchange_points_menu")} backTo="rewards?type=mine">
-        <BalanceBar unit="points" inline />
+        <BalanceBar unit="points" inline expiring={false} history={false} />
       </PageHeader>
 
       <form class="flex flex-col gap-6 p-4" onSubmit={submit}>
@@ -120,6 +123,10 @@ export default function ExchangePointPage() {
               <span>{t("profile.exchange_validity_hint", { days: cfg.coupon_validity_days })}</span>
             </span>
           </InfoBox>
+          {/* คะแนนใกล้หมดอายุ (ตาม UAT · 2026-12-02) — เหลือง (แจ้งเตือน) ชวนแลกก่อนหมด · แสดงเมื่อเปิด "คะแนนมีวันหมดอายุ" */}
+          <Show when={nextExpiring()}>
+            {(e) => <p class="rounded-2xl bg-warning-surface p-4 text-14 text-warning">{t("profile.exchange_expiring_notice", { points: n0(e().amount) })}</p>}
+          </Show>
           <Show when={balance() < cfg.min_points_per_redemption}>
             <p role="alert" class="rounded-2xl bg-error-surface p-4 text-14 text-error">
               {t("profile.exchange_below_min_balance_notice", { min: n0(cfg.min_points_per_redemption) })}

@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { LanguageSheet } from "~/components/figma/language-sheet";
-import { BalanceBar, BalanceSplit } from "~/components/ui/balance-bar";
+import { BalanceBar } from "~/components/ui/balance-bar";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -88,7 +88,8 @@ export default function Profile() {
         // ลำดับ (ตัดสินใจ 2026-11-25): คูปองของฉัน · แลกคะแนนเป็นคูปอง · ประวัติคะแนนและคอยน์ · ประวัติการแลกของรางวัล
         { name: t("profile.exchange_points_menu"), icon: Icons.coin, path: "rewards/points-to-coupon" },
         // ไม่มีเมนูประวัติคะแนน/คอยน์ (เจ้าของเอาออก 2026-12-02) — ประวัติคะแนน = "ดูประวัติ >" บนการ์ดคะแนน · ประวัติคอยน์ = แถบ "ดูประวัติคอยน์" หน้าภารกิจ
-        { name: t("rw.my_redemptions"), icon: Icons.gift, path: "wallet/redemptions" },
+        // ทางลัดไปแท็บ "ประวัติการแลก" ในเมนูสิทธิพิเศษ (ที่อยู่จริงอยู่ในเมนูสิทธิพิเศษ · sitemap 2026-12-02)
+        { name: t("rw.my_redemptions"), icon: Icons.gift, path: "rewards?type=history" },
       ],
     },
     {
@@ -144,8 +145,8 @@ export default function Profile() {
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
         <Show when={!isGuest()} fallback={<BalanceBar unit="points" inline history={false} />}>
-          {/* คะแนนอย่างเดียว — เอาฝั่งคอยน์ออก (คอยน์อยู่ในแต่ละภารกิจ · เจ้าของขอ 2026-12-02) · ประวัติคอยน์เข้าได้จากเมนู "ประวัติคะแนนและคอยน์" */}
-          <BalanceSplit countUp only="points" historyLabel />
+          {/* คะแนนอย่างเดียว · แบบเดียวกับหน้าสิทธิพิเศษ (ป้าย + ยอด ซ้าย · ปุ่มชมพูขวา) แต่ปุ่ม = "ดูประวัติคะแนน" (เจ้าของขอ 2026-12-02) */}
+          <BalanceBar unit="points" inline action={{ href: "wallet/points-history", label: t("club.view_points_history") }} />
         </Show>
       </div>
 

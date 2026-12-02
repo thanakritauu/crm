@@ -28,7 +28,7 @@ export default function PrivilegeSummary() {
   const { t } = useI18n();
   const { theme } = useTheme();
   const params = useParams();
-  const [search] = useSearchParams<{ address?: string }>();
+  const [search] = useSearchParams<{ address?: string; option?: string }>();
   const navigate = useNavigate();
   const to = usePartnerPath();
   onMount(() => addressService.restore());
@@ -40,11 +40,12 @@ export default function PrivilegeSummary() {
   const [loading, setLoading] = createSignal(false);
   const [result, setResult] = createSignal<"success" | "failed" | null>(null);
 
-  const selfPath = () => `rewards/${params.id}/checkout`;
+  // คงตัวเลือก (เช่น เฉดสี) ไว้เมื่อไปเลือกที่อยู่แล้วกลับมา
+  const selfPath = () => `rewards/${params.id}/checkout${search.option ? `?option=${encodeURIComponent(search.option)}` : ""}`;
   const chooseAddress = () =>
     navigate(to(`profile/addresses?select=1&return=${encodeURIComponent(selfPath())}${address() ? `&selected=${address()!.id}` : ""}`));
   const addAddress = () => navigate(to(`profile/addresses/new?select=1&return=${encodeURIComponent(selfPath())}`));
-  const goHistory = () => navigate(to("wallet/redemptions"), { replace: true });
+  const goHistory = () => navigate(to("rewards?type=history"), { replace: true });
 
   const redeem = async () => {
     const a = address();
@@ -54,6 +55,7 @@ export default function PrivilegeSummary() {
     const ok = sessionActions.redeemPrivilege(p()!.id, {
       method: "delivery",
       address: { name: a.name, surname: a.surname, phone: a.phone, text: addressService.format(a), type: a.type },
+      ...(search.option ? { option: search.option } : {}),
     });
     setLoading(false);
     setResult(ok ? "success" : "failed");
@@ -106,7 +108,11 @@ export default function PrivilegeSummary() {
                 <div class="flex min-w-0 flex-1 justify-between gap-2">
                   <p class="line-clamp-2 text-14 font-semibold text-dark">
                     {item().title}
-                    <br />x 1
+                    {/* ตัวเลือกที่เลือก (เช่น เฉดสี) */}
+                    <Show when={search.option}>
+                      <span class="block text-12 font-normal text-gray">{item().options?.label}: {search.option}</span>
+                    </Show>
+                    <span class="block">x 1</span>
                   </p>
                   <span class="shrink-0 text-14 font-semibold text-dark">{t("priv.free")}</span>
                 </div>
@@ -121,7 +127,7 @@ export default function PrivilegeSummary() {
               </div>
             </div>
 
-            <DetailActionBar redeem={{ unit: "points", cost: item().points }}>
+            <DetailActionBar redeem={item().points > 0 ? { unit: "points", cost: item().points } : undefined}>
               <Button size="block" disabled={!address() || !enough()} onClick={() => setConfirmOpen(true)}>
                 {enough() ? t("priv.confirm_redeem") : t("privilage.insufficient_points")}
               </Button>

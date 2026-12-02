@@ -130,7 +130,7 @@ export default function EarnPoint() {
           // หัวหน้าแบบเดียวกับแลกรางวัล/ภารกิจ (2026-11-27): พื้นชมพูโค้งล่าง · ชื่อกึ่งกลาง · แถบยอดคะแนน (บรรทัดเดียว) · ปุ่มรีเฟรชมุมขวา
           <PageHeader tone="primary" align="center" hideBack title={t("component.card_member.collect_points")} right={<PlatformRefreshButton unit="all" />}>
             {/* countId "points" = ปลายทางเหรียญ P ปลิว + ตัวเลขนับขึ้น (ใช้ค่าที่จำร่วมกับหน้าแรก) */}
-            <BalanceBar unit="points" inline countId="points" />
+            <BalanceBar unit="points" inline countId="points" history={false} />
           </PageHeader>
         }
       >
