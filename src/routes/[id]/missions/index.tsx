@@ -11,11 +11,9 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { useI18n } from "~/lib/i18n";
 import { usePartnerPath } from "~/lib/theme";
-import { cn } from "~/lib/utils";
 import { missionService } from "~/services/mission-service";
-import { cardClass } from "~/components/ui/card";
 import { compareMissions } from "~/components/mission/mission-status";
-import { IconChevronRight, IconMission } from "~/components/ui/icons";
+import { IconMission } from "~/components/ui/icons";
 
 /**
  * /:partner/missions — รายการภารกิจ (แท็บในแถบล่าง — ไม่มีปุ่มย้อนกลับ)
@@ -51,20 +49,19 @@ export default function MissionList() {
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
       <PageHeader
         tone="primary"
-        align="center"
         hideBack
         title={t("mission.mission")}
-      >
-        {/* ไม่แสดงยอดคอยน์รวม — คอยน์อยู่ในแต่ละภารกิจ ไม่รวมกับคะแนน · ทำภารกิจสำเร็จได้คอยน์ตามที่ตั้งค่าไว้ (เจ้าของขอ 2026-12-02)
-            ทางเข้าประวัติคอยน์ = แถบขาวในหัวหน้า (ทรงเดียวกับแถบยอดของหน้าอื่น ไม่มีตัวเลข): ไอคอน C + "ดูประวัติคอยน์" + ">" */}
-        <A href={to("wallet/coins-history")} class={cn(cardClass, "flex items-center justify-between gap-2 p-4")}>
-          <span class="flex items-center gap-2 text-14 font-medium text-dark">
-            <CoinIcon size={24} />
-            {t("club.view_coins_history")}
-          </span>
-          <IconChevronRight size={16} class="shrink-0 text-gray" />
-        </A>
-      </PageHeader>
+        right={
+          // ทางเข้าประวัติคอยน์ = แคปซูลขาวมุมขวาบน แบบปุ่มเชื่อมต่อแพลตฟอร์ม (หน้าแรก) / คูปองของฉัน (สิทธิพิเศษ) · ไอคอน C 16 + "ดูประวัติคอยน์" 12/Medium (เจ้าของ 2026-12-04 · เดิมแถบขาวเต็มกว้าง)
+          <A
+            href={to("wallet/coins-history")}
+            class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+          >
+            <CoinIcon size={16} />
+            <span>{t("club.view_coins_history")}</span>
+          </A>
+        }
+      />
 
       {/* แท็บสถานะ — อยู่นอกพื้นหัวหน้า · ยึดติดขอบบนเมื่อเลื่อน (StickyTabBar · DSL 2026-12-02) */}
       <StickyTabBar class="pt-4">

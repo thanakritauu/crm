@@ -1,23 +1,34 @@
 import { A } from "@solidjs/router";
-import { IconChevronRight, IconCoins } from "~/components/ui/icons";
+import { IconChevronRight, IconTicket } from "~/components/ui/icons";
 import { useI18n } from "~/lib/i18n";
 import { usePartnerPath } from "~/lib/theme";
-import { cn } from "~/lib/utils";
+import { cn, formatNumber } from "~/lib/utils";
+import { exchangeSettings as cfg } from "~/services/history-service";
 
 /**
- * แถบ "แลกคะแนนเป็นคูปอง" → /rewards/points-to-coupon
- * ใช้บนสุดของแท็บคูปองของฉัน (2026-12-02) และแท็บคูปอง (ซ่อนอยู่) — พื้นชมพูอ่อน (เรื่องคะแนน = ชมพู) มุม 16 · ไอคอนเหรียญชมพู + ชื่อ 14/Semi + ">"
+ * แบนเนอร์ "แลกคะแนนเป็นคูปองส่วนลด" → /rewards/points-to-coupon
+ * บนสุดของรายการสิทธิพิเศษ เต็มกว้าง (ทางเลือก A · เจ้าของ 2026-12-04 — ไม่ใช่การ์ดสินค้า เพราะเลือกจำนวนคะแนนเองได้ ไม่มีราคาตายตัว)
+ * พื้นชมพูอ่อน (เรื่องคะแนน = ชมพู) มุม 16 p-4 · วงขาว 40 ไอคอนตั๋ว 24 ชมพู · ชื่อ 14/Semi ดำ + อัตรา/ขั้นต่ำ 12 เทา · ">" 16 ชิดขวา
  */
 export function ExchangePointsBar(props: { class?: string }) {
   const { t } = useI18n();
   const to = usePartnerPath();
   return (
-    <A href={to("rewards/points-to-coupon")} class={cn("flex items-center justify-between gap-2 rounded-2xl bg-primary-surface p-4", props.class)}>
-      <span class="flex items-center gap-2 text-14 font-semibold text-dark">
-        <IconCoins size={20} class="text-primary" />
-        {t("profile.exchange_points_menu")}
+    <A href={to("rewards/points-to-coupon")} class={cn("flex items-center gap-2 rounded-2xl bg-primary-surface p-4", props.class)}>
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-primary">
+        <IconTicket size={24} />
       </span>
-      <IconChevronRight size={16} class="text-gray" />
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="text-14 font-semibold text-dark">{t("rw.exchange_card_title")}</span>
+        <span class="text-12 text-gray">
+          {t("rw.exchange_banner_detail", {
+            points: formatNumber(cfg.points_per_unit),
+            baht: formatNumber(cfg.discount_per_unit),
+            min: formatNumber(cfg.min_points_per_redemption),
+          })}
+        </span>
+      </span>
+      <IconChevronRight size={16} class="shrink-0 text-gray" />
     </A>
   );
 }

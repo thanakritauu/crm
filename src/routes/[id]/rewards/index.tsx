@@ -5,7 +5,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
-import { IconChevronDown, IconGift } from "~/components/ui/icons";
+import { IconChevronDown, IconGift, IconTicket } from "~/components/ui/icons";
 import { BalanceSplit } from "~/components/ui/balance-bar";
 import { showTierCard, tierSystem } from "~/prototype/settings";
 import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
@@ -20,14 +20,17 @@ import { privilegeService, type PrivilegeSort } from "~/services/privilege-servi
 import { rewardService } from "~/services/reward-service";
 import { rewardCategories } from "~/mocks/rewards";
 import { cn } from "~/lib/utils";
-import { HomeQuickActions } from "~/components/home/home-shortcuts";
+import { CountBadge } from "~/components/ui/count-badge";
+import { ExchangePointsBar } from "~/components/coupon/exchange-points-bar";
+import { exchangeSettings } from "~/services/history-service";
+import { A } from "@solidjs/router";
 import { RedemptionList } from "~/views/redemption-list";
 import { tierAllows } from "~/services/tier-service";
 
 /**
  * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง)
  * Sitemap (เจ้าของอนุมัติ 2026-12-02): ทุกอย่างที่ได้จาก "คะแนน" อยู่ในเมนูนี้ที่เดียว — ของรางวัลจากคอยน์อยู่ในภารกิจ
- * ลำดับ (เจ้าของเลือก 2026-12-02): ก้อนชมพู + การ์ดคะแนน 2 ส่วน (บน คะแนน · ล่าง แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง]) → แท็บ (sticky) → ชิปตัวกรอง → รายการ
+ * ลำดับ: ก้อนชมพู (ปุ่มแคปซูลคูปองของฉันมุมขวาบน + ตัวเลขคูปองพร้อมใช้) + การ์ดคะแนน|ระดับ แบบหน้าแรก → แบนเนอร์แลกคะแนนเป็นคูปอง → แท็บ (sticky) → ชิปตัวกรอง → รายการ (2026-12-04)
  * แท็บตาม production: สิทธิพิเศษ | ประวัติการแลก
  *   ?type= (ไม่ใส่) สิทธิพิเศษ: ชิป [หมวด ▾] [เรียง ▾] · สินค้า + คูปองที่แลกด้วยคะแนน + ของฟรี + สิทธิ์ตามระดับสมาชิก
  *   ?type=history ประวัติการแลก (เดิม /wallet/redemptions ส่งต่อมาที่นี่)
@@ -49,12 +52,17 @@ export default function RewardsPage() {
   return (
     <Show when={params.type !== "mine"} fallback={<Navigate href={to("wallet/coupons")} />}>
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
-      <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
-        {/* การ์ดเดียว 2 ส่วน (เจ้าของขอ 2026-12-02): บน = คะแนนของคุณ (พื้นขาว ไม่มีปุ่ม/">") · ล่าง = แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง] เต็มกว้างชิดขอบล่างการ์ด
-            แบ่ง section ด้วยพื้น ขาว → ม่วงอ่อน (ไม่ต้องมีเส้น) · การ์ดตัดมุม (overflow-hidden) ให้แถบม่วงโค้งตามมุมล่าง */}
-        {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด) + แถบทางลัดเป็นส่วนท้ายในการ์ดเดียวกัน */}
-        <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} class="overflow-hidden" footer={<HomeQuickActions class="rounded-none" />} />
+      <PageHeader tone="primary" hideBack title={t("rw.title")} right={<MyCouponsButton />}>
+        {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกเป๊ะ รวม ">" (DSL 2026-12-04) — แถบทางลัดเดิมย้ายออก: คูปองของฉัน = ปุ่มมุมขวาบน · แลกคะแนนเป็นคูปอง = แบนเนอร์เหนือแท็บ */}
+        <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
       </PageHeader>
+
+      {/* แบนเนอร์แลกคะแนนเป็นคูปอง เหนือแท็บ (เจ้าของ 2026-12-04) — แสดงทุกแท็บ ไม่ sticky · ห่างก้อนชมพู 16 · ห่างแท็บ 16 (pb-2 + py-2 ของแถบแท็บ) */}
+      <Show when={exchangeSettings.is_enable_point_to_coupon}>
+        <div class="px-4 pb-2 pt-4">
+          <ExchangePointsBar />
+        </div>
+      </Show>
 
       {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}
       <StickyTabBar>
@@ -226,5 +234,24 @@ function ProductCatalog(props: { cat: string; sort: PrivilegeSort }) {
         </div>
       </Show>
     </div>
+  );
+}
+
+/** ปุ่มคูปองของฉัน มุมขวาบนก้อนชมพู — แคปซูลขาวแบบปุ่มเชื่อมต่อแพลตฟอร์มหน้าแรก (สูง 32 · ไอคอนตั๋ว 16 + "คูปองของฉัน" 12/Medium) + ตัวเลขคูปองพร้อมใช้ต่อท้ายข้อความในแคปซูล (มุมขวาบนทับตัวอักษร · เจ้าของ 2026-12-04) */
+function MyCouponsButton() {
+  const { t } = useI18n();
+  const to = usePartnerPath();
+  const ready = () => (session.myCoupons ?? []).filter((c) => c.status === "available").length;
+  return (
+    <A
+      href={to("wallet/coupons")}
+      class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+    >
+      <IconTicket size={16} class="shrink-0" />
+      <span>{t("rw.my_coupons_aria")}</span>
+      <Show when={ready() > 0}>
+        <CountBadge count={ready()} />
+      </Show>
+    </A>
   );
 }

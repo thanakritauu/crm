@@ -27,5 +27,8 @@
   "rw.sort_points_asc": "คะแนนน้อย → มาก",
   "rw.sort_points_desc": "คะแนนมาก → น้อย",
   "rw.tab_ready": "พร้อมใช้",
-  "rw.tab_used_expired": "ใช้แล้ว/หมดอายุ"
+  "rw.tab_used_expired": "ใช้แล้ว/หมดอายุ",
+  "rw.exchange_card_title": "แลกคะแนนเป็นคูปองส่วนลด",
+  "rw.my_coupons_aria": "คูปองของฉัน",
+  "rw.exchange_banner_detail": "{{points}} คะแนน = ส่วนลด ฿{{baht}} · ขั้นต่ำ {{min}} คะแนน"
 }

@@ -129,7 +129,7 @@ export default function EarnPoint() {
         when={mission()}
         fallback={
           // หัวหน้าแบบเดียวกับแลกรางวัล/ภารกิจ (2026-11-27): พื้นชมพูโค้งล่าง · ชื่อกึ่งกลาง · แถบยอดคะแนน (บรรทัดเดียว) · ปุ่มรีเฟรชมุมขวา
-          <PageHeader tone="primary" align="center" hideBack title={t("component.card_member.collect_points")} right={<PlatformRefreshButton unit="all" />}>
+          <PageHeader tone="primary" hideBack title={t("component.card_member.collect_points")} right={<PlatformRefreshButton unit="all" />}>
             {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด) · countUp = ปลายทางเหรียญ P ปลิว + ตัวเลขนับขึ้น (data-fly-target "points" เดิม) */}
             <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} countUp />
           </PageHeader>
