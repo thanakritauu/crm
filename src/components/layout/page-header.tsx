@@ -7,9 +7,10 @@ import { IconBack } from "~/components/ui/icons";
 /**
  * PageHeader — หัวหน้าเพจตาม Figma
  * แถว: ปุ่มย้อนกลับ (chevron 24px) + ชื่อหน้า 18/Semi, padding 16, ช่องห่าง 8
- * - tone="white"   พื้นขาว ตัวอักษร Text/Black (เช่น กรอกเลขที่ใบเสร็จ, ตัวอย่างใบเสร็จ)
- * - tone="primary" พื้นชมพู มุมล่างโค้ง 24 ตัวอักษรขาว (เช่น ประวัติคะแนน, คูปองของฉัน, ข้อมูลส่วนตัว)
- * - align="center" ชื่อหน้าอยู่กลาง (ปุ่มย้อนกลับชิดซ้าย)
+ * DSL (เจ้าของ 2026-12-04): ทุกหน้าใช้หัวชมพูแบบเดียวกัน — ค่าเริ่มต้น tone="primary"
+ *   ชื่อหน้า: เมนูแถบล่าง (hideBack) = ชิดซ้าย · หน้าอื่นทั้งหมด (มีปุ่มย้อนกลับ) = กึ่งกลาง — ค่าเริ่มต้นตาม hideBack
+ * - tone="primary" พื้นชมพู มุมล่างโค้ง 24 ตัวอักษรขาว · tone="white" มีไว้แต่ไม่ใช้แล้ว
+ * - align ระบุเองได้ (เช่น ลงทะเบียน hideBack แต่ชื่อกลาง)
  * - children แสดงใต้แถวชื่อหน้า ห่าง 16 (เช่น ยอดคะแนน, PillTabs)
  */
 export function PageHeader(props: {
@@ -30,8 +31,8 @@ export function PageHeader(props: {
   // resolve JSX ครั้งเดียว (อ่าน props.title/right ซ้ำจะสร้าง DOM ซ้ำและทำให้ hydration ไม่ตรง)
   const title = children(() => props.title);
   const right = children(() => props.right);
-  const primary = () => props.tone === "primary";
-  const center = () => props.align === "center";
+  const primary = () => (props.tone ?? "primary") === "primary";
+  const center = () => (props.align ?? (props.hideBack ? "left" : "center")) === "center";
   return (
     <header class={cn("flex flex-col gap-4 p-4", primary() ? "rounded-b-3xl bg-primary text-white" : "bg-white text-dark", props.class)}>
       <Show when={title() !== undefined || !props.hideBack || right()}>

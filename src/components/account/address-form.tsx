@@ -9,6 +9,7 @@ import { FieldError, Input, Label } from "~/components/ui/input";
 import { useI18n } from "~/lib/i18n";
 import { useTheme } from "~/lib/theme";
 import { cn } from "~/lib/utils";
+import { SelectedCheck } from "~/components/ui/selected-check";
 import type { AddressInput, AddressType } from "~/services/address-service";
 
 /** toast ที่หน้ารายการแสดงเมื่อกลับมาจากฟอร์ม (ส่งผ่าน navigation state) */
@@ -182,7 +183,8 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
         {/* ประเภทที่อยู่ — หน้าตาเดียวกับปุ่มเลือกเพศ */}
         <section>
           <Label required>{t("profile.form_address.address_type_label")}</Label>
-          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("profile.form_address.address_type_label")}>
+          {/* ตัวเลือกกว้างตามเนื้อหา (ไม่แบ่ง 3 ช่องเท่ากัน — ช่องแคบ 109 ใส่ ไอคอน + "ที่ทำงาน" + ✓ ไม่พอ · 2026-12-04) */}
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.form_address.address_type_label")}>
             <For each={ADDRESS_TYPES}>
               {(o) => {
                 const active = () => form().type === o.value;
@@ -193,12 +195,13 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
                     aria-checked={active()}
                     onClick={() => set("type", o.value)}
                     class={cn(
-                      "flex h-12 w-full items-center justify-center gap-x-2 rounded-xl border px-4 text-14 font-medium",
+                      "flex h-12 items-center gap-2 rounded-xl border px-4 text-14 font-medium",
                       active() ? "border-primary bg-primary-surface text-primary" : "border-stroke-strong bg-white text-gray",
                     )}
                   >
                     <AddressTypeIcon type={o.value} active={active()} />
-                    {t(o.label)}
+                    <span>{t(o.label)}</span>
+                    <SelectedCheck checked={active()} />
                   </button>
                 );
               }}

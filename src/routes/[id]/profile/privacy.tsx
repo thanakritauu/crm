@@ -26,7 +26,7 @@ export default function Policy() {
 
   return (
     <div class="min-h-screen bg-white">
-      <PageHeader title={t("common.privacy_policy")} backTo="profile" />
+      <PageHeader class="mb-4" title={t("common.privacy_policy")} backTo="profile" />
       <div class="flex flex-col gap-4 px-4 pb-8">
         <PolicyHtml html={customerService.consentHtml()} />
         <div class="flex flex-col gap-2">

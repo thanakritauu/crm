@@ -19,6 +19,7 @@ import { usePartnerPath, useTheme } from "~/lib/theme";
 import { cn, delay, formatDate, formatNumber } from "~/lib/utils";
 import { privilegeService, REDEEM_STATUS } from "~/services/privilege-service";
 import { Badge } from "~/components/ui/badge";
+import { SelectedCheck } from "~/components/ui/selected-check";
 import { IconCalendar, IconDelivery, IconGift, IconShop } from "~/components/ui/icons";
 
 type Method = "pickup" | "delivery";
@@ -121,7 +122,7 @@ export default function PrivilegeDetail() {
         when={p()}
         fallback={
           <div class="min-h-screen bg-white">
-            <PageHeader title={t("privilage.privilage")} backTo="rewards" />
+            <PageHeader class="mb-4" title={t("privilage.privilage")} backTo="rewards" />
             <EmptyData icon={IconGift} class="pt-16" title={t("privilage.no_privilage_found")} />
           </div>
         }
@@ -214,11 +215,12 @@ export default function PrivilegeDetail() {
                           type="button"
                           onClick={() => setOption(v)}
                           class={cn(
-                            "h-10 rounded-full border px-4 text-14 font-medium transition-colors",
+                            "flex h-10 items-center gap-2 rounded-full border px-4 text-14 font-medium transition-colors",
                             option() === v ? "border-primary bg-primary-surface text-primary" : "border-stroke bg-white text-dark",
                           )}
                         >
                           {v}
+                          <SelectedCheck checked={option() === v} />
                         </button>
                       )}
                     </For>

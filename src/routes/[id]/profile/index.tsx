@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "@solidjs/router";
+import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { LanguageSheet } from "~/components/figma/language-sheet";
 import { BalanceBar, BalanceSplit } from "~/components/ui/balance-bar";
@@ -95,7 +95,7 @@ export default function Profile() {
     {
       group: t("profile.profile_group"),
       menu: [
-        { name: t("profile.personal_info"), icon: Icons.user, path: "profile/info" },
+        // ข้อมูลส่วนตัว ย้ายเป็นปุ่มแคปซูลขาวชิดขวาในส่วนหัว (เจ้าของ 2026-12-04)
         ...(tierSystem() ? [{ name: t("tier.title"), icon: Icons.crown, path: "profile/tier" }] : []),
         { name: t("profile.shipping_address"), icon: Icons.pin, path: "profile/addresses" },
         // การแจ้งเตือน + ป้ายตัวเลขที่ยังไม่อ่าน — ย้ายออกจากหมวดการตั้งค่า (ไม่ใช่การตั้งค่า · 2026-11-26)
@@ -133,14 +133,28 @@ export default function Profile() {
       {/* ส่วนหัว (Figma Profile_Member 871:4784): รูป 64px + ชื่อ 18/700 สีขาว
           พื้นชมพูคลุมลงมาถึงใต้การ์ดคะแนน|คอยน์ (เหมือนหน้าแรก — 2026-11-26) · โค้งล่าง rounded-b-3xl (DSL) · เว้นล่าง 16 เท่าซ้ายขวา */}
       <div class="flex w-full flex-col gap-4 rounded-b-3xl bg-primary px-4 pb-4 pt-6">
-        <div class="flex flex-col items-center">
+        {/* รูป | ชื่อ / ID — วางแบบทักทายหน้าแรก (เจ้าของ 2026-12-04): รูป 64 ซ้าย · ชื่อ 18/Semi ขาว · รหัสสมาชิก 12 ขาว · ปุ่มแคปซูลขาว "ข้อมูลส่วนตัว" ชิดขวา */}
+        {/* ชื่อ + รหัสสมาชิกชิดกัน (ไม่มีช่องว่าง · เจ้าของ 2026-12-04 — เดิมรหัสอยู่แถวเดียวกับปุ่ม สูง 32 เลยห่างจากชื่อ) · ปุ่ม "ข้อมูลส่วนตัว" ชิดขวา กึ่งกลางแนวตั้งกับรูป */}
+        <div class="flex items-center gap-2">
           <Avatar size={64} guest={isGuest()} />
-          <p class="mt-1 text-18 font-semibold text-white">
-            {isGuest() ? t("me.guest_name") : session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
-          </p>
-          {/* รหัสสมาชิก (ย้ายมาจากหน้าแรก — ที่นั่นเป็นปุ่มเชื่อมต่อแพลตฟอร์มแทน · 2026-12-01) */}
+          <div class="flex min-w-0 flex-1 flex-col">
+            <p class="truncate text-18 font-semibold text-white">
+              {isGuest() ? t("me.guest_name") : session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
+            </p>
+            {/* รหัสสมาชิก (ย้ายมาจากหน้าแรก — ที่นั่นเป็นปุ่มเชื่อมต่อแพลตฟอร์มแทน · 2026-12-01) */}
+            <Show when={!isGuest()}>
+              <p class="truncate text-12 text-white">{session.customer.member_code}</p>
+            </Show>
+          </div>
           <Show when={!isGuest()}>
-            <p class="text-12 text-white">{session.customer.member_code}</p>
+            <A
+              href={to("profile/info")}
+              state={{ profile: true }}
+              class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+            >
+              <IconUser size={16} class="shrink-0" />
+              <span>{t("profile.personal_info")}</span>
+            </A>
           </Show>
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}

@@ -67,19 +67,19 @@ export default function PrivilegeSummary() {
         when={p()}
         fallback={
           <>
-            <PageHeader title={t("priv.delivery_address_title")} backTo="rewards" />
+            <PageHeader class="mb-4" title={t("priv.delivery_address_title")} backTo="rewards" />
             <EmptyData icon={IconGift} class="pt-16" title={t("privilage.no_privilage_found")} />
           </>
         }
       >
         {(item) => (
           <>
-            <PageHeader
+            <PageHeader class="mb-4"
               title={address() ? t("priv.shipping_address_title") : t("priv.delivery_address_title")}
               backTo={`rewards/${item().id}`}
               right={
                 <Show when={address()}>
-                  <button type="button" class="hit-area text-14 font-medium text-primary underline" onClick={chooseAddress}>
+                  <button type="button" class="hit-area text-14 font-medium text-white underline" onClick={chooseAddress}>
                     {t("priv.choose")}
                   </button>
                 </Show>

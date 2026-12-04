@@ -16,6 +16,7 @@ import { normalizePlatform, platformService, type PlatformQuestion } from "~/ser
 import { useMemberOnly } from "~/lib/member-gate";
 import { IconInfo } from "~/components/ui/icons";
 import { useBackWith, useGoBack } from "~/lib/navigation";
+import { SelectedCheck } from "~/components/ui/selected-check";
 import { connectMission } from "~/services/connect-mission";
 
 /**
@@ -184,7 +185,7 @@ export default function PlatformQuestionAnswer() {
     <div class="min-h-screen bg-white">
       <PageLoading show={loading()} />
       {/* หัวข้อ (Figma): ย้อนกลับ + 18/700 */}
-      <PageHeader
+      <PageHeader class="mb-4"
         title={step() === 1 ? t("platform.input_order_number") : t("core.answer_questions")}
         onBack={() => (step() === 2 ? back() : backToList())}
       />
@@ -262,11 +263,7 @@ export default function PlatformQuestionAnswer() {
                       )}
                     >
                       <span class="min-w-0 flex-1 text-14 font-medium text-dark">{a.answer_value}</span>
-                      <Show when={selected()} fallback={<img src="/images/figma/icon-radio.svg" alt="" width="24" height="24" />}>
-                        <span class="flex size-6 items-center justify-center rounded-full border-2 border-primary">
-                          <span class="size-3 rounded-full bg-primary" />
-                        </span>
-                      </Show>
+                      <SelectedCheck checked={selected()} empty />
                     </button>
                   );
                 }}

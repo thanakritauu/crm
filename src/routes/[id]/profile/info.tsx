@@ -16,6 +16,7 @@ import { DiscardChangesModal } from "~/components/ui/discard-changes-modal";
 import { useMemberOnly } from "~/lib/member-gate";
 import { IconCalendar } from "~/components/ui/icons";
 import { useGoBack, useBackWith } from "~/lib/navigation";
+import { SelectedCheck } from "~/components/ui/selected-check";
 import { Avatar } from "~/components/ui/avatar";
 
 /**
@@ -123,13 +124,13 @@ export default function PersonalInformation() {
 
   return (
     <div class="min-h-screen bg-white">
-      {/* Figma Prosonal Info (871:5312): PageHeader ชมพู สูง 90px + ปุ่มย้อนกลับขาว, รูป 64px + ชื่อ 18/700 ซ้อนขอบล่าง */}
-      <PageHeader tone="primary" class="h-[90px]" onBack={leave} />
-      <div class="relative z-raised mt-[-34px] flex flex-col items-center gap-1">
-        <Avatar size={64} onBrand={false} />
-        <p class="text-18 font-semibold text-dark">{session.customer.name} {session.customer.surname}</p>
-      </div>
-      <div class="h-4" />
+      {/* หัวชมพูตาม DSL (ปุ่มย้อนกลับ · โค้งล่าง) ไม่มีชื่อหน้า · รูป 64 + ชื่อ 18/Semi ขาว กึ่งกลางในก้อนชมพู (เจ้าของ 2026-12-04 · เดิมรูปซ้อนขอบล่าง ชื่อดำใต้รูป) */}
+      <PageHeader class="mb-4" onBack={leave}>
+        <div class="-mt-4 flex flex-col items-center gap-1">
+          <Avatar size={64} />
+          <p class="text-18 font-semibold text-white">{session.customer.name} {session.customer.surname}</p>
+        </div>
+      </PageHeader>
 
       <div class="flex flex-col overflow-y-auto px-4">
         <form id="customerForm" class="flex flex-grow flex-col" onSubmit={submit} novalidate>
@@ -173,11 +174,13 @@ export default function PersonalInformation() {
                       type="button"
                       onClick={() => set("gender", g.value)}
                       class={cn(
-                        "flex h-12 w-full cursor-pointer items-center justify-center gap-x-2 rounded-xl px-4 text-14 font-medium",
+                        "flex h-12 w-full cursor-pointer items-center justify-between gap-1 rounded-xl px-4 text-14 font-medium",
                         form().gender === g.value ? "border border-primary bg-primary-surface text-primary" : "border border-stroke-strong bg-white text-gray",
                       )}
                     >
-                      {g.label}
+                      <span class="truncate">{g.label}</span>
+                      {/* เลือกอยู่ = วงชมพูทึบ ✓ ขาว ชิดขวาบรรทัดเดียวกัน (DSL 2026-12-04) */}
+                      <SelectedCheck checked={form().gender === g.value} />
                     </button>
                   </div>
                 )}

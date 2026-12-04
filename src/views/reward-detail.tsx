@@ -33,7 +33,7 @@ export default function RewardDetail() {
       when={reward()}
       fallback={
         <div class="min-h-screen bg-white">
-          <PageHeader title={t("landing.member_info.redeem")} backTo="rewards?type=products" />
+          <PageHeader class="mb-4" title={t("landing.member_info.redeem")} backTo="rewards?type=products" />
           <EmptyData icon={IconGift} class="pt-16" title={t("loyalty.reward_not_found")} />
         </div>
       }

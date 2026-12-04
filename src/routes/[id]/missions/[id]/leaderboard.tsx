@@ -79,7 +79,7 @@ export default function Leaderboard() {
         when={mission()?.has_leaderboard ? mission() : undefined}
         fallback={
           <div class="flex min-h-screen flex-col">
-            <PageHeader title={t("common.coin_acc_ranking")} backTo="missions" />
+            <PageHeader class="mb-4" title={t("common.coin_acc_ranking")} backTo="missions" />
             <div class="flex flex-1 flex-col items-center justify-center px-4">
               <EmptyData icon={IconRanking} title={mission() ? t("common.mission_not_leaderboard") : t("common.mission_not_found")} />
               <Button size="block" class="mt-4 max-w-xs" onClick={() => navigate(to("missions"))}>

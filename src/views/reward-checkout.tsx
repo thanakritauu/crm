@@ -63,7 +63,7 @@ export default function RewardSummarize() {
 
   return (
     <div class="mx-auto flex h-full min-h-screen flex-1 flex-col bg-white">
-      <PageHeader title={t("common.redeem_item")} backTo={reward() ? `rewards/${reward()!.id}` : "rewards?type=products"} />
+      <PageHeader class="mb-4" title={t("common.redeem_item")} backTo={reward() ? `rewards/${reward()!.id}` : "rewards?type=products"} />
       <Show when={reward()} fallback={<div class="pt-8"><EmptyData icon={IconGift} title={t("loyalty.reward_not_found")} /></div>}>
         {(r) => (
           <>

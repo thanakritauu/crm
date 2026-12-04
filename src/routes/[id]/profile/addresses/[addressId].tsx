@@ -8,7 +8,7 @@ import { useI18n } from "~/lib/i18n";
 import { addressService, type AddressInput } from "~/services/address-service";
 import { DiscardChangesModal } from "~/components/ui/discard-changes-modal";
 import { useMemberOnly } from "~/lib/member-gate";
-import { IconInfo } from "~/components/ui/icons";
+import { IconInfo, IconTrash } from "~/components/ui/icons";
 import { useGoBack, useBackWith } from "~/lib/navigation";
 
 /**
@@ -54,13 +54,19 @@ export default function EditAddressPage() {
 
   return (
     <div class="min-h-screen bg-white">
-      <PageHeader
+      <PageHeader class="mb-4"
         title={t("profile.shipping_address")}
         onBack={() => (dirty() ? setDiscardOpen(true) : goBack(nav.listPath()))}
         right={
           <Show when={initial()}>
-            <button type="button" class="hit-area text-12 font-medium text-error underline" onClick={() => setConfirmOpen(true)}>
-              {t("common.delete")}
+            {/* ลบ = ปุ่มไอคอนถังขยะ วงขาว 32 ไอคอน 20 แดง (ปุ่มไอคอนในหัวชมพู = วงขาว · แดง = ลบ · เจ้าของ 2026-12-04) */}
+            <button
+              type="button"
+              class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-error shadow-card"
+              aria-label={t("common.delete")}
+              onClick={() => setConfirmOpen(true)}
+            >
+              <IconTrash size={20} />
             </button>
           </Show>
         }

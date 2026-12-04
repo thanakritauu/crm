@@ -47,7 +47,7 @@ export default function NewAddressPage() {
 
   return (
     <div class="min-h-screen bg-white">
-      <PageHeader title={t("profile.shipping_address")} onBack={() => (dirty() ? setDiscardOpen(true) : goBack(nav.listPath()))} />
+      <PageHeader class="mb-4" title={t("profile.shipping_address")} onBack={() => (dirty() ? setDiscardOpen(true) : goBack(nav.listPath()))} />
       <Show when={initial()}>{(init) => <AddressForm initial={init()} onSubmit={save} onDirtyChange={setDirty} />}</Show>
       <DiscardChangesModal open={discardOpen()} onOpenChange={setDiscardOpen} onDiscard={() => goBack(nav.listPath())} />
       <PageLoading show={saving()} message={t("common.in_progress_wait_a_moment")} />

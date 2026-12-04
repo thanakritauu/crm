@@ -62,6 +62,8 @@ export { Tuning2Icon as IconSort } from "@solar-icons/solid/linear/tuning-2";
 export { DocumentTextIcon as IconDocument } from "@solar-icons/solid/linear/document-text";
 export { ShopIcon as IconShop } from "@solar-icons/solid/linear/shop";
 export { DeliveryIcon as IconDelivery } from "@solar-icons/solid/linear/delivery";
+export { PenIcon as IconPen } from "@solar-icons/solid/linear/pen";
+export { TrashBinMinimalisticIcon as IconTrash } from "@solar-icons/solid/linear/trash-bin-minimalistic";
 export { RankingIcon as IconRanking } from "@solar-icons/solid/linear/ranking";
 export { HistoryIcon as IconHistory } from "@solar-icons/solid/linear/history";
 export { CoinsIcon as IconCoins } from "@solar-icons/solid/linear/coins";

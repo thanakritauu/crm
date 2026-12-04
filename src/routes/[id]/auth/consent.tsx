@@ -50,7 +50,7 @@ export default function Consent() {
 
   return (
     <div class="min-h-screen bg-white">
-      <PageHeader title={t("common.privacy_policy")} />
+      <PageHeader class="mb-4" title={t("common.privacy_policy")} />
       <div class="px-4">
         <div ref={box} onScroll={check} class="relative max-h-[calc(100vh-200px)] overflow-y-auto pb-4">
           <PolicyHtml html={customerService.consentHtml()} />

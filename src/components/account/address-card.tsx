@@ -3,7 +3,8 @@ import { Dynamic } from "solid-js/web";
 import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import { addressService, type AddressType, type ShippingAddress } from "~/services/address-service";
-import { IconHome, IconMapPin, IconWork } from "~/components/ui/icons";
+import { SelectedCheck } from "~/components/ui/selected-check";
+import { IconHome, IconMapPin, IconPen, IconWork } from "~/components/ui/icons";
 
 /** ประเภทที่อยู่: ชื่อ (i18n key) + ไอคอน 16px (Figma home / coffee / map-pin) สีชมพู = เลือก, สีเทา = ไม่เลือก */
 export const ADDRESS_TYPES: { value: AddressType; label: string; icon: string }[] = [
@@ -23,7 +24,7 @@ const formatPhone = (p: string) => (/^\d{10}$/.test(p) ? `${p.slice(0, 3)} ${p.s
 
 /**
  * การ์ดที่อยู่ (Figma My Add address 871:7070)
- * พื้นขาว มุม 16 + เงา Card · padding 16 · ป้าย "ค่าเริ่มต้น" มุมซ้ายบน (พื้นม่วง) · selected = ขอบชมพู
+ * พื้นขาว มุม 16 + เงา Card · padding 16 · ป้าย "ค่าเริ่มต้น" มุมซ้ายบน · ไม่มีเส้นขอบทุกที่ (รายการ · เลือก · ตอนแลก — แบบเดียวกัน · เจ้าของ 2026-12-04) · เลือกอยู่ = ✓ ชิดขวา
  * แถวบน: ไอคอน + ประเภท (14/Semi ชมพู) · ชื่อ นามสกุล · เบอร์ (14/Semi) · ลิงก์ "แก้ไข" (12/Med ชมพู ขีดเส้นใต้)
  * แถวล่าง: ที่อยู่ 14/Reg สีเทา · มี onSelect → แสดง radio และกดทั้งการ์ดเพื่อเลือก
  */
@@ -53,25 +54,16 @@ export function AddressCard(props: {
         }
       }}
       class={cn(
-        "relative flex w-full items-center gap-2 rounded-2xl border bg-white px-4 pb-4 text-left shadow-card",
+        "relative flex w-full items-center gap-2 rounded-2xl bg-white px-4 pb-4 text-left shadow-card",
         ribbon() ? "pt-6" : "pt-4",
-        props.selected ? "border-primary" : "border-transparent",
         selectable() && "cursor-pointer",
         props.class,
       )}
     >
       <Show when={ribbon()}>
-        <span class="absolute -left-px -top-px rounded-br-xl rounded-tl-2xl rounded-tr-xl bg-gray px-2 text-12 font-medium text-white">
+        <span class="absolute left-0 top-0 rounded-br-xl rounded-tl-2xl rounded-tr-xl bg-gray px-2 text-12 font-medium text-white">
           {t("profile.default")}
         </span>
-      </Show>
-
-      <Show when={selectable()}>
-        <Show when={props.selected} fallback={<img src="/images/figma/icon-radio.svg" alt="" width="24" height="24" class="shrink-0" />}>
-          <span class="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-primary">
-            <span class="size-3 rounded-full bg-primary" />
-          </span>
-        </Show>
       </Show>
 
       <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -87,14 +79,20 @@ export function AddressCard(props: {
           <Show when={props.onEdit}>
             <button
               type="button"
-              class="hit-area shrink-0 text-12 font-medium text-primary underline"
+              // แก้ไข = ไอคอนดินสอ 20 ชมพู (เดิมข้อความ "แก้ไข" ขีดเส้นใต้ · เจ้าของ 2026-12-04)
+              class="hit-area flex size-6 shrink-0 items-center justify-center text-primary"
+              aria-label={t("common.edit")}
               onClick={(e) => {
                 e.stopPropagation();
                 props.onEdit?.();
               }}
             >
-              {t("common.edit")}
+              <IconPen size={20} />
             </button>
+          </Show>
+          {/* เลือกอยู่ = วงชมพูทึบ ✓ ขาว ชิดขวาบรรทัดเดียวกับชื่อ (DSL 2026-12-04 · เดิม radio จุดด้านซ้าย) */}
+          <Show when={selectable()}>
+            <SelectedCheck checked={!!props.selected} empty />
           </Show>
         </div>
         <p class="text-14 text-gray">{addressService.format(a())}</p>

@@ -13,6 +13,7 @@ import { sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { cn, delay, formatNumber } from "~/lib/utils";
 import { missionService } from "~/services/mission-service";
+import { SelectedCheck } from "~/components/ui/selected-check";
 import { IconCheck, IconMission } from "~/components/ui/icons";
 
 /**
@@ -64,7 +65,7 @@ export default function QuizActivity() {
 
   return (
     <div class="mx-auto flex h-full min-h-screen flex-1 flex-col bg-white">
-      <PageHeader title={t("loyalty.quiz_title")} />
+      <PageHeader class="mb-4" title={t("loyalty.quiz_title")} />
       <PageLoading show={loading()} />
       <Show
         when={mission() && questions().length > 0}
@@ -149,14 +150,7 @@ export default function QuizActivity() {
                     >
                       <div class="flex items-center justify-between gap-x-2">
                         <strong class="text-14 font-semibold">{choice}</strong>
-                        <Show
-                          when={selected() === i()}
-                          fallback={<span class="size-6 flex-shrink-0 rounded-full border-2 border-stroke" />}
-                        >
-                          <span class="flex size-6 flex-shrink-0 items-center justify-center rounded-full bg-primary text-white">
-                            <IconCheck size={14} strokeWidth={3} />
-                          </span>
-                        </Show>
+                        <SelectedCheck checked={selected() === i()} empty />
                       </div>
                     </div>
                   )}

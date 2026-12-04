@@ -54,7 +54,7 @@ export default function AddressBookPage() {
 
   return (
     <div class="min-h-screen bg-white">
-      <PageHeader
+      <PageHeader class="mb-4"
         title={t("profile.shipping_address")}
         backTo={nav.selectMode() ? nav.returnTo() : "profile"}
       />
