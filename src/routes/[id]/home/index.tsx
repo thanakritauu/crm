@@ -24,7 +24,7 @@ import { cn, formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { missionService } from "~/services/mission-service";
 import { privilegeService } from "~/services/privilege-service";
-import { homeDark, homeNoPrivileges, showTierCard, tierSystem } from "~/prototype/settings";
+import { homeDark, homeNoMissions, homeNoPrivileges, showTierCard, tierSystem } from "~/prototype/settings";
 
 /**
  * /:partner/home — หน้าแรกสมาชิก (โครงแบบ Okya · token ตาม Figma Charmiss)
@@ -157,7 +157,8 @@ export default function Home() {
         {/* ไม่มีแถบทางลัดแล้ว (คูปองของฉัน · แลกคะแนนเป็นคูปอง อยู่ในเมนูสิทธิพิเศษ — เจ้าของเอาออก 2026-12-02) */}
         {/* ระยะระหว่าง section หน้าแรก = 24 เท่ากันทุกส่วน (ก้อนชมพู → ภารกิจ → แบนเนอร์ → ภารกิจ → สิทธิพิเศษ · DSL 2026-12-01) */}
         {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
-        <Show when={ongoing().length || connectMission.visible()}>
+        {/* เปิดตัวเลือก prototype "หน้าแรกยังไม่มีภารกิจ" = ซ่อนทั้งส่วน (2026-12-04) */}
+        <Show when={!homeNoMissions() && (ongoing().length || connectMission.visible())}>
           <section class="mt-6 flex flex-col gap-2 px-4">
             <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
             <MissionShortcutList missions={ongoing()} />

@@ -6,7 +6,8 @@ import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
 import { IconChevronDown, IconGift } from "~/components/ui/icons";
-import { BalanceBar } from "~/components/ui/balance-bar";
+import { BalanceSplit } from "~/components/ui/balance-bar";
+import { showTierCard, tierSystem } from "~/prototype/settings";
 import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { SortSheet } from "~/components/ui/sort-sheet";
@@ -51,7 +52,8 @@ export default function RewardsPage() {
       <PageHeader tone="primary" align="center" hideBack title={t("rw.title")}>
         {/* การ์ดเดียว 2 ส่วน (เจ้าของขอ 2026-12-02): บน = คะแนนของคุณ (พื้นขาว ไม่มีปุ่ม/">") · ล่าง = แถบม่วงทางลัด [คูปองของฉัน | แลกคะแนนเป็นคูปอง] เต็มกว้างชิดขอบล่างการ์ด
             แบ่ง section ด้วยพื้น ขาว → ม่วงอ่อน (ไม่ต้องมีเส้น) · การ์ดตัดมุม (overflow-hidden) ให้แถบม่วงโค้งตามมุมล่าง */}
-        <BalanceBar unit="points" inline history={false} class="overflow-hidden" footer={<HomeQuickActions class="rounded-none" />} />
+        {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด แต่ไม่มี ">" กดไม่ได้ (เจ้าของ 2026-12-04) + แถบทางลัดเป็นส่วนท้ายในการ์ดเดียวกัน */}
+        <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} links={false} class="overflow-hidden" footer={<HomeQuickActions class="rounded-none" />} />
       </PageHeader>
 
       {/* แท็บแคปซูลม่วง (แบบเดียวทั้งแอป · ตรง CI) + ชิป/ตัวเรียง ติดขอบบนเมื่อเลื่อน (sticky · 2026-12-02) */}

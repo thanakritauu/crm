@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { LanguageSheet } from "~/components/figma/language-sheet";
-import { BalanceBar } from "~/components/ui/balance-bar";
+import { BalanceBar, BalanceSplit } from "~/components/ui/balance-bar";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -11,7 +11,7 @@ import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
 import { Toast } from "~/components/ui/toast";
-import { tierSystem } from "~/prototype/settings";
+import { showTierCard, tierSystem } from "~/prototype/settings";
 import { Avatar } from "~/components/ui/avatar";
 import { takeFlash } from "~/lib/navigation";
 import { UnreadBadge } from "~/components/layout/notification-bell";
@@ -145,8 +145,8 @@ export default function Profile() {
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
         <Show when={!isGuest()} fallback={<BalanceBar unit="points" inline history={false} />}>
-          {/* คะแนนอย่างเดียว · แบบเดียวกับหน้าสิทธิพิเศษ (ป้าย + ยอด ซ้าย · ปุ่มชมพูขวา) แต่ปุ่ม = "ดูประวัติคะแนน" (เจ้าของขอ 2026-12-02) */}
-          <BalanceBar unit="points" inline action={{ href: "wallet/points-history", label: t("club.view_points_history") }} />
+          {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด แต่ไม่มี ">" กดไม่ได้ (เจ้าของ 2026-12-04 · แทนการ์ดที่มีปุ่ม "ดูประวัติคะแนน") */}
+          <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} links={false} />
         </Show>
       </div>
 

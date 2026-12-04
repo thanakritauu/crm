@@ -1,7 +1,7 @@
 import { A, useLocation } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { applyFrameMode } from "~/components/layout/mobile-frame";
-import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeDark, setHomeDark, homeNoPrivileges, setHomeNoPrivileges } from "./settings";
+import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeDark, setHomeDark, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { resetSession, session, sessionActions } from "~/lib/session";
 
@@ -160,6 +160,14 @@ export function PrototypeNav() {
           >
             <span>หน้าแรกยังไม่มีสิทธิพิเศษ (ซ่อนส่วน "ใช้คะแนนแลกสินค้า")</span>
             <ToggleSwitch on={homeNoPrivileges()} />
+          </button>
+          <button
+            type="button"
+            class="mt-1 flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-14 text-dark hover:bg-surface-gray"
+            onClick={() => setHomeNoMissions(!homeNoMissions())}
+          >
+            <span>หน้าแรกยังไม่มีภารกิจ (ซ่อนส่วน "ภารกิจ" รวมภารกิจสำคัญ)</span>
+            <ToggleSwitch on={homeNoMissions()} />
           </button>
           <button
             type="button"

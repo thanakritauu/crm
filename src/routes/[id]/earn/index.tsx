@@ -4,7 +4,8 @@ import { Dynamic } from "solid-js/web";
 import { AlertDialog, InfoBox, ResultModal } from "~/components/ui/modal";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { PageHeader } from "~/components/layout/page-header";
-import { BalanceBar } from "~/components/ui/balance-bar";
+import { BalanceSplit } from "~/components/ui/balance-bar";
+import { showTierCard, tierSystem } from "~/prototype/settings";
 import { PlatformRefreshButton } from "~/components/platform/platform-refresh-button";
 import { ConnectPlatformHint } from "~/components/platform/connect-platform-hint";
 import { CoinIcon } from "~/components/mission/coin-icon";
@@ -129,8 +130,8 @@ export default function EarnPoint() {
         fallback={
           // หัวหน้าแบบเดียวกับแลกรางวัล/ภารกิจ (2026-11-27): พื้นชมพูโค้งล่าง · ชื่อกึ่งกลาง · แถบยอดคะแนน (บรรทัดเดียว) · ปุ่มรีเฟรชมุมขวา
           <PageHeader tone="primary" align="center" hideBack title={t("component.card_member.collect_points")} right={<PlatformRefreshButton unit="all" />}>
-            {/* countId "points" = ปลายทางเหรียญ P ปลิว + ตัวเลขนับขึ้น (ใช้ค่าที่จำร่วมกับหน้าแรก) */}
-            <BalanceBar unit="points" inline countId="points" history={false} />
+            {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด แต่ไม่มี ">" กดไม่ได้ (เจ้าของ 2026-12-04) · countUp = ปลายทางเหรียญ P ปลิว + ตัวเลขนับขึ้น (data-fly-target "points" เดิม) */}
+            <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} links={false} countUp />
           </PageHeader>
         }
       >

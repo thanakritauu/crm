@@ -1,5 +1,6 @@
 import { A } from "@solidjs/router";
 import { Show, type JSX } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { CoinIcon } from "~/components/mission/coin-icon";
 import { cardClass } from "~/components/ui/card";
 import { buttonVariants } from "~/components/ui/button";
@@ -145,7 +146,8 @@ function BalanceBody(props: {
  * โครงเดียวกับฝั่งคอยน์: ป้าย "ระดับสมาชิก" 14/Medium + ตรา 16 (ไม่มี ">") · ชื่อระดับ Semibold ขนาดเท่ายอดคะแนน (ตัด … ถ้ายาว) · แถบความคืบหน้า + "อีก X คะแนน" 12 เทา
  * ทั้งคอลัมน์ → หน้าระดับสมาชิก
  */
-function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
+/** links=false: ไม่เป็นลิงก์ ไม่มี ">" (การ์ดเดียวกันในหน้าสิทธิพิเศษ / สะสมคะแนน / โปรไฟล์ · 2026-12-04) */
+function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md"; links?: boolean }) {
   const { t } = useI18n();
   const to = usePartnerPath();
   const tier = () => tierStatus();
@@ -153,7 +155,7 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
   const shortName = (id: string) => t(`tier.name_${id}`).replace(/^Charmiss\s+/i, "");
   return (
     // justify-between: บรรทัดล่างสุด (แถบ + "อีก X คะแนน") ตรงกับ "ซื้อสินค้าเพื่อสะสมคะแนน" ฝั่งคะแนน (2026-11-27)
-    <A href={to("profile/tier")} class="flex min-w-0 flex-1 flex-col gap-1 p-4">
+    <Dynamic component={props.links === false ? "div" : A} {...(props.links === false ? {} : { href: to("profile/tier") })} class="flex min-w-0 flex-1 flex-col gap-1 p-4">
       {/* ไม่มี ">" แล้ว ให้ "ระดับสมาชิกของคุณ" แสดงเต็ม (ทั้งคอลัมน์ยังกดไปหน้าระดับสมาชิกได้ · 2026-11-27) */}
       {/* ">" กลับมา (2026-11-27) — ชิดขวาแบบเดียวกับฝั่งคะแนน (justify-between) */}
       <span class="flex items-center justify-between gap-2">
@@ -174,9 +176,11 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
             {(n) => t("tier.to_next_become", { points: formatNumber(tier().needed), tier: shortName(n().id) })}
           </Show>
         </span>
-        <IconChevronRight size={16} class="shrink-0" />
+        <Show when={props.links !== false}>
+          <IconChevronRight size={16} class="shrink-0" />
+        </Show>
       </span>
-    </A>
+    </Dynamic>
   );
 }
 
@@ -321,6 +325,10 @@ export function BalanceSplit(props: {
   only?: "points" | "coins";
   /** ระดับสมาชิกเป็นคอลัมน์ขวาของการ์ดคะแนน (ใช้กับ only="points" — แบบ A) */
   tierInline?: boolean;
+  /** false = การ์ดหน้าตาเดียวกับหน้าแรกทุกจุด แต่ไม่มี ">" และกดไม่ได้ (สิทธิพิเศษ / สะสมคะแนน / โปรไฟล์ · เจ้าของ 2026-12-04) */
+  links?: boolean;
+  /** ส่วนท้ายในการ์ดเดียวกัน (หลังบรรทัดคะแนนใกล้หมดอายุ) เช่น แถบทางลัดหน้าสิทธิพิเศษ — ใส่ class overflow-hidden ให้การ์ด */
+  footer?: JSX.Element;
 }) {
   const { t } = useI18n();
   const pink = () => props.tone === "pink";
@@ -335,10 +343,10 @@ export function BalanceSplit(props: {
       <div class={cn("grid divide-x", props.only && !tierCol() ? "grid-cols-1" : "grid-cols-2", pink() ? "divide-white" : brand() ? "divide-white/30" : "divide-stroke")}>
         <Show when={props.only !== "coins"}>
           {/* หน้าแรก: บรรทัดใต้ตัวเลข = "ประวัติคะแนน >" (เดิม "ซื้อสินค้าเพื่อสะสมคะแนน" + ">" ที่แถวป้าย · เจ้าของ 2026-12-04) */}
-          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.view_points_history")} hintHref={HISTORY.points} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
+          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.view_points_history")} hintHref={props.links === false ? undefined : HISTORY.points} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.links === false ? false : props.history} historyLabel={props.historyLabel} />
         </Show>
         <Show when={tierCol()}>
-          <TierColumn onBrand={brand()} size={props.size} />
+          <TierColumn onBrand={brand()} size={props.size} links={props.links} />
         </Show>
         <Show when={props.only !== "points"}>
           <BalanceBody unit="coins" amount={session.customer.coins} label={t("club.your_coins")} hint={t("club.coins_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
@@ -347,6 +355,7 @@ export function BalanceSplit(props: {
       <Show when={props.only !== "coins"}>
         <ExpiringLine onBrand={brand()} />
       </Show>
+      {props.footer}
     </div>
   );
 }
