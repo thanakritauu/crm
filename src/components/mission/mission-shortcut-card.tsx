@@ -101,3 +101,33 @@ export function MissionShortcutList(props: { missions: Mission[] }) {
     </Show>
   );
 }
+
+/**
+ * การ์ดภารกิจสำคัญแบบ grid (หน้าภารกิจ · เจ้าของ 2026-12-04: ต้องเป็นการ์ดใหญ่เหมือนการ์ดอื่น)
+ * ขนาด/โครงเดียวกับ MissionGridCard: col-span-6 · รูปจัตุรัส = โลโก้ 4 แพลตฟอร์ม 2×2 บนพื้นม่วงอ่อน · ป้ายแดง "ภารกิจสำคัญ" มุมซ้ายบน
+ * ชื่อ 14/Semi 2 บรรทัด · รายละเอียด 12 เทา 1 บรรทัด · "+10 คะแนน" ชมพู + P (14/Medium) → หน้าเชื่อมต่อแพลตฟอร์ม
+ */
+export function ConnectMissionGridCard(props: { class?: string }) {
+  const { t } = useI18n();
+  const to = usePartnerPath();
+  const platforms = () => platformService.list().filter((p) => p.is_enabled).slice(0, 4);
+  return (
+    <A href={to("profile/platforms")} class={cn(cardClass, "col-span-6 flex flex-col overflow-hidden", props.class)}>
+      <div class="relative">
+        <span class="grid aspect-square w-full grid-cols-2 gap-4 rounded-t-2xl bg-secondary-surface p-6">
+          <For each={platforms()}>{(p) => <PlatformIcon platform={p} class="size-full rounded-xl" />}</For>
+        </span>
+        <span class="absolute left-0 top-0 rounded-r-lg rounded-tl-2xl bg-error px-2 py-1 text-12 font-medium text-white">{t("mission.important_badge")}</span>
+      </div>
+      <div class="flex min-h-[80px] flex-1 flex-col justify-between p-2">
+        <div>
+          <h3 class="line-clamp-2 break-words text-14 font-semibold text-dark">{t("mission.connect_title")}</h3>
+          <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { points: CONNECT_MISSION_POINTS })}</p>
+        </div>
+        <p class="mt-2 flex items-center gap-1 text-14 font-medium text-primary">
+          <UnitIcon unit="points" size={16} />+{CONNECT_MISSION_POINTS} {t("common.points")}
+        </p>
+      </div>
+    </A>
+  );
+}

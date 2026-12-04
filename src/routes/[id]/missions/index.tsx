@@ -5,7 +5,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { BalanceBar } from "~/components/ui/balance-bar";
 import { CoinIcon } from "~/components/mission/coin-icon";
 import { MissionGridCard } from "~/components/mission/mission-grid-card";
-import { ConnectMissionCard } from "~/components/mission/mission-shortcut-card";
+import { ConnectMissionGridCard } from "~/components/mission/mission-shortcut-card";
 import { connectMission } from "~/services/connect-mission";
 import { EmptyData } from "~/components/ui/empty-data";
 import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
@@ -21,7 +21,7 @@ import { IconMission } from "~/components/ui/icons";
  * - PageHeader ชมพู (ไม่มียอดคอยน์รวมแล้ว · 2026-12-02 — คอยน์แสดงในแต่ละภารกิจ)
  * - (เอาภารกิจสำคัญออก 2026-11-23) PillTabs ทั้งหมด / กำลังทำ / สำเร็จ อยู่นอกพื้นหัวหน้า
  * - ไม่มี "เรียงลำดับโดย" แล้ว (2026-12-02): ซ้ำกับแท็บสถานะ · ใช้ลำดับเดียวทั้งแอป compareMissions (ยังไม่เริ่ม → กำลังทำ → สำเร็จ → หมดเวลา · ใหม่ล่าสุดก่อน)
- * - grid การ์ด col-span-6 · การ์ดแรก = ภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์ม" (แนวนอนเต็มกว้าง แบบหน้าแรก) เฉพาะแท็บทั้งหมด + ยังไม่ได้ทำ (เจ้าของขอ 2026-12-02)
+ * - grid การ์ด col-span-6 · การ์ดแรก = ภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์ม" (การ์ด grid ขนาดเดียวกับการ์ดอื่น · เจ้าของ 2026-12-04) เฉพาะแท็บทั้งหมด + ยังไม่ได้ทำ (เจ้าของขอ 2026-12-02)
  * Mock: missionService (ข้อมูลจาก src/mocks/missions.ts + ความคืบหน้าใน store)
  */
 type TabType = 1 | 2 | 3;
@@ -87,7 +87,7 @@ export default function MissionList() {
           </Show>
           {/* ภารกิจสำคัญอยู่การ์ดแรก (ยังไม่สำเร็จ = แท็บทั้งหมดเท่านั้น · เชื่อมแล้ว/รับแล้ว = หายไป) */}
           <Show when={tab() === 1 && connectMission.visible()}>
-            <ConnectMissionCard class="col-span-12" />
+            <ConnectMissionGridCard />
           </Show>
           <For each={items()}>{(m) => <MissionGridCard mission={m} />}</For>
         </div>
