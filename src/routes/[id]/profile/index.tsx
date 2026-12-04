@@ -145,8 +145,8 @@ export default function Profile() {
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
         <Show when={!isGuest()} fallback={<BalanceBar unit="points" inline history={false} />}>
-          {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด แต่ไม่มี ">" กดไม่ได้ (เจ้าของ 2026-12-04 · แทนการ์ดที่มีปุ่ม "ดูประวัติคะแนน") */}
-          <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} links={false} />
+          {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด · แทนการ์ดที่มีปุ่ม "ดูประวัติคะแนน") */}
+          <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
         </Show>
       </div>
 
