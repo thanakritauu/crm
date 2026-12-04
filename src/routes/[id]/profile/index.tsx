@@ -15,7 +15,7 @@ import { showTierCard, tierSystem } from "~/prototype/settings";
 import { Avatar } from "~/components/ui/avatar";
 import { takeFlash } from "~/lib/navigation";
 import { UnreadBadge } from "~/components/layout/notification-bell";
-import { IconBell, IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser } from "~/components/ui/icons";
+import { IconBell, IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser, IconPen } from "~/components/ui/icons";
 
 /**
  * /:partner/profile — โปรไฟล์ + เมนูบัญชี (มี BottomNav)
@@ -152,7 +152,7 @@ export default function Profile() {
               state={{ profile: true }}
               class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
             >
-              <IconUser size={16} class="shrink-0" />
+              <IconPen size={16} class="shrink-0" />
               <span>{t("profile.personal_info")}</span>
             </A>
           </Show>

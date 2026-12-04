@@ -1,7 +1,7 @@
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, For } from "solid-js";
 import { AddressSelect, type AddressParts } from "~/components/account/address-select";
-import { ADDRESS_TYPES, AddressTypeIcon } from "~/components/account/address-card";
+import { ADDRESS_TYPES } from "~/components/account/address-card";
 import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -183,8 +183,8 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
         {/* ประเภทที่อยู่ — หน้าตาเดียวกับปุ่มเลือกเพศ */}
         <section>
           <Label required>{t("profile.form_address.address_type_label")}</Label>
-          {/* ตัวเลือกกว้างตามเนื้อหา (ไม่แบ่ง 3 ช่องเท่ากัน — ช่องแคบ 109 ใส่ ไอคอน + "ที่ทำงาน" + ✓ ไม่พอ · 2026-12-04) */}
-          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.form_address.address_type_label")}>
+          {/* 3 ช่องกว้างเท่ากันเต็มจอ (เจ้าของ 2026-12-04) · ข้อความ + ✓ ชิดขวา แบบปุ่มเพศ — ไม่มีไอคอนบ้าน/ที่ทำงาน (ช่อง ~109 ใส่ไอคอน + "ที่ทำงาน" + ✓ ไม่พอ) */}
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("profile.form_address.address_type_label")}>
             <For each={ADDRESS_TYPES}>
               {(o) => {
                 const active = () => form().type === o.value;
@@ -195,12 +195,11 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
                     aria-checked={active()}
                     onClick={() => set("type", o.value)}
                     class={cn(
-                      "flex h-12 items-center gap-2 rounded-xl border px-4 text-14 font-medium",
+                      "flex h-12 w-full items-center justify-between gap-1 rounded-xl border px-4 text-14 font-medium",
                       active() ? "border-primary bg-primary-surface text-primary" : "border-stroke-strong bg-white text-gray",
                     )}
                   >
-                    <AddressTypeIcon type={o.value} active={active()} />
-                    <span>{t(o.label)}</span>
+                    <span class="truncate">{t(o.label)}</span>
                     <SelectedCheck checked={active()} />
                   </button>
                 );

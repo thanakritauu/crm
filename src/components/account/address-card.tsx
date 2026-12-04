@@ -25,7 +25,7 @@ const formatPhone = (p: string) => (/^\d{10}$/.test(p) ? `${p.slice(0, 3)} ${p.s
 /**
  * การ์ดที่อยู่ (Figma My Add address 871:7070)
  * พื้นขาว มุม 16 + เงา Card · padding 16 · ป้าย "ค่าเริ่มต้น" มุมซ้ายบน · ไม่มีเส้นขอบทุกที่ (รายการ · เลือก · ตอนแลก — แบบเดียวกัน · เจ้าของ 2026-12-04) · เลือกอยู่ = ✓ ชิดขวา
- * แถวบน: ไอคอน + ประเภท (14/Semi ชมพู) · ชื่อ นามสกุล · เบอร์ (14/Semi) · ลิงก์ "แก้ไข" (12/Med ชมพู ขีดเส้นใต้)
+ * บรรทัด 1: ไอคอน + ประเภท (14/Semi ชมพู) · บรรทัด 2: ชื่อ นามสกุล · เบอร์ (14/Semi ดำ) · ลิงก์ "แก้ไข" (12/Med ชมพู ขีดเส้นใต้)
  * แถวล่าง: ที่อยู่ 14/Reg สีเทา · มี onSelect → แสดง radio และกดทั้งการ์ดเพื่อเลือก
  */
 export function AddressCard(props: {
@@ -55,26 +55,30 @@ export function AddressCard(props: {
       }}
       class={cn(
         "relative flex w-full items-center gap-2 rounded-2xl bg-white px-4 pb-4 text-left shadow-card",
-        ribbon() ? "pt-6" : "pt-4",
+        ribbon() ? "pt-8" : "pt-4",
         selectable() && "cursor-pointer",
         props.class,
       )}
     >
       <Show when={ribbon()}>
-        <span class="absolute left-0 top-0 rounded-br-xl rounded-tl-2xl rounded-tr-xl bg-gray px-2 text-12 font-medium text-white">
+        {/* ป้าย "ค่าเริ่มต้น" ขนาด/ทรงเดียวกับป้ายภารกิจ (rounded-r-lg rounded-tl-2xl px-2 py-1 12/Medium · เจ้าของ 2026-12-04) */}
+        <span class="absolute left-0 top-0 rounded-r-lg rounded-tl-2xl bg-gray px-2 py-1 text-12 font-medium text-white">
           {t("profile.default")}
         </span>
       </Show>
 
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div class="flex items-start justify-between gap-2">
-          <div class="flex min-w-0 flex-wrap items-center gap-x-2 text-14 font-semibold">
+          {/* บรรทัด 1 = ประเภท (ไอคอน + ชื่อประเภท ชมพู) · บรรทัด 2 = ชื่อ นามสกุล + เบอร์ (ดำ) — แยกบรรทัด (เจ้าของ 2026-12-04) */}
+          <div class="flex min-w-0 flex-1 flex-col gap-1 text-14 font-semibold">
             <span class="flex items-center gap-2 text-primary">
               <AddressTypeIcon type={a().type} />
               {t(addressTypeLabel(a().type))}
             </span>
-            <span class="text-dark">{`${a().name} ${a().surname}`.trim()}</span>
-            <span class="text-dark">{formatPhone(a().phone)}</span>
+            <span class="flex flex-wrap gap-x-2 text-dark">
+              <span>{`${a().name} ${a().surname}`.trim()}</span>
+              <span>{formatPhone(a().phone)}</span>
+            </span>
           </div>
           <Show when={props.onEdit}>
             <button
