@@ -101,14 +101,17 @@ export const earnService = {
     }
     setState("syncedPlatforms", (list) => [...list, ...pending.map((p) => p.platform)]);
     persist();
-    // แจ้งเตือนแท็บสะสมคะแนน — รวมเป็นรายการเดียวต่อการซิงก์ (หลายออเดอร์ = 1 แจ้งเตือน · 2026-11-27)
-    sessionActions.pushNotification({
-      key: "earn_platform",
-      params: { points: orders.length * PLATFORM_ORDER_POINTS, count: orders.length, platforms: [...new Set(orders.map((o) => o.platform))].join(", ") },
-      type: "earn",
-      icon: "coins",
-      link: "wallet/points-history",
-    });
+    // แจ้งเตือนแท็บคะแนน — แยก 1 รายการต่อแพลตฟอร์ม บอกว่าแต่ละแพลตฟอร์มได้กี่คะแนน (ห้ามรวมหลายแพลตฟอร์มในข้อความเดียว · เจ้าของ 2026-12-04)
+    for (const platform of new Set(orders.map((o) => o.platform))) {
+      const count = orders.filter((o) => o.platform === platform).length;
+      sessionActions.pushNotification({
+        key: "earn_platform",
+        params: { points: count * PLATFORM_ORDER_POINTS, count, platform },
+        type: "earn",
+        icon: "coins",
+        link: "wallet/points-history",
+      });
+    }
     return { status: "success", points: orders.length * PLATFORM_ORDER_POINTS, orders };
   },
 

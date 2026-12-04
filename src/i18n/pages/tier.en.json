@@ -23,5 +23,6 @@
   "tier.no_tier_system_desc": "Earn points from purchases and redeem rewards",
   "tier.to_next_short": "{{points}} pts to go",
   "tier.top_short": "Top tier",
-  "tier.your_tier": "Your tier"
+  "tier.your_tier": "Your tier",
+  "tier.to_next_become": "{{points}} pts to {{tier}}"
 }

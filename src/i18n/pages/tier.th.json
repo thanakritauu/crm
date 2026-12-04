@@ -23,5 +23,6 @@
   "tier.no_tier_system_desc": "สะสมคะแนนจากการซื้อสินค้า เพื่อแลกรางวัลได้เลย",
   "tier.to_next_short": "อีก {{points}} คะแนน",
   "tier.top_short": "ระดับสูงสุด",
-  "tier.your_tier": "ระดับสมาชิกของคุณ"
+  "tier.your_tier": "ระดับสมาชิกของคุณ",
+  "tier.to_next_become": "อีก {{points}} คะแนน เป็น {{tier}}"
 }

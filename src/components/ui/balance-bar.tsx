@@ -61,6 +61,8 @@ function BalanceBody(props: {
   history?: boolean;
   /** บรรทัดบอกวิธีได้ใต้ตัวเลข (12 เทา) — การ์ดคู่หน้าแรก/โปรไฟล์ */
   hint?: string;
+  /** บรรทัดใต้ตัวเลขเป็นลิงก์ "ประวัติคะแนน >" (หน้าแรก · เจ้าของ 2026-12-04) — ">" ย้ายจากแถวป้ายมาบรรทัดนี้ */
+  hintHref?: string;
   /** อยู่บนพื้นชมพูเข้ม (แบบ B) → ตัวอักษรทั้งหมดสีขาว */
   onBrand?: boolean;
   /** ไอคอนรีเฟรชแทน ">" มุมขวา (การ์ดหน้าแรก) — ไม่มีลิงก์ประวัติ */
@@ -77,7 +79,7 @@ function BalanceBody(props: {
   const href = () => (props.href === false || props.hint ? undefined : to(props.href ?? SPEND[props.unit]));
   // ">" = ประวัติของสกุลนั้น (ตัวแถบพาไปแลกรางวัล/ภารกิจ) — ตัดสินใจ 2026-11-23
   const historyLink = () => (
-    <Show when={props.history !== false && !props.refresh}>
+    <Show when={props.history !== false && !props.refresh && !props.hintHref}>
       <A
         href={to(HISTORY[props.unit])}
         class={cn("hit-area relative z-raised flex shrink-0 items-center", props.onBrand ? "text-white" : "text-gray")}
@@ -117,9 +119,22 @@ function BalanceBody(props: {
         </span>
         <span class="shrink-0 text-14 font-medium">{coins() ? t("common.coins") : t("common.points")}</span>
       </span>
-      <Show when={props.hint}>
-        {/* ชิดตัวเลขขึ้น (-mt-1) */}
-        <span class={cn("-mt-1 truncate text-12", props.onBrand ? "text-white" : "text-gray")}>{props.hint}</span>
+      <Show
+        when={props.hintHref}
+        fallback={
+          <Show when={props.hint}>
+            {/* ชิดตัวเลขขึ้น (-mt-1) */}
+            <span class={cn("-mt-1 truncate text-12", props.onBrand ? "text-white" : "text-gray")}>{props.hint}</span>
+          </Show>
+        }
+      >
+        {(h) => (
+          // "ประวัติคะแนน >" บรรทัดเดียวกัน (แทน "ซื้อสินค้าเพื่อสะสมคะแนน") · ชั้นบนของ stretched link
+          <A href={to(h())} class={cn("relative z-raised -mt-1 flex w-full items-center justify-between gap-1 text-12", props.onBrand ? "text-white" : "text-gray")}>
+            <span class="truncate">{props.hint}</span>
+            <IconChevronRight size={16} class="shrink-0" />
+          </A>
+        )}
       </Show>
     </div>
   );
@@ -138,7 +153,7 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
   const shortName = (id: string) => t(`tier.name_${id}`).replace(/^Charmiss\s+/i, "");
   return (
     // justify-between: บรรทัดล่างสุด (แถบ + "อีก X คะแนน") ตรงกับ "ซื้อสินค้าเพื่อสะสมคะแนน" ฝั่งคะแนน (2026-11-27)
-    <A href={to("profile/tier")} class="flex min-w-0 flex-1 flex-col justify-between gap-1 p-4">
+    <A href={to("profile/tier")} class="flex min-w-0 flex-1 flex-col gap-1 p-4">
       {/* ไม่มี ">" แล้ว ให้ "ระดับสมาชิกของคุณ" แสดงเต็ม (ทั้งคอลัมน์ยังกดไปหน้าระดับสมาชิกได้ · 2026-11-27) */}
       {/* ">" กลับมา (2026-11-27) — ชิดขวาแบบเดียวกับฝั่งคะแนน (justify-between) */}
       <span class="flex items-center justify-between gap-2">
@@ -146,21 +161,20 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md" }) {
           <img src={tier().current.mark} alt="" width="16" height="16" class="size-4 shrink-0 object-contain" />
           <span class={cn("truncate text-14 font-medium", props.onBrand ? "text-white" : "text-dark")}>{t("tier.title")}</span>
         </span>
-        <IconChevronRight size={16} class={cn("shrink-0", props.onBrand ? "text-white" : "text-gray")} />
       </span>
       {/* ชื่อระดับขนาดเท่ายอดคะแนนฝั่งซ้าย (lg 24 · md 18 · 2026-11-27) */}
       <span class={cn("truncate font-semibold", props.size === "lg" ? "text-24" : "text-18", props.onBrand ? "text-white" : "text-primary")}>
         {shortName(tier().current.id)}
       </span>
-      <span class="flex items-center gap-2">
-        <span class="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-gray">
-          <span class="block h-1 rounded-full bg-primary" style={{ width: `${Math.round(tier().progress * 100)}%` }} />
-        </span>
-        <span class={cn("shrink-0 text-12", props.onBrand ? "text-white" : "text-gray")}>
+      {/* "อีก X คะแนน เป็น <ระดับถัดไป> >" (คำจากเจ้าของ 2026-12-04) — ไม่มีแถบความคืบหน้า (เจ้าของเอาออก 2026-12-04) · ">" ชิดขอบขวาของฝั่ง บรรทัดเดียวกับข้อความ (เจ้าของ 2026-12-04) แบบเดียวกับ "ดูประวัติคะแนน >" */}
+      {/* ไม่ตัด … (ชื่อระดับถัดไปต้องอ่านได้) — ยาวเกินครึ่งการ์ดให้ขึ้นบรรทัดใหม่ ">" ต่อท้ายข้อความ */}
+      <span class={cn("-mt-1 flex w-full items-center justify-between gap-1 text-12", props.onBrand ? "text-white" : "text-gray")}>
+        <span class="min-w-0">
           <Show when={tier().next} fallback={t("tier.top_short")}>
-            {t("tier.to_next_short", { points: formatNumber(tier().needed) })}
+            {(n) => t("tier.to_next_become", { points: formatNumber(tier().needed), tier: shortName(n().id) })}
           </Show>
         </span>
+        <IconChevronRight size={16} class="shrink-0" />
       </span>
     </A>
   );
@@ -320,7 +334,8 @@ export function BalanceSplit(props: {
       {/* คะแนนอย่างเดียว + ระดับ (แบบ A) = 2 คอลัมน์ คะแนน | ระดับ */}
       <div class={cn("grid divide-x", props.only && !tierCol() ? "grid-cols-1" : "grid-cols-2", pink() ? "divide-white" : brand() ? "divide-white/30" : "divide-stroke")}>
         <Show when={props.only !== "coins"}>
-          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.points_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
+          {/* หน้าแรก: บรรทัดใต้ตัวเลข = "ประวัติคะแนน >" (เดิม "ซื้อสินค้าเพื่อสะสมคะแนน" + ">" ที่แถวป้าย · เจ้าของ 2026-12-04) */}
+          <BalanceBody unit="points" amount={session.customer.points} label={t("club.your_points")} hint={t("club.view_points_history")} hintHref={HISTORY.points} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} href={props.pointsHref} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
         </Show>
         <Show when={tierCol()}>
           <TierColumn onBrand={brand()} size={props.size} />

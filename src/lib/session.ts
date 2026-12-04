@@ -63,7 +63,15 @@ export function restoreSession() {
       const base = initialState();
       // รวม customer แบบลึก เพื่อให้ฟิลด์ใหม่ใน mock ไม่หายเมื่อมีข้อมูลเก่าใน localStorage
       // การแจ้งเตือนแบบเก่า (ไม่มี key) → ใช้ชุดตั้งต้นใหม่
-      const notis: AppNotification[] = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
+      let notis: AppNotification[] = Array.isArray(saved.notifications) && saved.notifications.every((n: AppNotification) => n.key) ? saved.notifications : base.notifications;
+      // แจ้งเตือนคะแนนจากแพลตฟอร์มแบบเก่า (รวมหลายแพลตฟอร์มในข้อความเดียว) → แยก 1 รายการต่อแพลตฟอร์ม แบ่งคำสั่งซื้อ/คะแนนเท่าๆ กัน (เจ้าของ 2026-12-04)
+      notis = notis.flatMap((n) => {
+        if (n.key !== "earn_platform" || typeof n.params?.platforms !== "string") return [n];
+        const names = n.params.platforms.split(",").map((x) => x.trim()).filter(Boolean);
+        const count = Math.max(1, Math.round(Number(n.params.count) / names.length));
+        const points = Math.round(Number(n.params.points) / names.length);
+        return names.map((platform, i) => ({ ...n, id: `${n.id}-${i}`, params: { points, count, platform } }));
+      });
       // แจ้งเตือนภารกิจสำเร็จแบบเก่า (ไม่มีจำนวนคอยน์) → ใส่จำนวนจาก mock (ข้อความใหม่ "ได้รับ X คอยน์" · 2026-12-02)
       for (const n of notis) if (n.key === "seed_mission_done" && n.params?.coins === undefined) n.params = { ...n.params, coins: 20 };
       // คะแนนใกล้หมดอายุที่บันทึกไว้แบบเก่า (type other = เห็นเฉพาะ "ทั้งหมด") → แท็บ "คะแนน" (2026-12-02)
