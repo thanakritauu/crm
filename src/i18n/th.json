@@ -791,6 +791,7 @@
   "profile.no_data_found": "ไม่พบข้อมูล",
   "profile.not_a_member_yet": "คุณยังไม่ได้เป็นสมาชิก",
   "profile.personal_info": "ข้อมูลส่วนตัว",
+  "profile.edit_personal_info": "แก้ไขข้อมูลส่วนตัว",
   "profile.profile_group": "โปรไฟล์",
   "profile.register_button": "สมัครสมาชิก",
   "profile.register_description": "สะสมคะแนนจากการซื้อสินค้า แลกเป็นสินค้าและคูปองส่วนลดได้",

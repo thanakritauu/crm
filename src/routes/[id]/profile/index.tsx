@@ -153,7 +153,7 @@ export default function Profile() {
               class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
             >
               <IconPen size={16} class="shrink-0" />
-              <span>{t("profile.personal_info")}</span>
+              <span>{t("profile.edit_personal_info")}</span>
             </A>
           </Show>
         </div>
