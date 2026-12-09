@@ -14,8 +14,7 @@ import { Toast } from "~/components/ui/toast";
 import { showTierCard, tierSystem } from "~/prototype/settings";
 import { Avatar } from "~/components/ui/avatar";
 import { takeFlash } from "~/lib/navigation";
-import { UnreadBadge } from "~/components/layout/notification-bell";
-import { IconBell, IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser, IconPen } from "~/components/ui/icons";
+import { IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser, IconPen } from "~/components/ui/icons";
 
 /**
  * /:partner/profile — โปรไฟล์ + เมนูบัญชี (มี BottomNav)
@@ -36,7 +35,6 @@ type MenuItem = { name: string; icon: () => JSX.Element; path?: string; onClick?
 const Icons = {
   user: () => <IconUser size={16} />,
   crown: () => <IconCrown size={16} />,
-  bell: () => <IconBell size={16} />,
   pin: () => <IconMapPin size={16} />,
   ticket: () => <IconTicket size={16} />,
   history: () => <IconHistory size={16} />,
@@ -98,8 +96,7 @@ export default function Profile() {
         // ข้อมูลส่วนตัว ย้ายเป็นปุ่มแคปซูลขาวชิดขวาในส่วนหัว (เจ้าของ 2026-12-04)
         ...(tierSystem() ? [{ name: t("tier.title"), icon: Icons.crown, path: "profile/tier" }] : []),
         { name: t("profile.shipping_address"), icon: Icons.pin, path: "profile/addresses" },
-        // การแจ้งเตือน + ป้ายตัวเลขที่ยังไม่อ่าน — ย้ายออกจากหมวดการตั้งค่า (ไม่ใช่การตั้งค่า · 2026-11-26)
-        { name: t("notification.title"), icon: Icons.bell, path: "notifications", badge: () => <UnreadBadge /> },
+        // ไม่มีเมนูการแจ้งเตือน (เจ้าของเอาออก 2026-12-09) — เข้าได้จากกระดิ่งหน้าแรก
       ],
     },
     {
