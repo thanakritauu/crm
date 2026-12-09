@@ -15,18 +15,17 @@ const [tierSystem, setTierSystemSignal] = createSignal(true);
 const [showTierCard, setShowTierCardSignal] = createSignal(true);
 /** showWelcome: popup ต้อนรับขึ้นเองเมื่อเปิดหน้าแรก (ปิด = ไม่ขึ้น · สมาชิกใหม่หลังสมัครยังเห็น) */
 const [showWelcome, setShowWelcomeSignal] = createSignal(true);
-/** homeDark: หน้าแรกพื้นหลังชมพูเข้ม + การ์ดคะแนน|คอยน์สีขาว (ปิด = พื้นชมพูอ่อน + การ์ดชมพูเข้มแบบเดิม) — ทดลอง 2026-11-26 */
-const [homeDark, setHomeDarkSignal] = createSignal(true);
+// หน้าแรกพื้นชมพูเข้ม + การ์ดขาวเสมอ — สวิตช์ homeDark เอาออกแล้ว (เจ้าของ 2026-12-09)
 // การ์ดยอดหน้าแรก = คะแนนอย่างเดียวเสมอ — สวิตช์ คะแนน/คอยน์ เอาออกแล้ว (เจ้าของกำหนด 2026-12-01: คอยน์ไม่แสดงหน้าแรก)
 /** homeNoPrivileges: จำลองยังไม่มีสิทธิพิเศษให้แสดงที่หน้าแรก → ซ่อนส่วน "ใช้คะแนนแลกสินค้า" ทั้งส่วน (เจ้าของขอ 2026-12-02 · ค่าเริ่มต้น ปิด) */
 const [homeNoPrivileges, setHomeNoPrivilegesSignal] = createSignal(false);
 /** homeNoMissions: จำลองยังไม่มีภารกิจให้แสดงที่หน้าแรก → ซ่อนส่วน "ภารกิจ" ทั้งส่วน รวมการ์ดภารกิจสำคัญ (เจ้าของขอ 2026-12-04 · ค่าเริ่มต้น ปิด) */
 const [homeNoMissions, setHomeNoMissionsSignal] = createSignal(false);
-export { homeDark, homeNoMissions, homeNoPrivileges, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
+export { homeNoMissions, homeNoPrivileges, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeDark: homeDark(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions() }));
+    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions() }));
   } catch {
     /* ignore */
   }
@@ -41,7 +40,6 @@ export function restorePrototypeSettings() {
     setTierSystemSignal(true);
     setShowTierCardSignal(s.showTierCard !== false);
     setShowWelcomeSignal(s.showWelcome !== false);
-    setHomeDarkSignal(s.homeDark !== false);
     setHomeNoPrivilegesSignal(!!s.homeNoPrivileges);
     setHomeNoMissionsSignal(!!s.homeNoMissions);
   } catch {
@@ -90,11 +88,6 @@ export function setHomeNoMissions(v: boolean) {
 
 export function setHomeNoPrivileges(v: boolean) {
   setHomeNoPrivilegesSignal(v);
-  save();
-}
-
-export function setHomeDark(v: boolean) {
-  setHomeDarkSignal(v);
   save();
 }
 

@@ -24,7 +24,7 @@ import { cn, formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { missionService } from "~/services/mission-service";
 import { privilegeService } from "~/services/privilege-service";
-import { homeDark, homeNoMissions, homeNoPrivileges, showTierCard, tierSystem } from "~/prototype/settings";
+import { homeNoMissions, homeNoPrivileges, showTierCard, tierSystem } from "~/prototype/settings";
 
 /**
  * /:partner/home — หน้าแรกสมาชิก (โครงแบบ Okya · token ตาม Figma Charmiss)
@@ -72,7 +72,6 @@ export default function Home() {
   const location = useLocation<{ new_member?: boolean; toast?: "consent" }>();
   const [welcome, setWelcome] = createSignal(false);
   // ทดลองดีไซน์ (2026-11-26): พื้นชมพูเข้ม + การ์ดขาว — สลับได้จากเมนู prototype
-  const isDark = () => homeDark();
   // การ์ดยอดหน้าแรก = คะแนนอย่างเดียว (คอยน์ไม่แสดงหน้าแรก · เจ้าของกำหนด 2026-12-01) · ระดับสมาชิกอยู่ขวาในการ์ดเดียวกัน
   const tierInCard = () => tierSystem() && showTierCard();
   // toast ที่ส่งมาจากหน้าอื่น (เช่น ยอมรับนโยบายความเป็นส่วนตัว → "บันทึกการยินยอมแล้ว") 3 วินาที (2026-12-01)
@@ -107,11 +106,6 @@ export default function Home() {
 
   return (
     <div class="relative min-h-screen bg-white">
-      {/* พื้นหลังหัวหน้าแบบเดิม (ปิดตัวเลือก homeDark) = ไล่ชมพูอ่อน · แบบชมพูเข้ม = พื้นของกล่องสมาชิกด้านล่าง (ยาวคลุมถึงการ์ดระดับสมาชิก) */}
-      <Show when={!isDark()}>
-        <div class="absolute left-0 right-0 top-0 h-[240px] bg-brand-fade" />
-      </Show>
-
       <Show
         when={session.isMember}
         fallback={
@@ -120,17 +114,17 @@ export default function Home() {
           </div>
         }
       >
-        {/* ชมพูเข้ม: พื้นคลุมทักทาย + การ์ดคะแนน|คอยน์ + การ์ดระดับสมาชิก ทั้งหมด โค้งล่าง (2026-11-26) */}
-        <div class={cn("relative flex flex-col gap-4 px-4 pt-6", isDark() && "rounded-b-3xl bg-primary pb-4")}>
+        {/* พื้นชมพูเข้มเสมอ (สวิตช์พื้นหลังเอาออก 2026-12-09 — เจ้าของ): พื้นคลุมทักทาย + การ์ดคะแนน|คอยน์ + การ์ดระดับสมาชิก ทั้งหมด โค้งล่าง (2026-11-26) */}
+        <div class="relative flex flex-col gap-4 rounded-b-3xl bg-primary px-4 pb-4 pt-6">
           {/* ทักทาย: รูปโปรไฟล์ 64 (สูงเท่าชื่อ + แถวปุ่ม) | ชื่อ / แถวปุ่ม: เชื่อมต่อแพลตฟอร์ม … รีเฟรช · แจ้งเตือน (2026-12-01) */}
           <div class="flex items-center gap-2">
             <A href={to("profile")} class="shrink-0" aria-label={t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}>
-              <Avatar size={64} onBrand={isDark()} />
+              <Avatar size={64} onBrand />
             </A>
             {/* ชื่อ + แถวปุ่ม ห่าง 4 (ชิดกัน) · ทั้งกลุ่มกึ่งกลางแนวตั้งกับรูป 64 ตามที่ตาเห็น:
                 บรรทัด 18px มีที่ว่างเหนือตัวอักษร ~4px → ยกทั้งกลุ่ม -mt-1 (เลื่อนขึ้น 2px) ให้กลุ่มที่เห็น (ตัวอักษร + ปุ่ม) กึ่งกลางตรงกับรูป (เจ้าของขอ 2026-12-01) */}
             <div class="-mt-1 flex min-w-0 flex-1 flex-col gap-1">
-              <A href={to("profile")} class={cn("truncate text-18 font-semibold", isDark() ? "text-white" : "text-dark")}>
+              <A href={to("profile")} class="truncate text-18 font-semibold text-white">
                 {t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}
               </A>
               {/* แถวเดียวเสมอ (ไม่ตัดบรรทัด): ปุ่มเชื่อมต่อย่อ/ตัดข้อความเองถ้าที่แคบ · รีเฟรช + แจ้งเตือนไม่หด */}
@@ -149,9 +143,9 @@ export default function Home() {
           {/* คะแนน | คอยน์ — BalanceSplit (pattern เดียวกับทุกหน้า) · หน้าแรกพื้นชมพูเข้ม ตัวขาว (แบบ B — เลือกแล้ว 2026-11-25) */}
           {/* ระดับสมาชิก = การ์ดขาวสอดอยู่ใต้การ์ดชมพู (ชมพูทับขอบบน 16px — ตัดสินใจ 2026-11-25) · เปิด/ปิดได้จากเมนู prototype */}
           <div class="flex flex-col">
-            {/* พื้นชมพูเข้ม → การ์ดขาว (tone white) · พื้นชมพูอ่อน → การ์ดชมพูเข้ม (tone brand) */}
+            {/* พื้นชมพูเข้ม → การ์ดขาว (tone white) */}
             {/* คะแนนอย่างเดียว · เปิดการ์ดระดับ → ซ้ายคะแนน | ขวาระดับ ในการ์ดใบเดียวกัน */}
-            <BalanceSplit size="lg" tone={isDark() ? "white" : "brand"} countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
+            <BalanceSplit size="lg" tone="white" countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
           </div>
         </div>
         {/* ไม่มีแถบทางลัดแล้ว (คูปองของฉัน · แลกคะแนนเป็นคูปอง อยู่ในเมนูสิทธิพิเศษ — เจ้าของเอาออก 2026-12-02) */}

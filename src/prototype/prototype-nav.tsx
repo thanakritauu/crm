@@ -1,7 +1,7 @@
 import { A, useLocation } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { applyFrameMode } from "~/components/layout/mobile-frame";
-import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeDark, setHomeDark, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
+import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { resetSession, session, sessionActions } from "~/lib/session";
 
@@ -144,14 +144,6 @@ export function PrototypeNav() {
           >
             <span>แสดง popup ต้อนรับเมื่อเปิดหน้าแรก</span>
             <ToggleSwitch on={showWelcome()} />
-          </button>
-          <button
-            type="button"
-            class="mt-1 flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-14 text-dark hover:bg-surface-gray"
-            onClick={() => setHomeDark(!homeDark())}
-          >
-            <span>หน้าแรกพื้นหลังชมพูเข้ม + การ์ดสีขาว (ปิด = พื้นชมพูอ่อน + การ์ดชมพูเข้ม)</span>
-            <ToggleSwitch on={homeDark()} />
           </button>
           <button
             type="button"

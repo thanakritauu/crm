@@ -32,3 +32,17 @@ export function ExchangePointsBar(props: { class?: string }) {
     </A>
   );
 }
+
+/**
+ * แบนเนอร์รูป "แลกคะแนนเป็นคูปองส่วนลด" (รูปจากเจ้าของ 2026-12-09) → /rewards/points-to-coupon
+ * ใช้แทนการ์ด ExchangePointsBar ที่หน้าสิทธิพิเศษ (เหนือแท็บ) · รูปเต็มกว้าง สัดส่วนตามรูป · alt = ชื่อการ์ด
+ */
+export function ExchangePointsBanner(props: { class?: string }) {
+  const { t } = useI18n();
+  const to = usePartnerPath();
+  return (
+    <A href={to("rewards/points-to-coupon")} class={cn("block", props.class)}>
+      <img src="/images/rewards/exchange-points-banner.png" alt={t("rw.exchange_card_title")} class="block h-auto w-full" />
+    </A>
+  );
+}

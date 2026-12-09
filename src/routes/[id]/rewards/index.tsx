@@ -21,7 +21,7 @@ import { rewardService } from "~/services/reward-service";
 import { rewardCategories } from "~/mocks/rewards";
 import { cn } from "~/lib/utils";
 import { CountBadge } from "~/components/ui/count-badge";
-import { ExchangePointsBar } from "~/components/coupon/exchange-points-bar";
+import { ExchangePointsBanner } from "~/components/coupon/exchange-points-bar";
 import { exchangeSettings } from "~/services/history-service";
 import { A } from "@solidjs/router";
 import { RedemptionList } from "~/views/redemption-list";
@@ -57,10 +57,10 @@ export default function RewardsPage() {
         <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
       </PageHeader>
 
-      {/* แบนเนอร์แลกคะแนนเป็นคูปอง เหนือแท็บ (เจ้าของ 2026-12-04) — แสดงทุกแท็บ ไม่ sticky · ห่างก้อนชมพู 16 · ห่างแท็บ 16 (pb-2 + py-2 ของแถบแท็บ) */}
+      {/* แบนเนอร์รูปแลกคะแนนเป็นคูปอง เหนือแท็บ (รูปจากเจ้าของ 2026-12-09 แทนการ์ด) — แสดงทุกแท็บ ไม่ sticky · ห่างก้อนชมพู 16 · ห่างแท็บ 16 (pb-2 + py-2 ของแถบแท็บ) */}
       <Show when={exchangeSettings.is_enable_point_to_coupon}>
         <div class="px-4 pb-2 pt-4">
-          <ExchangePointsBar />
+          <ExchangePointsBanner />
         </div>
       </Show>
 
