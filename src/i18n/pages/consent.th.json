@@ -28,6 +28,5 @@
   "consent.withdraw_title": "ถอนความยินยอม?",
   "consent.withdraw_desc": "หากถอนความยินยอม คุณจะออกจากระบบและใช้งาน Charmiss Club ไม่ได้\nเมื่อเข้าสู่ระบบครั้งถัดไป ต้องกดยอมรับนโยบายอีกครั้ง",
   "consent.withdraw_confirm": "ถอนความยินยอม",
-  "consent.withdrawn_toast": "ถอนความยินยอมแล้ว คุณออกจากระบบเรียบร้อย",
-  "consent.withdraw_hint": "นำเครื่องหมายถูกออกเพื่อถอนความยินยอม"
+  "consent.withdrawn_toast": "ถอนความยินยอมแล้ว คุณออกจากระบบเรียบร้อย"
 }

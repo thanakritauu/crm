@@ -28,6 +28,5 @@
   "consent.withdraw_title": "Withdraw consent?",
   "consent.withdraw_desc": "If you withdraw consent, you'll be logged out and can't use Charmiss Club.\nNext time you log in, you'll need to accept the policy again.",
   "consent.withdraw_confirm": "Withdraw consent",
-  "consent.withdrawn_toast": "Consent withdrawn. You've been logged out.",
-  "consent.withdraw_hint": "Untick to withdraw consent"
+  "consent.withdrawn_toast": "Consent withdrawn. You've been logged out."
 }

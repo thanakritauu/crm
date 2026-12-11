@@ -69,7 +69,6 @@ export default function Policy() {
                   <>
                     <span class="text-dark">{stamp("consent.accepted_at", c().accepted_at)}</span>
                     <span>{t("consent.version_label", { date: consentDate(c().version) })}</span>
-                    <span>{t("consent.withdraw_hint")}</span>
                   </>
                 )}
               </Show>
