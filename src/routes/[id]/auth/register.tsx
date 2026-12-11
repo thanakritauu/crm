@@ -1,6 +1,5 @@
-import { markWelcomeSeen } from "~/components/home/welcome-popup";
-import { useNavigate, useSearchParams } from "@solidjs/router";
-import { createSignal, For, Match, onMount, Show, Switch } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { pendingRegister } from "~/lib/pending-register";
 import { useConsentRequired } from "~/lib/member-gate";
 import { PageHeader } from "~/components/layout/page-header";
@@ -9,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { FieldError, Input, Label } from "~/components/ui/input";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
-import { session, sessionActions } from "~/lib/session";
+import { sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { customerService } from "~/services/customer-service";
 import { IconCheck } from "~/components/ui/icons";
@@ -41,13 +40,10 @@ export default function Register() {
   });
   const [errors, setErrors] = createSignal<Partial<Record<FieldKey, string>>>({});
   const [saving, setSaving] = createSignal(false);
-  const [done, setDone] = createSignal(false);
-  const [search] = useSearchParams<{ done?: string }>();
   // ยอมรับนโยบายที่หน้ายอมรับก่อนมาถึงหน้านี้แล้ว (บันทึกวันเวลา) — ไม่มีช่องติ๊กซ้ำในฟอร์ม (2026-12-11)
-  useConsentRequired(() => "auth/register", () => !search.done);
+  useConsentRequired(() => "auth/register");
   // กลับมาจาก OTP สำเร็จ → หน้าสมัครสำเร็จ
   onMount(() => {
-    if (search.done) return setDone(true);
     // เบอร์ที่ยืนยัน OTP แล้ว (verify-phone?action=join) — ไม่มี = ยังไม่ได้ยืนยัน → ไปยืนยันก่อน
     const p = pendingRegister.load();
     if (!p?.phone) return navigate(to("auth/verify-phone?action=join"), { replace: true });
@@ -95,95 +91,64 @@ export default function Register() {
       sessionActions.setMember(true);
       pendingRegister.clear();
       setSaving(false);
-      navigate(to("auth/register?done=1"), { replace: true });
-      setDone(true);
+      // ไม่มีหน้าสมัครสำเร็จแล้ว (เจ้าของ 2026-12-11) → หน้าแรก + popup ต้อนรับ (ครั้งเดียว)
+      navigate(to("home"), { replace: true, state: { new_member: true } });
     }, 800);
-  };
-
-  // ต้อนรับครั้งเดียว: หน้าสมัครสำเร็จ = การต้อนรับแล้ว → หน้าแรกไม่ขึ้น popup ต้อนรับซ้ำ (เจ้าของ 2026-12-11)
-  const finish = () => {
-    markWelcomeSeen();
-    navigate(to("home"), { replace: true });
   };
 
   return (
     <div class="flex min-h-screen flex-col bg-white">
-      <Switch>
-        <Match when={!done()}>
-          {/* หัวหน้าแบบเดียวกับหน้าด้านใน: ชมพู ชื่อกึ่งกลาง (เดิม hero · 2026-11-28) · คำอธิบายใต้หัว */}
-          <PageHeader tone="primary" align="center" title={t("profile.register_button")} backTo="auth/verify-phone?action=join" />
+      {/* หัวหน้าแบบเดียวกับหน้าด้านใน: ชมพู ชื่อกึ่งกลาง (เดิม hero · 2026-11-28) · คำอธิบายใต้หัว */}
+      <PageHeader tone="primary" align="center" title={t("profile.register_button")} backTo="auth/verify-phone?action=join" />
 
-          <div class="flex flex-1 flex-col gap-4 px-4 pt-4">
-            <p class="text-14 text-gray">{t("profile.register_description")}</p>
-            <form id="detail_customer" onSubmit={submit} novalidate>
-              <div class="flex flex-col gap-4">
-                <For each={fields}>
-                  {(f) => {
-                    const key = f.key as FieldKey;
-                    return (
-                      <div>
-                        <Label for={key} required={f.required}>
-                          {f.label[locale()]}
-                        </Label>
-                        <Input
-                          id={key}
-                          inputmode={key === "phone" ? "numeric" : undefined}
-                          // เบอร์ = เบอร์ที่ยืนยัน OTP แล้ว แก้ในหน้านี้ไม่ได้ (เปลี่ยนเบอร์ = ย้อนกลับไปยืนยันใหม่)
-                          disabled={key === "phone"}
-                          maxLength={key === "phone" ? 10 : key === "id_card" ? 20 : 100}
-                          placeholder={f.placeholder[locale()]}
-                          value={values()[key]}
-                          invalid={!!errors()[key]}
-                          type={key === "phone" ? "tel" : "text"}
-                          autocomplete={key === "name" ? "given-name" : key === "surname" ? "family-name" : key === "phone" ? "tel" : "off"}
-                          onBlur={() => blur(key)}
-                          onInput={(e) => (e.currentTarget.value = setValue(key, e.currentTarget.value))}
-                        />
-                        <Show when={key === "phone"}>
-                          <p class="mt-1 flex items-center gap-1 text-12 text-success">
-                            <IconCheck size={12} />
-                            {t("otp.phone_verified")}
-                          </p>
-                        </Show>
-                        <FieldError>{errors()[key]}</FieldError>
-                      </div>
-                    );
-                  }}
-                </For>
+      <div class="flex flex-1 flex-col gap-4 px-4 pt-4">
+        <p class="text-14 text-gray">{t("profile.register_description")}</p>
+        <form id="detail_customer" onSubmit={submit} novalidate>
+          <div class="flex flex-col gap-4">
+            <For each={fields}>
+              {(f) => {
+                const key = f.key as FieldKey;
+                return (
+                  <div>
+                    <Label for={key} required={f.required}>
+                      {f.label[locale()]}
+                    </Label>
+                    <Input
+                      id={key}
+                      inputmode={key === "phone" ? "numeric" : undefined}
+                      // เบอร์ = เบอร์ที่ยืนยัน OTP แล้ว แก้ในหน้านี้ไม่ได้ (เปลี่ยนเบอร์ = ย้อนกลับไปยืนยันใหม่)
+                      disabled={key === "phone"}
+                      maxLength={key === "phone" ? 10 : key === "id_card" ? 20 : 100}
+                      placeholder={f.placeholder[locale()]}
+                      value={values()[key]}
+                      invalid={!!errors()[key]}
+                      type={key === "phone" ? "tel" : "text"}
+                      autocomplete={key === "name" ? "given-name" : key === "surname" ? "family-name" : key === "phone" ? "tel" : "off"}
+                      onBlur={() => blur(key)}
+                      onInput={(e) => (e.currentTarget.value = setValue(key, e.currentTarget.value))}
+                    />
+                    <Show when={key === "phone"}>
+                      <p class="mt-1 flex items-center gap-1 text-12 text-success">
+                        <IconCheck size={12} />
+                        {t("otp.phone_verified")}
+                      </p>
+                    </Show>
+                    <FieldError>{errors()[key]}</FieldError>
+                  </div>
+                );
+              }}
+            </For>
 
-              </div>
-            </form>
           </div>
+        </form>
+      </div>
 
-          <BottomActionBarSpacer />
-          <BottomActionBar>
-            <Button form="detail_customer" type="submit" size="block">
-              {t("profile.register_button")}
-            </Button>
-          </BottomActionBar>
-        </Match>
-
-        {/* ลงทะเบียนสำเร็จ: หัวชมพู 200 มุมล่าง 24 + วงกลมเขียว 80 ซ้อนขอบ · หัวข้อ 18/Semi · ปุ่ม 48 ชิดล่าง */}
-        <Match when={done()}>
-          {/* หัวหน้าแบบเดียวกับหน้าด้านใน (ไม่มีปุ่มย้อนกลับ — สมัครเสร็จแล้ว) · วงติ๊กเขียวอยู่ในเนื้อหา (เดิมซ้อนขอบหัว hero · 2026-11-28) */}
-          <PageHeader tone="primary" align="center" hideBack title={t("profile.register_button")} />
-          <div class="mt-16 flex flex-col items-center gap-2 px-4 text-center">
-            <div class="mb-4 flex size-20 items-center justify-center rounded-full bg-success-surface text-success">
-              <IconCheck size={40} strokeWidth={2.5} />
-            </div>
-            <h2 class="text-18 font-semibold text-dark">{t("account.register_success")}</h2>
-            <p class="px-8 text-14 font-normal text-gray">
-              {t("account.register_success_description", { name: session.customer.name })}
-            </p>
-          </div>
-          <BottomActionBarSpacer />
-          <BottomActionBar>
-            <Button size="block" onClick={finish}>
-              {t("common.done")}
-            </Button>
-          </BottomActionBar>
-        </Match>
-      </Switch>
+      <BottomActionBarSpacer />
+      <BottomActionBar>
+        <Button form="detail_customer" type="submit" size="block">
+          {t("profile.register_button")}
+        </Button>
+      </BottomActionBar>
 
       <PageLoading show={saving()} message={t("common.in_progress_wait_a_moment")} />
     </div>

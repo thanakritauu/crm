@@ -5,6 +5,7 @@ import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bott
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
+import { IconChevronDown } from "~/components/ui/icons";
 import { AlertDialog } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
@@ -16,7 +17,7 @@ import { customerService } from "~/services/customer-service";
 /**
  * /:partner/auth/consent — ยอมรับนโยบายคุ้มครองข้อมูลส่วนบุคคล ก่อนสมัครสมาชิก / เข้าสู่ระบบ (2026-12-11 · เจ้าของ)
  * เข้าจาก: LINE (?type=line → ตรวจสมาชิก) · เบอร์มือถือ (?action=signin → OTP) · ตรวจสมาชิก/สมัครสมาชิกที่ยังไม่ยอมรับ (?next=path)
- * - เลื่อนอ่านจนจบก่อน ปุ่ม "ยอมรับ" จึงกดได้ · รับข่าวสาร = ช่องติ๊กไม่บังคับ (ไม่ติ๊กไว้ก่อน — opt-in)
+ * - ปุ่มเดียว: ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" (disabled) → เลื่อนถึงท้าย = "ยอมรับ" · รับข่าวสาร = ช่องติ๊กไม่บังคับ (ไม่ติ๊กไว้ก่อน — opt-in)
  * - "ยอมรับ" → บันทึกวันเวลา + ฉบับนโยบาย (session.consent) → ไปขั้นต่อไป
  * - "ปฏิเสธ" → ยืนยัน → ออกจากระบบ กลับหน้าเข้าสู่ระบบ (สมัคร/เข้าสู่ระบบไม่ได้)
  * ต้นฉบับ: index-12348f3c (Topbar นโยบาย + กล่องเลื่อน + ปุ่มยอมรับเมื่ออ่านจบ)
@@ -78,12 +79,12 @@ export default function Consent() {
       </div>
       <BottomActionBarSpacer />
       <BottomActionBar>
-        <Show when={!readToEnd()}>
-          <p class="mb-2 text-center text-12 text-gray">{t("consent.scroll_hint")}</p>
-        </Show>
         <div class="flex flex-col gap-2">
+          {/* ปุ่มเดียว (เจ้าของ 2026-12-11): ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" กดไม่ได้ (disabled) → เลื่อนถึงท้าย = "ยอมรับ" กดได้ */}
           <Button size="block" disabled={!readToEnd()} onClick={accept}>
-            {t("consent.accept")}
+            <Show when={readToEnd()} fallback={<>{t("consent.scroll_hint")}<IconChevronDown size={20} /></>}>
+              {t("consent.accept")}
+            </Show>
           </Button>
           <Button variant="ghost" size="block" class="text-dark" onClick={() => setDeclineOpen(true)}>
             {t("consent.decline")}
