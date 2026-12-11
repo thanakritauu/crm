@@ -12,7 +12,9 @@ import { MissionShortcutList } from "~/components/mission/mission-shortcut-card"
 import { compareMissions } from "~/components/mission/mission-status";
 import { connectMission } from "~/services/connect-mission";
 import { privilegeState } from "~/components/privilege/privilege-card";
-import { IconChevronRight } from "~/components/ui/icons";
+import { IconChevronRight, IconTicket } from "~/components/ui/icons";
+import { FigmaCouponCard } from "~/components/figma/coupon-card";
+import { EmptyData } from "~/components/ui/empty-data";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
@@ -98,6 +100,12 @@ export default function Home() {
     const st = privilegeState(p);
     return st === "out_of_stock" ? t("common.stock_out_overlay") : st === "not_started" ? t("priv.starts_on", { date: formatDate(p.redeem_start) }) : undefined;
   };
+  // คูปองพร้อมใช้ — หมดอายุใกล้สุดก่อน (แบบแท็บพร้อมใช้ในคูปองของฉัน) · สูงสุด 4 ใบ
+  const readyCoupons = () =>
+    session.myCoupons
+      .filter((c) => c.status === "available")
+      .sort((a, b) => a.expires_at.localeCompare(b.expires_at))
+      .slice(0, 4);
   // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production) · ลำดับเดียวกับหน้าภารกิจ (compareMissions)
   const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress").sort(compareMissions));
   // การ์ดภารกิจหน้าแรก = แนวนอนอย่างเดียว (ส่วนการ์ดแนวตั้ง "ยังไม่ได้เริ่ม" ใต้แบนเนอร์เอาออก — เจ้าของ 2026-12-02 · ดูได้ที่เมนูภารกิจ)
@@ -177,6 +185,35 @@ export default function Home() {
           </For>
         </div>
       </section>
+      </Show>
+
+      {/* คูปองของฉัน · พร้อมใช้ (เจ้าของขอ 2026-12-11 · ต่อจากส่วนใช้คะแนนแลกสินค้า · ตาม Figma Logic box §14)
+          - ยังไม่เคยมีคูปอง → ไม่แสดงส่วนนี้
+          - มีคูปองพร้อมใช้ → การ์ดคูปอง เรียงหมดอายุใกล้สุดก่อน · มือถือ/แท็บเล็ต 2 ใบ · คอลัมน์กว้าง 4 ใบ · "ดูทั้งหมด" → คูปองของฉัน
+          - เคยมีแต่ใช้/หมดอายุหมดแล้ว → สถานะว่าง + ปุ่มแลกคะแนนเป็นคูปอง
+          ดูทั้ง 3 สถานะได้จากเมนู prototype › คูปองของฉัน */}
+      <Show when={session.myCoupons.length > 0}>
+        <section class="mt-6 flex flex-col gap-2 px-4">
+          <SectionTitle title={t("home.my_coupon")} href={to("wallet/coupons")} />
+          <Show
+            when={readyCoupons().length > 0}
+            fallback={
+              <div class="rounded-2xl bg-white shadow-card">
+                <EmptyData class="py-6" icon={IconTicket} title={t("home.no_ready_coupons")} description={t("core.no_coupons_desc")} action={{ label: t("core.redeem_coupon_cta"), href: to("rewards/points-to-coupon") }} />
+              </div>
+            }
+          >
+            <div class="grid grid-cols-2 gap-4 frame-lg:grid-cols-4">
+              <For each={readyCoupons()}>
+                {(c, i) => (
+                  <div class={i() >= 2 ? "hidden frame-lg:block" : undefined}>
+                    <FigmaCouponCard coupon={c} href={to(`wallet/coupons/${c.id}`)} />
+                  </div>
+                )}
+              </For>
+            </div>
+          </Show>
+        </section>
       </Show>
 
       <div class="h-6" aria-hidden="true" />

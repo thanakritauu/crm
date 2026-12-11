@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router";
-import { createMemo, createSignal, For, onMount, Show } from "solid-js";
+import { createMemo, createSignal, onMount, Show } from "solid-js";
 import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
 import { PageHeader } from "~/components/layout/page-header";
 import { BalanceBar } from "~/components/ui/balance-bar";
@@ -49,13 +49,6 @@ export default function ExchangePointPage() {
   const maxUsable = createMemo(() => {
     const cap = cfg.max_points_per_redemption > 0 ? Math.min(balance(), cfg.max_points_per_redemption) : balance();
     return cap < cfg.min_points_per_redemption ? 0 : Math.floor(cap / cfg.point_step) * cfg.point_step;
-  });
-  const presets = createMemo(() => {
-    const min = cfg.min_points_per_redemption;
-    const s = cfg.point_step;
-    return [min, min + s * 4, min + s * 9, min + s * 29]
-      .filter((d, i, a) => d > 0 && (cfg.max_points_per_redemption === 0 || d <= cfg.max_points_per_redemption) && a.indexOf(d) === i)
-      .slice(0, 3);
   });
   const n0 = (v: number) => formatNumber(v);
 
@@ -151,15 +144,8 @@ export default function ExchangePointPage() {
             </Button>
           </div>
           <FieldError>{error()}</FieldError>
-          {/* ตัวเลือกจำนวนด่วน = ชิป (Button size chip) แบบเดียวกับชิปตัวกรองทั้งแอป */}
+          {/* ตัวเลือกด่วนเหลือแค่ "ใช้คะแนนสูงสุด" — ชิปจำนวน (300/340/390) เอาออก (เจ้าของ 2026-12-11) */}
           <div class="flex flex-wrap gap-2">
-            <For each={presets()}>
-              {(p) => (
-                <Button size="chip" type="button" variant={amount() === p ? "primary" : "outline"} class={cn(amount() !== p && "border-stroke text-gray")} onClick={() => setValue(String(p))} disabled={submitting()}>
-                  {n0(p)}
-                </Button>
-              )}
-            </For>
             <Button
               size="chip"
               type="button"

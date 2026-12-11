@@ -118,5 +118,6 @@
   "core.welcome_desc": "You've signed up successfully. Start earning points and completing missions now.",
   "core.welcome_dont_show": "Don't show again",
   "core.welcome_title": "Welcome to Charmiss Club",
-  "history.point_history": "Point history"
+  "history.point_history": "Point history",
+  "home.no_ready_coupons": "No coupons ready to use"
 }

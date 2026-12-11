@@ -118,5 +118,6 @@
   "core.welcome_desc": "สมัครสมาชิกสำเร็จ เริ่มสะสมคะแนนและทำภารกิจได้เลย",
   "core.welcome_dont_show": "ไม่ต้องแสดงอีก",
   "core.welcome_title": "ยินดีต้อนรับสู่ Charmiss Club",
-  "history.point_history": "ประวัติคะแนน"
+  "history.point_history": "ประวัติคะแนน",
+  "home.no_ready_coupons": "ไม่มีคูปองพร้อมใช้ในขณะนี้"
 }

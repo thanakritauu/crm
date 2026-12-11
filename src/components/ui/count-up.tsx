@@ -72,7 +72,9 @@ export function CountUp(props: { value: number; id: string; duration?: number; w
     });
     emitFlyTargetReady();
   });
-  createEffect(on(() => props.value, (v, old) => old !== undefined && animate(shown(), v), { defer: true }));
+  // ยอดเปลี่ยนขณะอยู่หน้าเดิม → นับจากยอดที่แสดงอยู่ไปยอดใหม่
+  // (เดิมเช็ก old !== undefined แต่ defer ทำให้ old เป็น undefined ในการเปลี่ยนครั้งแรก → ครั้งแรกไม่อัปเดตเลข · แก้ 2026-12-11)
+  createEffect(on(() => props.value, (v) => animate(shown(), v), { defer: true }));
 
   return <>{formatNumber(shown())}</>;
 }
