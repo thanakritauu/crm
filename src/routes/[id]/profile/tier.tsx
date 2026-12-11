@@ -94,7 +94,7 @@ export default function TierPage() {
 
           <p class="text-14 text-dark">
             <Show when={s().next} fallback={t("tier.top")}>
-              {(n) => t("tier.to_next", { points: formatNumber(s().needed), tier: t(`tier.name_${n().id}`) })}
+              {(n) => <>{t("tier.to_next", { points: formatNumber(s().needed), tier: t(`tier.name_${n().id}`) })}</>}
             </Show>
           </p>
         </div>

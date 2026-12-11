@@ -186,7 +186,8 @@ export default function Home() {
       <Show when={!homeNoPrivileges() && privileges().length > 0}>
       <section class="relative mt-6 flex flex-col gap-2 px-4">
         <SectionTitle title={t("club.redeem_with_points")} href={to("rewards")} />
-        <div class="grid grid-cols-2 gap-4">
+        {/* แสดงสูงสุด 4 ใบ → มือถือ/แท็บเล็ต 2×2 · คอลัมน์กว้าง (Desktop) 1×4 — ไม่ใช้ 3 คอลัมน์ (ใบที่ 4 จะค้างแถวเดียว) */}
+        <div class="grid grid-cols-2 gap-4 frame-lg:grid-cols-4">
           <For each={privileges()}>
             {(p) => (
               <RewardGridCard

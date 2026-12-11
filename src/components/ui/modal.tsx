@@ -1,5 +1,5 @@
 import { AlertDialog as AlertDialogPrimitive } from "@kobalte/core/alert-dialog";
-import { Show, type JSX, type ParentComponent } from "solid-js";
+import { createEffect, Show, type JSX, type ParentComponent } from "solid-js";
 import { translate } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import { Button } from "./button";
@@ -99,8 +99,9 @@ export function ResultModal(props: {
       <Button
         size="block"
         onClick={() => {
-          props.onOpenChange(false);
+          // onButton ก่อนปิด — ให้ผู้เรียกยังอ่านผลลัพธ์ได้ (เดิมปิดก่อน result() = null → กด "ตกลง" ที่ modal ผิดพลาดแล้วออกจากหน้า · 2026-12-11)
           props.onButton?.();
+          props.onOpenChange(false);
         }}
       >
         {props.buttonText ?? translate("common.ok")}
@@ -157,6 +158,11 @@ export function AlertDialog(props: {
   /** ได้รับคะแนน/คอยน์ → ไอคอน P / C แทนวงสี */
   unit?: Unit;
 }) {
+  // กดยืนยันได้ครั้งเดียวต่อการเปิด 1 ครั้ง — ดับเบิลคลิกระหว่าง modal กำลังปิดเคยยืนยันซ้ำ (แลกสิทธิ์ 2 ครั้ง หักคะแนน 2 เท่า · 2026-12-11)
+  let confirmed = false;
+  createEffect(() => {
+    if (props.open) confirmed = false;
+  });
   return (
     <ModalShell open={props.open} onOpenChange={props.onOpenChange}>
       <ModalBody icon={props.icon} unit={props.unit} tone={props.tone ?? (props.destructive ? "error" : "warning")} title={props.title} description={props.description} />
@@ -177,6 +183,8 @@ export function AlertDialog(props: {
           size="dialog"
           variant={props.destructive ? "error" : "primary"}
           onClick={() => {
+            if (confirmed) return;
+            confirmed = true;
             props.onOpenChange(false);
             props.onConfirm?.();
           }}

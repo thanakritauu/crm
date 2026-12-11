@@ -21,6 +21,17 @@ const plugin = require("tailwindcss/plugin");
 const flattenColorPalette = require("tailwindcss/lib/util/flattenColorPalette").default;
 
 /** สร้าง --color-* จาก token สีคงที่ (ข้ามสีธีม partner ที่เป็น var() อยู่แล้ว) */
+/**
+ * Container query ตามความกว้าง "คอลัมน์แอป" (.mobile-frame = container ชื่อ frame) — ไม่ใช่ความกว้างจอ
+ * เพราะคอลัมน์บนจอใหญ่แคบกว่าจอ (720 / 840) และโหมดกรอบมือถือของ prototype กว้างแค่ 480
+ *   frame-md: คอลัมน์ ≥ 560px (Tablet ขึ้นไป) → grid การ์ด 3 คอลัมน์ ฯลฯ
+ *   frame-lg: คอลัมน์ ≥ 840px (Desktop / Tablet แนวนอน) → grid การ์ด 4 คอลัมน์
+ */
+const frameVariants = plugin(({ addVariant }) => {
+  addVariant("frame-md", "@container frame (min-width: 560px)");
+  addVariant("frame-lg", "@container frame (min-width: 840px)");
+});
+
 const colorVariables = plugin(({ addBase, theme }) => {
   const vars = {};
   for (const [name, value] of Object.entries(flattenColorPalette(theme("colors")))) {
@@ -34,10 +45,18 @@ module.exports = {
   darkMode: ["class", '[data-kb-theme="dark"]'],
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
+    // Breakpoints กลางทั้งเว็บ (Responsive Strategy · docs/02-design-system.md "Responsive")
+    //   Mobile 320–767 = ค่าเริ่มต้น (ไม่มี prefix) · md = Tablet 768–1023 · lg = Laptop 1024–1439 · xl = Desktop 1440+
+    //   ใช้กับ "เปลือกแอป" (ความกว้างคอลัมน์, sheet) · ภายในหน้าให้ใช้ frame-md / frame-lg (container query ตามความกว้างคอลัมน์จริง)
+    screens: {
+      md: "768px",
+      lg: "1024px",
+      xl: "1440px",
+    },
     container: {
       center: true,
       padding: "1rem",
-      screens: { "2xl": "1400px" },
+      screens: { xl: "1400px" },
     },
     fontFamily: {
       sans: ["IBMPlexSansThai", "sans-serif"],
@@ -149,6 +168,7 @@ module.exports = {
       },
       maxWidth: {
         mobile: "375px", // คอลัมน์เนื้อหาขนาดจอมือถือ Figma
+        sheet: "560px", // bottom sheet บน Tablet ขึ้นไป (ไม่ยืดเต็มคอลัมน์) · ปุ่มไม่จำกัด — เต็มความกว้างเสมอ
         tool: "960px", // หน้าเครื่องมือ prototype (/prototype, /qr, /styleguide)
         docs: "1100px", // หน้าเอกสาร /docs (มีแถบเมนูซ้าย)
       },
@@ -195,5 +215,5 @@ module.exports = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), colorVariables],
+  plugins: [require("tailwindcss-animate"), colorVariables, frameVariants],
 };

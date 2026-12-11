@@ -9,7 +9,8 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
-import { session, sessionActions } from "~/lib/session";
+import { useMemberOnly } from "~/lib/member-gate";
+import { canRedeemPrivilege, session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
 import { delay, formatNumber } from "~/lib/utils";
 import { addressService } from "~/services/address-service";
@@ -25,6 +26,8 @@ import { IconGift, IconInfo } from "~/components/ui/icons";
  * ?address=<id> = ที่อยู่ที่เลือกจากสมุดที่อยู่ (ไม่มี = ที่อยู่ค่าเริ่มต้น)
  */
 export default function PrivilegeSummary() {
+  // หน้าสรุปการแลกสำหรับสมาชิกเท่านั้น — Guest เปิดตรงด้วย URL → กลับโปรไฟล์ + modal ชวนสมัคร (2026-12-11)
+  useMemberOnly();
   const { t } = useI18n();
   const { theme } = useTheme();
   const params = useParams();
@@ -36,6 +39,8 @@ export default function PrivilegeSummary() {
   const p = () => privilegeService.get(params.id ?? "");
   const address = createMemo(() => (search.address ? addressService.get(search.address) : undefined) ?? addressService.defaultAddress());
   const enough = () => session.customer.points >= (p()?.points ?? Infinity);
+  // กติกาครบ (สมาชิก · ช่วงเวลา · ระดับ · ตัวเลือก) — หน้านี้เปิดตรงด้วย URL ได้ จึงตรวจซ้ำที่นี่ (2026-12-11)
+  const allowed = () => !!p() && canRedeemPrivilege(p()!.id, search.option);
   const [confirmOpen, setConfirmOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   const [result, setResult] = createSignal<"success" | "failed" | null>(null);
@@ -49,7 +54,7 @@ export default function PrivilegeSummary() {
 
   const redeem = async () => {
     const a = address();
-    if (!a) return;
+    if (!a || loading()) return;
     setLoading(true);
     await delay(700);
     const ok = sessionActions.redeemPrivilege(p()!.id, {
@@ -128,8 +133,8 @@ export default function PrivilegeSummary() {
             </div>
 
             <DetailActionBar redeem={item().points > 0 ? { unit: "points", cost: item().points } : undefined}>
-              <Button size="block" disabled={!address() || !enough()} onClick={() => setConfirmOpen(true)}>
-                {enough() ? t("priv.confirm_redeem") : t("privilage.insufficient_points")}
+              <Button size="block" disabled={!address() || !allowed()} onClick={() => setConfirmOpen(true)}>
+                {!enough() ? t("privilage.insufficient_points") : allowed() ? t("priv.confirm_redeem") : t("mission.cannot_redeem_title")}
               </Button>
             </DetailActionBar>
 

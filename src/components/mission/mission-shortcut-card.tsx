@@ -83,7 +83,7 @@ export function ConnectMissionCard(props: { class?: string }) {
   );
 }
 
-/** รายการภารกิจที่กำลังทำ — ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) อยู่หน้าสุดเมื่อยังไม่เชื่อมต่อ · 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป */
+/** รายการภารกิจที่กำลังทำ — ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) อยู่หน้าสุดเมื่อยังไม่เชื่อมต่อ · 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป · คอลัมน์ ≥ 560 เห็นทีละ 2 ใบ */
 export function MissionShortcutList(props: { missions: Mission[] }) {
   const important = () => connectMission.visible();
   const many = () => props.missions.length + (important() ? 1 : 0) > 1;
@@ -92,10 +92,10 @@ export function MissionShortcutList(props: { missions: Mission[] }) {
             {/* py-2 เผื่อเงาการ์ดไม่ถูกตัด · -my-2 หักออก ให้ระยะหัวข้อ→การ์ด = 8 เท่าส่วนอื่น (DSL 2026-12-01) */}
       <div class={cn(many() && "hide-scrollbar -mx-4 -my-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 py-2")}>
         <Show when={important()}>
-          <ConnectMissionCard class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4")} />
+          <ConnectMissionCard class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4 frame-md:w-[calc(50%-12px)]")} />
         </Show>
         <For each={props.missions}>
-          {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4")} />}
+          {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4 frame-md:w-[calc(50%-12px)]")} />}
         </For>
       </div>
     </Show>
@@ -112,7 +112,7 @@ export function ConnectMissionGridCard(props: { class?: string }) {
   const to = usePartnerPath();
   const platforms = () => platformService.list().filter((p) => p.is_enabled).slice(0, 4);
   return (
-    <A href={to("profile/platforms")} class={cn(cardClass, "col-span-6 flex flex-col overflow-hidden", props.class)}>
+    <A href={to("profile/platforms")} class={cn(cardClass, "flex flex-col overflow-hidden", props.class)}>
       <div class="relative">
         <span class="grid aspect-square w-full grid-cols-2 gap-4 rounded-t-2xl bg-secondary-surface p-6">
           <For each={platforms()}>{(p) => <PlatformIcon platform={p} class="size-full rounded-xl" />}</For>

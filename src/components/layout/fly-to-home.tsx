@@ -38,12 +38,14 @@ export const emitFlyTargetReady = () => {
 const selector = (target: string) => (target === "home" ? '[data-nav="home"]' : `[data-fly-target="${target}"]`);
 /** "points" = ยอดคะแนนในหัวหน้าหน้าสะสมคะแนน ถ้ามีบนจอ · ไม่มี = ปุ่มหน้าแรกในเมนูล่าง (2026-11-27) */
 /** "coins" = ยอดคอยน์ในหัวหน้าหน้าภารกิจ ถ้ามีบนจอ · ไม่มี = ปุ่ม "ภารกิจ" ในเมนูล่าง (ไม่ไปหน้าแรกแล้ว — หน้าแรกไม่แสดงคอยน์ · 2026-11-27) */
+/** ตัวแรกที่มองเห็นอยู่ — ปุ่มเมนูมี 2 ชุด (เมนูล่างบนมือถือ · เมนูข้างบนจอใหญ่) ชุดที่ซ่อนอยู่กว้าง 0 */
+const visible = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((el) => el.getBoundingClientRect().width > 0) ?? null;
 const find = (target: string) =>
   target === "points"
-    ? document.querySelector<HTMLElement>('[data-fly-target="points"]') ?? document.querySelector<HTMLElement>('[data-nav="home"]')
+    ? visible('[data-fly-target="points"]') ?? visible('[data-nav="home"]')
     : target === "coins"
-      ? document.querySelector<HTMLElement>('[data-fly-target="coins"]') ?? document.querySelector<HTMLElement>('[data-nav="missions"]')
-      : document.querySelector<HTMLElement>(selector(target));
+      ? visible('[data-fly-target="coins"]') ?? visible('[data-nav="missions"]')
+      : visible(selector(target));
 
 export function FlyToHome() {
   const queued = new Set<string>();

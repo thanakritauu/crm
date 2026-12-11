@@ -84,6 +84,8 @@
   "core.receipt_example_channel": "ตัวอย่างใบเสร็จ {{channel}}",
   "core.receipt_examples_title": "ตัวอย่างเลขที่ใบเสร็จแต่ละช่องทาง\nการสั่งซื้อ",
   "core.receipt_not_found": "ไม่พบเลขที่ใบเสร็จนี้ในระบบ",
+  "core.receipt_used": "เลขที่ใบเสร็จนี้ใช้สะสมไปแล้ว",
+  "core.product_code_used": "รหัสสินค้านี้ใช้สะสมไปแล้ว",
   "core.receipt_number": "เลขที่ใบเสร็จ",
   "core.receipt_review_time": "ใช้เวลาตรวจสอบคะแนนประมาณ 48 ชั่วโมง",
   "core.receipt_submitted_title": "ส่งตรวจสอบการสะสมคะแนน\nเรียบร้อยแล้ว",

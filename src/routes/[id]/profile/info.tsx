@@ -61,9 +61,12 @@ export default function PersonalInformation() {
   const show = (key: keyof Form) => touched() || blurred().has(key);
 
   onMount(() => {
-    if (location.state?.profile) return pendingProfile.clear();
-    const pending = pendingProfile.load();
-    if (pending) setForm(pending);
+    if (location.state?.profile) pendingProfile.clear();
+    const pending = location.state?.profile ? null : pendingProfile.load();
+    if (pending) return setForm(pending);
+    // ข้อมูลที่บันทึกไว้ (restoreSession ของ Shell) โหลดหลังหน้านี้ mount → ตั้งฟอร์มใหม่จากข้อมูลจริง
+    // เดิมเปิดตรง/รีเฟรชหน้า ฟอร์มเป็นข้อมูล mock + ปุ่มบันทึกกดได้ → กดบันทึกทับข้อมูลจริง (2026-12-11)
+    setTimeout(() => setForm(initial()), 0);
   });
   const [birthdayOpen, setBirthdayOpen] = createSignal(false);
   const [saving, setSaving] = createSignal(false);

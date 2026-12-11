@@ -44,7 +44,8 @@ export default function QuizActivity() {
   const submit = async () => {
     const q = question();
     const m = mission();
-    if (!q || !m || selected() === null) return;
+    // กำลังบันทึก → ไม่ส่งซ้ำ (เดิมกดซ้ำระหว่างรอได้คอยน์ 2 ครั้ง) · ภารกิจหมดเวลา = ทำไม่ได้ (2026-12-11)
+    if (!q || !m || selected() === null || loading() || m.status === "expired") return;
     if (selected() !== q.answer) return setWrongOpen(true);
     if (step() < questions().length - 1) {
       setStep((s) => s + 1);
@@ -54,7 +55,8 @@ export default function QuizActivity() {
     // ตอบครบทุกข้อ
     setLoading(true);
     await delay(700);
-    if (m.status !== "completed") {
+    // อ่านสถานะล่าสุดหลังรอ (ไม่ใช้ค่าก่อนรอ) — ทำสำเร็จไปแล้ว = ไม่ให้คอยน์ซ้ำ
+    if (missionService.get(m.id)?.status !== "completed") {
       missionService.complete(m.id);
       sessionActions.addCoins(m.reward_coins, { key: "loyalty.history_mission", params: { name: m.title } });
     }

@@ -14,6 +14,8 @@ import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
 import { delay, formatNumber } from "~/lib/utils";
 import { couponService } from "~/services/coupon-service";
+import { cardGridClass } from "~/components/ui/card";
+import { cn } from "~/lib/utils";
 
 /**
  * /:partner/coupon — แคตตาล็อกคูปองที่แลกด้วยคะแนน
@@ -42,7 +44,7 @@ export function CouponCatalog(props: { extra?: JSX.Element }) {
 
   const redeem = async () => {
     const c = selected();
-    if (!c) return;
+    if (!c || loading()) return;
     setLoading(true);
     await delay(600);
     const coupon = sessionActions.redeemCoupon(c.id);
@@ -58,7 +60,7 @@ export function CouponCatalog(props: { extra?: JSX.Element }) {
         <ExchangePointsBar />
       </div>
       {/* คูปองแบบการ์ดแนวตั้ง 2 คอลัมน์ — แบบเดียวกับการ์ดแลกสินค้าหน้าแรก (เดิมเป็นตั๋วแนวนอน) · แตะ = ยืนยันแลก */}
-      <div class="grid grid-cols-2 gap-4 p-4">
+      <div class={cn(cardGridClass, "p-4")}>
         {/* สิทธิพิเศษที่เป็นคูปอง (ส่งมาจากหน้าแลกรางวัล) + คูปองในแคตตาล็อก ใน grid เดียวกัน */}
         {props.extra}
         <For each={couponService.catalog()}>

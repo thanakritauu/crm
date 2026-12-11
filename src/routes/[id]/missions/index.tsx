@@ -14,6 +14,7 @@ import { usePartnerPath } from "~/lib/theme";
 import { missionService } from "~/services/mission-service";
 import { compareMissions } from "~/components/mission/mission-status";
 import { IconMission } from "~/components/ui/icons";
+import { cardGridClass } from "~/components/ui/card";
 
 /**
  * /:partner/missions — รายการภารกิจ (แท็บในแถบล่าง — ไม่มีปุ่มย้อนกลับ)
@@ -79,9 +80,9 @@ export default function MissionList() {
       <div class="flex flex-col gap-4 px-4 pb-4 pt-2">
 
         {/* รายการภารกิจ */}
-        <div class="grid grid-cols-12 gap-4">
+        <div class={cardGridClass}>
           <Show when={items().length < 1}>
-            <div class="col-span-12 flex h-full min-h-[300px] items-center justify-center">
+            <div class="col-span-full flex h-full min-h-[300px] items-center justify-center">
               <EmptyData icon={IconMission} title={missionService.list().length ? t("mis.no_match") : t("mis.no_missions")} />
             </div>
           </Show>

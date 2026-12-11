@@ -70,7 +70,8 @@ export default function MissionDetail() {
   const openReward = (rewardId: string) => {
     const m = mission();
     if (m && m.status !== "completed") return setNotice("cannot_redeem");
-    navigate(to(`rewards/${rewardId}`));
+    // ไปหน้ารางวัลของภารกิจ (แลกด้วยสิทธิ์ภารกิจ/คอยน์) แบบเดียวกับปุ่มหลัก — เดิมไปหน้าแลกด้วยคะแนน rewards/:id (2026-12-11)
+    navigate(to(m ? `missions/${m.id}/rewards/${rewardId}` : `rewards/${rewardId}`));
   };
 
   /** กดรางวัลของภารกิจสะสมคอยน์ */

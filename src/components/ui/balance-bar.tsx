@@ -173,7 +173,8 @@ function TierColumn(props: { onBrand?: boolean; size?: "lg" | "md"; links?: bool
       <span class={cn("-mt-1 flex w-full items-center justify-between gap-1 text-12", props.onBrand ? "text-white" : "text-gray")}>
         <span class="min-w-0">
           <Show when={tier().next} fallback={t("tier.top_short")}>
-            {(n) => t("tier.to_next_become", { points: formatNumber(tier().needed), tier: shortName(n().id) })}
+            {/* ห่อ <>{…}</> ให้ข้อความอัปเดตตามคะแนน — function child ของ Show ไม่ track (เดิมค้างค่าก่อนโหลด session: "Radiance · อีก 100 คะแนน เป็น Radiance" · 2026-12-11) */}
+            {(n) => <>{t("tier.to_next_become", { points: formatNumber(tier().needed), tier: shortName(n().id) })}</>}
           </Show>
         </span>
         <Show when={props.links !== false}>

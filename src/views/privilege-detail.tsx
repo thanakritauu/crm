@@ -91,6 +91,8 @@ export default function PrivilegeDetail() {
   };
 
   const redeem = async () => {
+    // กำลังแลกอยู่ → ไม่แลกซ้ำ (2026-12-11)
+    if (loading()) return;
     setLoading(true);
     await delay(700);
     const newCode = `PV-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;

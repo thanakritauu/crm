@@ -260,7 +260,7 @@ export default function StyleGuide() {
               {(g) => (
                 <div>
                   <h3 class="mb-2 text-14 font-semibold text-dark">{g.group}</h3>
-                  <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+                  <div class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
                     <For each={g.items}>
                       {([name, token]) => (
                         <div>
@@ -318,7 +318,7 @@ export default function StyleGuide() {
                 )}
               </For>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <h3 class="mb-2 text-14 font-semibold text-dark">ชั้น (z-index) — ห้ามใช้ z-[…]</h3>
                 <div class="flex flex-wrap gap-2">
@@ -332,7 +332,7 @@ export default function StyleGuide() {
                 </div>
               </div>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4 md:grid-cols-2">
               <div class="rounded-2xl bg-white p-4 shadow-card">
                 <div class="text-14 font-semibold text-dark">shadow-card</div>
                 <Code>0 2px 12px rgba(90,106,133,.1) — Figma effect “Card”</Code>

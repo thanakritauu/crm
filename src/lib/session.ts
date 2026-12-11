@@ -7,7 +7,7 @@ import { redeemHistory as initialRedeem, pointHistory as initialPointHistory, co
 import { notifications as initialNotifications, type AppNotification } from "~/mocks/notifications";
 import { rewards } from "~/mocks/rewards";
 import { privileges } from "~/mocks/privileges";
-import { tierStatus } from "~/services/tier-service";
+import { tierStatus, tierAllows } from "~/services/tier-service";
 
 /**
  * สถานะจำลองของผู้ใช้ (แทน backend) — เก็บใน localStorage เพื่อให้คลิกต่อเนื่องได้
@@ -123,6 +123,19 @@ function addNotification(s: SessionState, n: Omit<AppNotification, "id" | "read"
 }
 const randomCode = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
+/**
+ * แลกสิทธิพิเศษนี้ได้ไหม — กติกาเดียวกับปุ่มในหน้ารายละเอียด (สมาชิก · ช่วงเวลาแลก · สิทธิ์คงเหลือ · คะแนนพอ · ระดับสมาชิก · เลือกตัวเลือกแล้ว)
+ * ใช้ทั้งหน้าสรุปการแลก (เปิดตรงด้วย URL ได้) และ redeemPrivilege — เดิมหน้าสรุปตรวจแค่คะแนน/สิทธิ์คงเหลือ (2026-12-11)
+ */
+export function canRedeemPrivilege(privilegeId: string, option?: string, now = new Date()): boolean {
+  const p = privileges.find((x) => x.id === privilegeId);
+  if (!p || !session.isMember || p.remaining <= 0 || session.customer.points < p.points) return false;
+  if (now > new Date(`${p.redeem_end}T23:59:59+07:00`) || now < new Date(`${p.redeem_start}T00:00:00+07:00`)) return false;
+  if (!tierAllows(p.tier)) return false;
+  if (p.options && !(option && p.options.values.includes(option))) return false;
+  return true;
+}
+
 export const sessionActions = {
   login() {
     setSession("loggedIn", true);
@@ -185,7 +198,8 @@ export const sessionActions = {
   /** แลกของรางวัลด้วยคะแนน — คืน false ถ้าคะแนนไม่พอหรือของหมด */
   redeemReward(rewardId: string, address?: RedeemRecord["address"]): boolean {
     const reward = rewards.find((r) => r.id === rewardId);
-    if (!reward || reward.stock <= 0 || session.customer.points < reward.points) return false;
+    // Guest แลกไม่ได้ (เดิมเปิด URL หน้าสรุปตรง ๆ แล้วกดยืนยันได้ · 2026-12-11)
+    if (!session.isMember || !reward || reward.stock <= 0 || session.customer.points < reward.points) return false;
     setSession(
       produce((s) => {
         s.customer.points -= reward.points;
@@ -277,7 +291,7 @@ export const sessionActions = {
   /** แลกสิทธิพิเศษ → คืน id รายการประวัติการแลก (false = แลกไม่ได้) */
   redeemPrivilege(privilegeId: string, opts: Pick<RedeemRecord, "method" | "address" | "code" | "option"> = {}): string | false {
     const p = privileges.find((x) => x.id === privilegeId);
-    if (!p || p.remaining <= 0 || session.customer.points < p.points) return false;
+    if (!p || !canRedeemPrivilege(privilegeId, opts.option)) return false;
     const recordId = `rh-${Date.now()}`;
     const couponId = `c-pv-${Date.now()}`;
     setSession(

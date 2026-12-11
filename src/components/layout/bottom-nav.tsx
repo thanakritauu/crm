@@ -16,7 +16,7 @@ import { IconGift, IconGiftBold, IconHome, IconHomeBold, IconMission, IconMissio
  * (เดิมช่องที่ 4 = แจ้งเตือน → ย้ายเป็นกระดิ่งมุมขวาบนหน้าแรก + แถวในโปรไฟล์ — NotificationBell)
  * ไอคอน: Solar Linear (Home / Gift / CupStar / User) · active = Solar Bold (ทึบ) สีชมพู (2026-11-27) · ปุ่มกลางยังเป็นไอคอนสะสมคะแนนของแบรนด์
  */
-const ITEMS: { path: string; key: string; icon?: typeof IconHome; iconActive?: typeof IconHome }[] = [
+export const NAV_ITEMS: { path: string; key: string; icon?: typeof IconHome; iconActive?: typeof IconHome }[] = [
   { path: "home", key: "component.nav_bottom.home", icon: IconHome, iconActive: IconHomeBold },
   { path: "rewards", key: "rw.title", icon: IconGift, iconActive: IconGiftBold },
   { path: "earn", key: "component.nav_bottom.collect_points" },
@@ -34,10 +34,11 @@ export function BottomNav() {
   onMount(emitFlyTargetReady);
 
   return (
+    // เมนูล่างอยู่ล่างจอทุกขนาด (ไม่เปลี่ยนเป็นเมนูข้าง — เจ้าของ 2026-12-11) · กว้างเท่าคอลัมน์แอป (.fixed-frame)
     <nav class="fixed-frame bottom-0 z-bar bg-white pb-8 shadow-card">
       {/* 5 ช่องกว้างเท่ากันเต็มความกว้าง (ไม่มี padding ซ้ายขวา) — ระยะห่างเท่ากันทุกขนาดจอ */}
       <div class="relative grid grid-cols-5 items-end">
-        <For each={ITEMS}>
+        <For each={NAV_ITEMS}>
           {(item) =>
             item.icon ? (
               <button
@@ -73,3 +74,4 @@ export function BottomNav() {
 
 /** เว้นที่ให้ BottomNav */
 export const BottomNavSpacer = () => <div class="h-[100px]" aria-hidden="true" />;
+

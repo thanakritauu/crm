@@ -7,7 +7,7 @@ import type { ParentComponent } from "solid-js";
  * ลบ component นี้ได้เมื่อนำไปใช้จริง
  */
 export const MobileFrame: ParentComponent = (props) => (
-  <div class="mobile-frame relative mx-auto min-h-screen w-full max-w-[var(--frame-width)] overflow-x-clip bg-white">
+  <div class="mobile-frame relative min-h-screen w-full overflow-x-clip bg-white">
     {props.children}
   </div>
 );

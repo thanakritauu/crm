@@ -45,7 +45,8 @@ export default function MissionRedeemDetail() {
 
   const redeem = async () => {
     const m = mission();
-    if (!m) return;
+    // กันกดซ้ำ / แลกซ้ำ / คอยน์ไม่พอ (ตรวจอีกครั้งตอนยืนยัน · 2026-12-11)
+    if (!m || loading() || m.redeemed_code || !canRedeem()) return;
     setLoading(true);
     await delay(800);
     if (cost() > 0) sessionActions.addCoins(-cost(), { key: "loyalty.history_redeem", params: { name: reward()?.name ?? m.title } });
@@ -81,7 +82,7 @@ export default function MissionRedeemDetail() {
       {(data) => (
         <DetailLayout
           title={t("mission.redeem_reward")}
-          backTo={`mission/detail/${data().m.id}`}
+          backTo={`missions/${data().m.id}`}
           cover={{ colors: data().r.cover, src: data().r.image, overlay: data().m.redeemed_code ? { text: t("mis.redeemed"), tone: "gray" } : undefined }}
         >
           <DetailTitle title={data().r.name} description={data().r.description} />

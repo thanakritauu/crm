@@ -15,10 +15,10 @@ export const BottomActionBar: ParentComponent<{ class?: string; flat?: boolean }
     class={cn(
       "fixed-frame bottom-0 z-bar bg-white p-4 pb-[max(2rem,env(safe-area-inset-bottom))]",
       !props.flat && "rounded-t-2xl shadow-card",
-      props.class,
     )}
   >
-    {props.children}
+    {/* ปุ่มเต็มความกว้างแถบทุกขนาดจอ (เจ้าของ 2026-12-11) — class ที่ส่งมาใช้จัดเรียงปุ่มข้างใน */}
+    <div class={cn("w-full", props.class)}>{props.children}</div>
   </div>
 );
 

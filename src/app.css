@@ -55,13 +55,18 @@
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* ตำแหน่ง fixed ที่ไม่ล้นกรอบมือถือเมื่อเปิดบนจอใหญ่ (prototype) */
+  /* ตำแหน่ง fixed ที่ตรงกับคอลัมน์แอป (.mobile-frame) ทุกขนาดจอ: กึ่งกลางจอ กว้างเท่าคอลัมน์ */
   .fixed-frame {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
     max-width: var(--frame-width);
+  }
+
+  /* bottom sheet / เนื้อหาแถบปุ่มล่าง บน Tablet ขึ้นไป: ไม่ยืดเต็มคอลัมน์ (กว้างสุด 560 และไม่เกินคอลัมน์) */
+  @media (min-width: 768px) {
+    .sheet-width { max-width: min(var(--frame-width), theme("maxWidth.sheet")); }
   }
 
   /* พื้นที่กดอย่างน้อย 40×40px สำหรับปุ่มไอคอน/ลิงก์เล็ก — ขยายด้วย ::after ไม่ทำให้ layout ขยับ */
@@ -78,9 +83,30 @@
   }
 }
 
-:root { --frame-width: 100vw; }
+/* ---------- Responsive shell (Responsive Strategy · docs/02-design-system.md §4.2) ----------
+ * Mobile 320–767 / Tablet 768–1023: คอลัมน์แอปเต็มจอ
+ * Laptop 1024–1439: คอลัมน์ 720 กึ่งกลางจอ บนพื้นเทา · Desktop 1440+: คอลัมน์ 840
+ * เมนูล่างอยู่ล่างจอทุกขนาด (ไม่มีเมนูข้าง — เจ้าของ 2026-12-11)
+ * --frame-width = ความกว้างคอลัมน์ (เดิม 100vw → ล้นแนวนอนเท่าความกว้าง scrollbar บนเดสก์ท็อป) */
+:root { --frame-width: 100%; }
+@media (min-width: 1024px) {
+  :root { --frame-width: 720px; }
+  body { background: theme("colors.surface.gray"); }
+  .mobile-frame { box-shadow: theme("boxShadow.card"); }
+}
+@media (min-width: 1440px) {
+  :root { --frame-width: 840px; }
+}
 
-/* โหมดกรอบมือถือ (สวิตช์ในเมนู prototype) — ค่าเริ่มต้นคือเต็มจอเหมือนต้นฉบับ */
+/* คอลัมน์แอป = container "frame" → ใช้ variant frame-md / frame-lg ภายในหน้า */
+.mobile-frame {
+  container: frame / inline-size;
+  max-width: var(--frame-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* โหมดกรอบมือถือ (สวิตช์ในเมนู prototype) — บังคับหน้าตามือถือ 480 บนทุกจอ (ไม่มีเมนูข้าง) */
 html[data-frame="mobile"] { --frame-width: 480px; }
 html[data-frame="mobile"] body { background: theme("colors.surface.gray"); }
 html[data-frame="mobile"] .mobile-frame { box-shadow: theme("boxShadow.card"); }

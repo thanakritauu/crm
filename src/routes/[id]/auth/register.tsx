@@ -63,7 +63,8 @@ export default function Register() {
     const f = fields.find((x) => x.key === key)!;
     const val = values()[key].trim();
     if (f.required && !val) return t("account.please_enter_field", { label: f.label[locale()] });
-    if (key === "phone" && val && val.length !== 10) return t("profile.form_address.phone.error");
+    // ต้องขึ้นต้นด้วย 0 + 10 หลัก ตรงกับหน้ายืนยัน OTP (เดิมเช็กแค่ความยาว → 1234567890 ผ่านแล้วไปพังที่หน้า OTP · 2026-12-11)
+    if (key === "phone" && val && !/^0\d{9}$/.test(val)) return t("profile.form_address.phone.error");
     if (key === "phone" && val === "0811111111") return t("otp.phone_registered_title");
     if (key === "id_card" && val && !/^\d{13}$/.test(val) && !/^[A-Z][A-Z0-9]{5,19}$/.test(val)) return t("account.invalid_id_card_or_passport");
     return undefined;

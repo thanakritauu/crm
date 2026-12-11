@@ -32,7 +32,7 @@ export default function QrSamples() {
             รีเซ็ตรหัสที่ใช้แล้วได้จาก "รีเซ็ตข้อมูลจำลอง" ในเมนู prototype
           </p>
         </header>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <For each={SAMPLES}>
             {(s, i) => (
               <Card class="flex flex-col items-center gap-2 p-4 text-center">

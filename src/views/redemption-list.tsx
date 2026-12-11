@@ -10,6 +10,7 @@ import { usePartnerPath } from "~/lib/theme";
 import { cn, formatDate, formatNumber } from "~/lib/utils";
 import { redeemCover, type RedeemRecord } from "~/mocks/history";
 import { privilegeService, REDEEM_STATUS } from "~/services/privilege-service";
+import { historyService, restoreExchangeState } from "~/services/history-service";
 
 /**
  * รายการประวัติการแลก — แท็บ "ประวัติการแลก" ในเมนูสิทธิพิเศษ (/rewards?type=history · 2026-12-02)
@@ -25,15 +26,18 @@ export function RedemptionList() {
   const navigate = useNavigate();
   const [now, setNow] = createSignal(Date.now());
   onMount(() => {
+    restoreExchangeState();
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     onCleanup(() => clearInterval(timer));
   });
+  // รวมคูปองที่แลกจากคะแนน (แลกคะแนนเป็นคูปอง) ด้วย — เดิมอ่านแค่ session.redeemHistory รายการแลกคูปองส่วนลดไม่ขึ้นในประวัติ (2026-12-11)
+  const items = () => historyService.redeemed();
   const coverOf = (h: RedeemRecord) => (h.privilege_id ? privilegeService.get(h.privilege_id) : undefined);
   return (
     <div class="pb-4">
-      <Show when={session.redeemHistory.length} fallback={<ActivityEmpty icon={IconGift} title={t("priv.no_history")} description={t("priv.no_history_desc")} action={{ label: t("priv.go_redeem"), href: to("rewards") }} />}>
+      <Show when={items().length} fallback={<ActivityEmpty icon={IconGift} title={t("priv.no_history")} description={t("priv.no_history_desc")} action={{ label: t("priv.go_redeem"), href: to("rewards") }} />}>
         <ul class="flex flex-col">
-          <For each={session.redeemHistory}>
+          <For each={items()}>
             {(h) => {
               const st = () => REDEEM_STATUS[privilegeService.redeemStatus(h, now())];
               const p = () => coverOf(h);
@@ -41,8 +45,9 @@ export function RedemptionList() {
                 <li class="border-b border-stroke">
                   <button
                     type="button"
-                    disabled={!h.privilege_id}
-                    onClick={() => h.privilege_id && navigate(to(`rewards/${h.privilege_id}?redeem=${h.id}`))}
+                    disabled={!h.privilege_id && !h.code}
+                    // คูปองจากการแลกคะแนน → ไปคูปองของฉัน (คูปองอยู่ที่นั่น)
+                    onClick={() => (h.privilege_id ? navigate(to(`rewards/${h.privilege_id}?redeem=${h.id}`)) : h.code && navigate(to("wallet/coupons")))}
                     class="flex w-full items-center gap-4 p-4 text-left active:opacity-70"
                   >
                     <span class="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary-surface">

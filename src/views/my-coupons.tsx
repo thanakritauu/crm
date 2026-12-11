@@ -6,6 +6,7 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
+import { cardGridClass } from "~/components/ui/card";
 
 /**
  * เนื้อหา "คูปองของฉัน" — หน้าเดี่ยว /wallet/coupons (2026-12-02 · เดิมเป็นแท็บในหน้าสิทธิพิเศษ) · รวมคูปองที่ได้ฟรี
@@ -48,7 +49,7 @@ export function MyCoupons() {
           </div>
         }
       >
-        <div class="grid grid-cols-2 gap-4">
+        <div class={cardGridClass}>
           <For each={list()}>{(c) => <FigmaCouponCard coupon={c} href={to(`wallet/coupons/${c.id}`)} />}</For>
         </div>
       </Show>

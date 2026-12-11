@@ -84,6 +84,8 @@
   "core.receipt_example_channel": "Receipt example: {{channel}}",
   "core.receipt_examples_title": "Receipt number examples\nby order channel",
   "core.receipt_not_found": "This receipt number was not found",
+  "core.receipt_used": "This receipt number has already been used",
+  "core.product_code_used": "This product code has already been used",
   "core.receipt_number": "Receipt number",
   "core.receipt_review_time": "Review takes about 48 hours",
   "core.receipt_submitted_title": "Submitted for\npoints review",

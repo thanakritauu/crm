@@ -11,6 +11,7 @@ import { sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { delay } from "~/lib/utils";
 import { missionService } from "~/services/mission-service";
+import { earnService } from "~/services/earn-service";
 import { missionCollectKey } from "~/components/mission/mission-status";
 import { IconAlert } from "~/components/ui/icons";
 import { ConnectPlatformHint } from "~/components/platform/connect-platform-hint";
@@ -46,24 +47,39 @@ export default function FillIn(props: { kind: "receipt" | "product-code" }) {
           info: mission() ? t("mis.fill_receipt_info", { action: collectLabel() }) : t("core.fill_receipt_info"),
           label: t("core.receipt_number"),
           notFound: t("core.receipt_not_found"),
+          used: t("core.receipt_used"),
         }
       : {
           title: t("core.method_code"),
           info: mission() ? t("mis.fill_code_info", { action: collectLabel() }) : t("core.fill_code_info"),
           label: t("core.product_code"),
           notFound: t("core.product_code_not_found"),
+          used: t("core.product_code_used"),
         };
 
   const submit = async () => {
     const v = value().trim();
-    if (!v) return;
+    // กำลังส่งอยู่ → ไม่ส่งซ้ำ (กด Enter ซ้ำระหว่างรอเคยได้คะแนน 2 ครั้ง · 2026-12-11)
+    if (!v || loading()) return;
+    const m = mission();
+    // เลขเดียวกันใช้สะสมได้ครั้งเดียว (แยกโหมดคะแนน / แต่ละภารกิจ) — เดิมส่งเลขเดิมซ้ำได้คะแนนทุกครั้ง (2026-12-11)
+    const usedKey = m ? `${props.kind}@${m.id}` : props.kind;
     setLoading(true);
     await delay(900);
     setLoading(false);
     if (v.startsWith("0000")) return setResult({ variant: "error", title: texts().notFound, description: t("core.check_or_retry") });
-    const m = mission();
+    if (earnService.isCodeUsed(usedKey, v)) return setResult({ variant: "error", title: texts().used, description: t("core.check_or_retry") });
     // โหมดภารกิจ: ใช้ตัวเดียวกับหน้าสะสมคะแนน (ครบแสตมป์ = ได้คอยน์รางวัล · ทำสำเร็จแล้ว/หมดเวลา = แจ้งว่าสะสมไม่ได้)
-    if (m) return setResult(missionService.collect(m.id));
+    if (m) {
+      const r = missionService.collect(m.id);
+      if (r.variant === "success") {
+        earnService.markCodeUsed(usedKey, v);
+        setValue("");
+      }
+      return setResult(r);
+    }
+    earnService.markCodeUsed(usedKey, v);
+    setValue("");
     sessionActions.addPoints(
       POINTS,
       { key: isReceipt() ? "hist.earned_receipt" : "hist.earned_product_code", params: { points: POINTS, code: v } },

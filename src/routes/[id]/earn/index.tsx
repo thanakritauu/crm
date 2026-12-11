@@ -200,7 +200,7 @@ export default function EarnPoint() {
           </div>
         </Show>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-4 frame-md:grid-cols-3">
           <For each={methods.filter((m) => m.id !== "platform" && (!mission() || m.id !== "missions"))}>
             {(m) => (
               <button

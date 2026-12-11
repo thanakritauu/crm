@@ -11,7 +11,8 @@ export default function PointCollectionDetail() {
   return (
     <div class="min-h-screen bg-white">
       <PageHeader class="mb-4" title={t("core.receipt_examples_title")} backTo="earn" />
-      <div class="mx-auto flex max-w-mobile flex-col gap-4 px-4 pb-8">
+      {/* มือถือ 1 คอลัมน์ (กว้างสุด 375) · คอลัมน์ ≥ 560 = 2 คอลัมน์ ไม่ให้รูปยืดใหญ่/เหลือที่ว่างข้าง */}
+      <div class="mx-auto grid max-w-mobile grid-cols-1 items-start gap-4 px-4 pb-8 frame-md:max-w-none frame-md:grid-cols-2">
         <For each={CHANNELS}>{(c) => <ReceiptExample channel={c} />}</For>
       </div>
     </div>

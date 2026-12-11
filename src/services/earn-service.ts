@@ -27,11 +27,30 @@ export type SyncResult =
   | { status: "up_to_date" }
   | { status: "success"; points: number; orders: { platform: string; order_id: string }[] };
 
-type EarnState = { usedQrCodes: string[]; syncedPlatforms: PlatformKey[] };
+/** usedCodes = เลขที่ใบเสร็จ / รหัสสินค้าที่ใช้สะสมแล้ว ("receipt:R123" / "product-code:ABC") — ใช้ซ้ำไม่ได้เหมือน QR */
+type EarnState = { usedQrCodes: string[]; syncedPlatforms: PlatformKey[]; usedCodes: string[] };
 
 const STORAGE_KEY = "charmiss-prototype-earn-v1";
-const initialState = (): EarnState => ({ usedQrCodes: [], syncedPlatforms: [] });
+const initialState = (): EarnState => ({ usedQrCodes: [], syncedPlatforms: [], usedCodes: [] });
 const [state, setState] = createStore<EarnState>(initialState());
+
+/**
+ * โหลดสถานะที่บันทึกไว้ก่อนใช้ทุกครั้ง (ครั้งเดียวต่อการเปิดแอป)
+ * เดิมโหลดเฉพาะหน้าสะสมคะแนน → กดอัปเดตคะแนนจากหน้าแรก/โปรไฟล์หลังรีเฟรช ได้คะแนนแพลตฟอร์มซ้ำ
+ * และ persist() ทับ QR ที่ใช้แล้วเป็นค่าว่าง (QR เดิมสแกนได้อีก) — แก้ 2026-12-11
+ */
+let restored = false;
+function ensureRestored() {
+  if (restored || typeof window === "undefined") return;
+  restored = true;
+  restorePlatformState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) setState({ ...initialState(), ...JSON.parse(raw) });
+  } catch {
+    /* ignore */
+  }
+}
 
 function persist() {
   try {
@@ -47,22 +66,19 @@ const mockOrderId = (platform: PlatformKey) => `${platform.slice(0, 2).toUpperCa
 export const earnService = {
   /** โหลดสถานะที่เคยบันทึก — เรียกหลัง mount (ฝั่ง client) */
   restore() {
-    restorePlatformState();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setState({ ...initialState(), ...JSON.parse(raw) });
-    } catch {
-      /* ignore */
-    }
+    restored = false;
+    ensureRestored();
   },
 
   reset() {
+    restored = true;
     setState(initialState());
     persist();
   },
 
   /** ตรวจรหัสจาก QR · `null` = อ่าน QR ไม่ได้ (เช่น รูปที่ไม่มี QR) */
   checkQr(raw: string | null): QrResult {
+    ensureRestored();
     const code = raw?.trim().toUpperCase();
     if (!code || !code.startsWith(QR_PREFIX) || code.length <= QR_PREFIX.length) return { status: "not_found", code };
     if (state.usedQrCodes.includes(code)) return { status: "used", code };
@@ -71,6 +87,7 @@ export const earnService = {
 
   /** บันทึกว่าใช้รหัสแล้ว (เรียกหลังให้คะแนน/แสตมป์สำเร็จ) */
   markQrUsed(code: string) {
+    ensureRestored();
     setState("usedQrCodes", (list) => [...list, code.trim().toUpperCase()]);
     persist();
   },
@@ -87,6 +104,7 @@ export const earnService = {
 
   /** ซิงก์คำสั่งซื้อจากแพลตฟอร์มที่เชื่อมต่อแล้ว */
   syncPlatforms(): SyncResult {
+    ensureRestored();
     const connected = platformService.list().filter((p) => p.status);
     if (connected.length === 0) return { status: "not_connected" };
     const pending = connected.filter((p) => !state.syncedPlatforms.includes(p.platform));
@@ -116,7 +134,19 @@ export const earnService = {
   },
 
   /** รหัส QR ที่ใช้ไปแล้ว */
-  usedQrCodes: () => [...state.usedQrCodes],
+  usedQrCodes: () => (ensureRestored(), [...state.usedQrCodes]),
+
+  /** เลขที่ใบเสร็จ / รหัสสินค้านี้เคยใช้สะสมแล้วหรือยัง (ไม่สนตัวพิมพ์เล็กใหญ่/ช่องว่าง) · kind เช่น "receipt", "product-code", "receipt@<missionId>" (แยกตามภารกิจ) */
+  isCodeUsed(kind: string, code: string) {
+    ensureRestored();
+    return state.usedCodes.includes(`${kind}:${code.trim().toUpperCase()}`);
+  },
+  /** บันทึกว่าใช้เลขที่ใบเสร็จ / รหัสสินค้านี้แล้ว (เรียกหลังให้คะแนน/แสตมป์สำเร็จ) */
+  markCodeUsed(kind: string, code: string) {
+    ensureRestored();
+    setState("usedCodes", (list) => [...list, `${kind}:${code.trim().toUpperCase()}`]);
+    persist();
+  },
 
   /** จำนวนแพลตฟอร์มที่เชื่อมต่อ (ใช้แสดงผล) */
   connectedCount: () => Object.values(platformState.bindings).filter(Boolean).length,

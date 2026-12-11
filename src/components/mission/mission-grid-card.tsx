@@ -24,7 +24,7 @@ export function MissionGridCard(props: { mission: Mission }) {
   return (
     <A
       href={to(`missions/${m().id}`)}
-      class={cn(cardClass, "col-span-6 flex flex-col overflow-hidden")}
+      class={cn(cardClass, "flex flex-col overflow-hidden")}
     >
       <div class="relative">
         <CoverImage colors={m().cover} src={m().image} label={m().title} class="aspect-square w-full rounded-t-2xl" />

@@ -11,6 +11,7 @@ import { CoverImage } from "~/components/ui/cover-image";
 import { EmptyData } from "~/components/ui/empty-data";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
+import { useMemberOnly } from "~/lib/member-gate";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { delay, formatNumber } from "~/lib/utils";
@@ -27,6 +28,8 @@ import { IconInfo, IconGift } from "~/components/ui/icons";
  *   ?address=<id> = ที่อยู่ที่เลือก (ไม่มี = ค่าเริ่มต้น) · ยังไม่มีที่อยู่ = กล่องแจ้ง + "เพิ่มที่อยู่" และกดดำเนินการต่อไม่ได้
  */
 export default function RewardSummarize() {
+  // หน้าสรุปการแลกสำหรับสมาชิกเท่านั้น — Guest เปิดตรงด้วย URL → กลับโปรไฟล์ + modal ชวนสมัคร (2026-12-11)
+  useMemberOnly();
   const [search] = useSearchParams<{ address?: string }>();
   const navigate = useNavigate();
   const to = usePartnerPath();
@@ -39,13 +42,15 @@ export default function RewardSummarize() {
 
   onMount(() => addressService.restore());
   const address = createMemo(() => (search.address ? addressService.get(search.address) : undefined) ?? addressService.defaultAddress());
-  const selfPath = () => `reward/summarize?id=${reward()?.id ?? ""}`;
+  // กลับมาหน้านี้หลังเลือกที่อยู่ (เดิม path เก่า reward/summarize?id= ต้องผ่านตัว redirect ของหน้า 404 · 2026-12-11)
+  const selfPath = () => `rewards/${reward()?.id ?? ""}/checkout`;
   const chooseAddress = () =>
     navigate(to(`profile/addresses?select=1&return=${encodeURIComponent(selfPath())}${address() ? `&selected=${address()!.id}` : ""}`));
   const addAddress = () => navigate(to(`profile/addresses/new?select=1&return=${encodeURIComponent(selfPath())}`));
   const remainingAfter = () => session.customer.points - (reward()?.points ?? 0);
 
   const redeem = async () => {
+    if (loading()) return;
     setLoading(true);
     await delay(700);
     const a = address();

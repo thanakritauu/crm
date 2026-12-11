@@ -86,7 +86,7 @@ export default function ExchangePointPage() {
 
   const submit = async (e: Event) => {
     e.preventDefault();
-    if (!canSubmit()) return;
+    if (!canSubmit() || submitting()) return;
     // Guest แลกคะแนนเป็นคูปองไม่ได้ (Figma ตาราง Guest vs Member) → modal ชวนสมัคร
     if (!session.isMember) return requireMember(() => {});
     setSubmitting(true);

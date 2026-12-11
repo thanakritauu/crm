@@ -26,6 +26,7 @@ import { exchangeSettings } from "~/services/history-service";
 import { A } from "@solidjs/router";
 import { RedemptionList } from "~/views/redemption-list";
 import { tierAllows } from "~/services/tier-service";
+import { cardGridClass } from "~/components/ui/card";
 
 /**
  * /:partner/rewards — สิทธิพิเศษ (แท็บในแถบล่าง)
@@ -216,7 +217,7 @@ function ProductCatalog(props: { cat: string; sort: PrivilegeSort }) {
     <div class="flex flex-col gap-4 px-4 pb-4 pt-2">
       <Show when={items().length} fallback={<div class="flex min-h-[40vh] items-center justify-center"><EmptyData icon={IconGift} title={t("loyalty.no_rewards")} /></div>}>
         {/* grid 2 คอลัมน์แบบ Okya · คะแนนไม่พอ = กุญแจ + "ขาดอีก X คะแนน" */}
-        <div class="grid grid-cols-2 gap-4">
+        <div class={cardGridClass}>
           <For each={items()}>
             {(it) => (
               <RewardGridCard
