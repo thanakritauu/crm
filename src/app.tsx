@@ -1,7 +1,10 @@
+import { useMembersOnlyApp } from "~/lib/member-gate";
+import { ConsentRequiredModal } from "~/components/account/consent-dialog";
+import { consentService } from "~/services/consent-service";
 import { MetaProvider, Title } from "@solidjs/meta";
 import { Router, useLocation } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
-import { onCleanup, onMount, Show, Suspense } from "solid-js";
+import { createSignal, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { applyFrameMode, MobileFrame } from "~/components/layout/mobile-frame";
 import { I18nProvider } from "~/lib/i18n";
 import { restoreSession } from "~/lib/session";
@@ -11,7 +14,6 @@ import { missionService } from "~/services/mission-service";
 import { notificationService } from "~/services/notification-service";
 import { ThemeProvider } from "~/lib/theme";
 import { PrototypeNav } from "~/prototype/prototype-nav";
-import { MemberGateModal } from "~/lib/member-gate";
 import { FlyToHome } from "~/components/layout/fly-to-home";
 import "./app.css";
 
@@ -20,11 +22,15 @@ const isToolPage = (path: string) => ["/prototype", "/styleguide", "/docs", "/qr
 
 function Shell(props: { children: any }) {
   const location = useLocation();
+  const [ready, setReady] = createSignal(false);
+  useMembersOnlyApp(() => ready() && !isToolPage(location.pathname));
   onMount(() => {
     // จำตำแหน่งหน้าแรกที่เปิดแอป → ปุ่ม < รู้ว่ามีหน้าก่อนหน้าในแอปหรือไม่
     markEntryDepth();
     applyFrameMode();
     restoreSession();
+    consentService.restore();
+    setReady(true);
     // สถานะการเชื่อมต่อแพลตฟอร์ม — ทางลัดหน้าแรก (ป้ายเขียวจำนวนที่เชื่อมแล้ว) ต้องรู้ตั้งแต่เปิดแอป ไม่ใช่แค่ตอนเข้าหน้าเชื่อมต่อ
     restorePlatformState();
     missionService.restore();
@@ -38,7 +44,7 @@ function Shell(props: { children: any }) {
       <Show when={!isToolPage(location.pathname)} fallback={props.children}>
         <MobileFrame>{props.children}</MobileFrame>
         <PrototypeNav />
-        <MemberGateModal />
+        <ConsentRequiredModal />
         <FlyToHome />
       </Show>
     </ThemeProvider>

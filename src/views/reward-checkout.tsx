@@ -11,7 +11,6 @@ import { CoverImage } from "~/components/ui/cover-image";
 import { EmptyData } from "~/components/ui/empty-data";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
-import { useMemberOnly } from "~/lib/member-gate";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { delay, formatNumber } from "~/lib/utils";
@@ -29,7 +28,6 @@ import { IconInfo, IconGift } from "~/components/ui/icons";
  */
 export default function RewardSummarize() {
   // หน้าสรุปการแลกสำหรับสมาชิกเท่านั้น — Guest เปิดตรงด้วย URL → กลับโปรไฟล์ + modal ชวนสมัคร (2026-12-11)
-  useMemberOnly();
   const [search] = useSearchParams<{ address?: string }>();
   const navigate = useNavigate();
   const to = usePartnerPath();
@@ -167,10 +165,11 @@ export default function RewardSummarize() {
             />
             <ResultModal
               open={result() === "success"}
-              onOpenChange={(o) => !o && navigate(to("wallet/points-history?filter=redeemed"))}
+              // ไปประวัติการแลก (ดูสถานะจัดส่งได้) แบบเดียวกับแลกสิทธิพิเศษจัดส่งถึงบ้าน — เดิมไปประวัติคะแนน (journey audit 2026-12-11)
+              onOpenChange={(o) => !o && navigate(to("rewards?type=history"), { replace: true })}
               title={t("common.notifications.redeem.success", { product_name: r().name, point: formatNumber(r().points) })}
-              description={t("common.points_history_hint")}
-              buttonText={t("common.close")}
+              description={t("priv.success_desc")}
+              buttonText={t("priv.back_to_history")}
             />
             <ResultModal
               open={result() === "failed"}

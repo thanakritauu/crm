@@ -1,3 +1,5 @@
+import { isExistingMemberPhone } from "~/mocks/customer";
+import { useConsentRequired } from "~/lib/member-gate";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import { createSignal, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { OtpInput } from "~/components/account/otp-input";
@@ -9,27 +11,29 @@ import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
 import { pendingProfile } from "~/lib/pending-profile";
-import { session, sessionActions } from "~/lib/session";
+import { sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { pendingRegister } from "~/lib/pending-register";
 import { IconInfo } from "~/components/ui/icons";
 import { Toast } from "~/components/ui/toast";
 
 /**
- * /:partner/verify-by-phone?action=merge|register|signin|change_phone — ยืนยันตัวตนด้วยเบอร์โทร + OTP
+ * /:partner/verify-by-phone?action=join|signin|change_phone — ยืนยันตัวตนด้วยเบอร์โทร + OTP
+ *   join (ลูกค้าใหม่ หลังยอมรับนโยบาย · 2026-12-11 แทนหน้า "เคยเป็นสมาชิกแล้วหรือยัง?"): เบอร์ → OTP → ระบบตรวจเบอร์
+ *     พบสมาชิกเดิม → popup รวมบัญชี (รวม = ข้อมูลสมาชิกเดิม → หน้าแรก · ใช้เบอร์อื่น = กลับขั้นกรอกเบอร์)
+ *     ไม่พบ → ฟอร์มสมัคร (เบอร์ยืนยันแล้ว กรอกแค่ชื่อ) → สมัครสำเร็จ
  *   change_phone (มาจากหน้าข้อมูลส่วนตัว, &phone=เบอร์ใหม่&path=profile): เริ่มที่ขั้น OTP ทันที
  *     ยืนยันแล้วบันทึกข้อมูลที่รอไว้ (lib/pending-profile) → กลับหน้าโปรไฟล์พร้อม toast · ย้อนกลับ = กลับไปแก้ฟอร์ม
  * ต้นฉบับ: index-286e4c0c (หน้า) + verify-phone-73837822 (ฟอร์ม 2 ขั้น) + sms-otp-service (ขอ/ตรวจ OTP)
  *   ขั้น 1 "ตรวจสอบสถานะสมาชิก" กรอกเบอร์ 10 หลัก (จัดรูปแบบ 081 234 5678) → ถัดไป
  *   ขั้น 2 "ยืนยันตัวตน" ขอ OTP อัตโนมัติ แสดงรหัสอ้างอิง + นับถอยหลัง 5 นาที + ขอรหัสอีกครั้ง → ยืนยัน OTP
  *   สำเร็จ → ?path=... (กลับหน้าที่มา state success) หรือ /home state { new_member: true }
- *   action=merge: OTP ผ่านแล้วถามยืนยันการรวมบัญชีก่อน (guest = ถามล็อคอิน, ไม่ต้องการ = เป็น guest ต่อไป /home)
  * Mock (ไม่ส่ง SMS จริง, OTP เลขใดก็ได้ 6 หลักผ่าน ยกเว้น):
  *   OTP 000000 = รหัสผิด (ผิดครบ 3 ครั้งต่อรอบ OTP = ล็อก กลับขั้น 1 / change_phone กลับหน้าข้อมูลส่วนตัว)
  *   OTP 111111 = หมดอายุ (OTP จริงหมดอายุ 5 นาทีหลังขอ)
  *   เบอร์ 0900000000 = ส่ง OTP ไม่สำเร็จในครั้งแรก (ขอใหม่สำเร็จ)
- *   เบอร์ 0811111111 = เบอร์ถูกใช้สมัครแล้ว (เฉพาะ action=register)
- *   เบอร์ 0000000000 = ยังไม่เคยเป็นสมาชิก (เฉพาะ action=merge/signin)
+ *   เบอร์ 0812345678 / 0811111111 = เป็นสมาชิกอยู่แล้ว (action=join → พบบัญชีเดิม · mocks/customer EXISTING_MEMBER_PHONES)
+ *   เบอร์ 0000000000 = ยังไม่เคยเป็นสมาชิก (เฉพาะ action=signin)
  */
 const RESEND_SECONDS = 300;
 const OTP_VALID_MS = 5 * 60 * 1000;
@@ -45,13 +49,13 @@ export default function VerifyByPhone() {
   const to = usePartnerPath();
   const navigate = useNavigate();
   const [params] = useSearchParams<{ action?: string; path?: string; phone?: string }>();
-  const action = () => params.action ?? "merge";
+  const action = () => params.action ?? "join";
+  // สมัคร / เข้าสู่ระบบ / รวมบัญชี ต้องยอมรับนโยบายก่อน (เปลี่ยนเบอร์ = อยู่ในแอปแล้ว ไม่ต้อง)
+  useConsentRequired(() => `auth/verify-phone?action=${action()}${params.phone ? `&phone=${params.phone}` : ""}`, () => action() !== "change_phone");
   const changePhone = () => action() === "change_phone" && /^0\d{9}$/.test(params.phone ?? "");
-  /** สมัครสมาชิก: เบอร์มาจากหน้าสมัคร → ข้ามขั้นกรอกเบอร์ */
-  const registerFlow = () => action() === "register" && /^0\d{9}$/.test(params.phone ?? "");
 
-  const [step, setStep] = createSignal<1 | 2>(changePhone() || registerFlow() ? 2 : 1);
-  const [phone, setPhone] = createSignal(changePhone() || registerFlow() ? params.phone! : "");
+  const [step, setStep] = createSignal<1 | 2>(changePhone() ? 2 : 1);
+  const [phone, setPhone] = createSignal(changePhone() ? params.phone! : "");
   const [phoneError, setPhoneError] = createSignal("");
   const [otp, setOtp] = createSignal<string[]>(Array(6).fill(""));
   const [otpInvalid, setOtpInvalid] = createSignal(false);
@@ -67,9 +71,6 @@ export default function VerifyByPhone() {
   let wrongAttempts = 0;
   /** เบอร์ที่จำลองส่ง OTP ไม่สำเร็จไปแล้ว (ครั้งถัดไปส่งสำเร็จ) */
   const sendFailedPhones = new Set<string>();
-  // guest ตอนเข้าหน้า (ก่อน setMember) — เลือกข้อความ dialog รวมบัญชี
-  // อ่านตอนใช้งาน (session โหลดจาก localStorage หลัง mount)
-  const isGuest = () => session.isMember === false;
 
   let timer: ReturnType<typeof setInterval> | undefined;
   onCleanup(() => clearInterval(timer));
@@ -135,11 +136,6 @@ export default function VerifyByPhone() {
       navigate(to("profile/info"), { replace: true });
       return;
     }
-    // สมัครสมาชิก → กลับหน้าสมัคร (ข้อมูลที่กรอกยังอยู่)
-    if (registerFlow()) {
-      navigate(to("auth/register"), { replace: true });
-      return;
-    }
     clearInterval(timer);
     otpRequestedAt = 0;
     wrongAttempts = 0;
@@ -153,21 +149,17 @@ export default function VerifyByPhone() {
 
   // เปลี่ยนเบอร์: ข้ามขั้นกรอกเบอร์ ขอ OTP ไปที่เบอร์ใหม่ทันที
   onMount(() => {
-    if (changePhone() || registerFlow()) requestOtp();
+    if (changePhone()) requestOtp();
   });
 
   const submitPhone = (e: SubmitEvent) => {
     e.preventDefault();
     if (phone().length !== 10) return setPhoneError(t("profile.form_address.phone.error"));
-    if (["merge", "signin"].includes(action()) && phone() === "0000000000") {
+    if (action() === "signin" && phone() === "0000000000") {
       setPhoneError(t("otp.phone_not_member"));
       return;
     }
     setPhoneError("");
-    if (action() === "register" && phone() === "0811111111") {
-      setError({ title: t("otp.phone_registered_title"), description: t("otp.phone_registered_description") });
-      return;
-    }
     setStep(2);
     requestOtp();
   };
@@ -210,16 +202,11 @@ export default function VerifyByPhone() {
         navigate(to(params.path ?? "profile"), { state: { status: "success", update: "success" }, replace: true });
         return;
       }
-      if (action() === "merge") {
-        setMergeOpen(true);
-        return;
-      }
-      if (registerFlow()) {
-        const r = pendingRegister.load();
-        sessionActions.updateCustomer({ ...(r ? { name: r.name, surname: r.surname, ...(r.id_card ? { id_card: r.id_card } : {}) } : {}), phone: phone() });
-        sessionActions.setMember(true);
-        pendingRegister.clear();
-        navigate(to("auth/register?done=1"), { replace: true });
+      if (action() === "join") {
+        // ระบบตรวจเบอร์ (จำลอง): เป็นสมาชิกอยู่แล้ว → ถามรวมบัญชี · ยังไม่เป็น → ฟอร์มสมัคร (เบอร์ยืนยันแล้ว)
+        if (isExistingMemberPhone(phone())) return setMergeOpen(true);
+        pendingRegister.save({ name: "", surname: "", phone: phone() });
+        navigate(to("auth/register"), { replace: true });
         return;
       }
       completeSuccess();
@@ -233,16 +220,16 @@ export default function VerifyByPhone() {
       <PageHeader
         tone="primary"
         align="center"
-        title={step() === 1 ? t("me.check_member_title") : changePhone() ? t("me.verify_new_phone_title") : t("me.verify_title")}
+        title={step() === 1 && action() === "join" ? t("profile.register_button") : step() === 1 ? t("me.check_member_title") : changePhone() ? t("me.verify_new_phone_title") : t("me.verify_title")}
         backTo={changePhone() ? "profile/info" : undefined}
-        onBack={step() === 2 || registerFlow() ? resetToPhoneStep : undefined}
+        onBack={step() === 2 ? resetToPhoneStep : undefined}
       />
 
       <Switch>
         {/* ขั้นที่ 1: กรอกเบอร์โทรศัพท์ */}
         <Match when={step() === 1}>
           <div class="flex flex-col gap-4 px-4 pt-4">
-            <p class="text-14 text-gray">{t("me.check_member_subtitle")}</p>
+            <p class="text-14 text-gray">{action() === "join" ? t("otp.join_subtitle") : t("me.check_member_subtitle")}</p>
             <form id="phone" onSubmit={submitPhone}>
               <div class="w-full">
                 <Label for="phone-input">{t("profile.form.phone.label")}</Label>
@@ -348,12 +335,16 @@ export default function VerifyByPhone() {
         onOpenChange={setMergeOpen}
         tone="warning"
         icon={<IconInfo size={24} />}
-        title={isGuest() ? t("otp.merge_guest_title") : t("otp.merge_title")}
-        description={isGuest() ? t("otp.merge_guest_description") : t("otp.merge_description", { phone: formatPhone(phone()) })}
-        cancelText={isGuest() ? t("otp.merge_guest_cancel") : t("otp.merge_cancel")}
-        confirmText={isGuest() ? t("otp.merge_guest_confirm") : t("otp.merge_confirm")}
-        onConfirm={completeSuccess}
-        onCancel={() => navigate(isGuest() ? to("home") : to("welcome"), { replace: true })}
+        title={t("otp.merge_title")}
+        description={t("otp.merge_description", { phone: formatPhone(phone()) })}
+        cancelText={t("otp.merge_cancel")}
+        confirmText={t("otp.merge_confirm")}
+        onConfirm={() => {
+          // รวมบัญชี = ได้ข้อมูลสมาชิกเดิม (คะแนน/ประวัติ) มาที่บัญชี LINE นี้
+          sessionActions.loadExistingAccount();
+          completeSuccess();
+        }}
+        onCancel={resetToPhoneStep}
       />
       {/* ลอยเหนือแถบปุ่มล่าง (BottomActionBar) */}
       <Toast text={toast()} />

@@ -8,7 +8,6 @@ import { buttonVariants } from "~/components/ui/button";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { COUPON_CODE_EXPIRE_MINUTES, type Coupon } from "~/mocks/coupons";
-import { requireMember } from "~/lib/member-gate";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
@@ -66,12 +65,12 @@ export function CouponCatalog(props: { extra?: JSX.Element }) {
         <For each={couponService.catalog()}>
           {(c) => (
             <RewardGridCard
-              onClick={() => requireMember(() => pick(c))}
+              onClick={() => pick(c)}
               image={{ colors: c.cover, src: c.image }}
               title={c.title}
               cost={c.points}
               unit="points"
-              balance={session.isMember ? session.customer.points : 0}
+              balance={session.customer.points}
             />
           )}
         </For>

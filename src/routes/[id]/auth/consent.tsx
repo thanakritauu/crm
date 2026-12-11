@@ -4,26 +4,31 @@ import { PolicyHtml } from "~/components/account/policy-html";
 import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { AlertDialog } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
+import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
+import { consentService } from "~/services/consent-service";
 import { customerService } from "~/services/customer-service";
 
 /**
- * /:partner/consent?action=...&type=line — ขอความยินยอม PDPA ก่อนยืนยันตัวตน/สมัครสมาชิก
- * ต้นฉบับ: index-12348f3c — Topbar "นโยบายคุ้มครองข้อมูลส่วนบุคคล", กล่องเลื่อนใส่ HTML จาก
- *   theme.consent, แถบล่าง (BottomActionBar) ปุ่ม "ยอมรับ" (กดได้เมื่อเลื่อนอ่านจนสุด)
- *   type=line → ปุ่มเขียว "ยอมรับและสมัครสมาชิกด้วย LINE" → line-authentication
- *   ปกติ → verify-by-phone?action=...
- * Prototype: ไม่บันทึก consent ที่ backend · ไม่มี action → ไปหน้า register
- *   ConsentDialog-83d3b0c8 (ป๊อปอัป) อยู่ที่ components/account/consent-dialog.tsx
+ * /:partner/auth/consent — ยอมรับนโยบายคุ้มครองข้อมูลส่วนบุคคล ก่อนสมัครสมาชิก / เข้าสู่ระบบ (2026-12-11 · เจ้าของ)
+ * เข้าจาก: LINE (?type=line → ตรวจสมาชิก) · เบอร์มือถือ (?action=signin → OTP) · ตรวจสมาชิก/สมัครสมาชิกที่ยังไม่ยอมรับ (?next=path)
+ * - เลื่อนอ่านจนจบก่อน ปุ่ม "ยอมรับ" จึงกดได้ · รับข่าวสาร = ช่องติ๊กไม่บังคับ (ไม่ติ๊กไว้ก่อน — opt-in)
+ * - "ยอมรับ" → บันทึกวันเวลา + ฉบับนโยบาย (session.consent) → ไปขั้นต่อไป
+ * - "ปฏิเสธ" → ยืนยัน → ออกจากระบบ กลับหน้าเข้าสู่ระบบ (สมัคร/เข้าสู่ระบบไม่ได้)
+ * ต้นฉบับ: index-12348f3c (Topbar นโยบาย + กล่องเลื่อน + ปุ่มยอมรับเมื่ออ่านจบ)
  */
 export default function Consent() {
   const { t } = useI18n();
   const to = usePartnerPath();
   const navigate = useNavigate();
-  const [params] = useSearchParams<{ action?: string; type?: string; path?: string }>();
+  const [params] = useSearchParams<{ action?: string; type?: string; path?: string; next?: string }>();
   const [readToEnd, setReadToEnd] = createSignal(false);
+  const [marketing, setMarketing] = createSignal(false);
+  const [declineOpen, setDeclineOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   let box: HTMLDivElement | undefined;
 
@@ -35,46 +40,66 @@ export default function Consent() {
   };
   onMount(() => setTimeout(check, 100));
 
+  /** ขั้นต่อไปหลังยอมรับ */
+  const nextPath = () => {
+    if (params.next) return params.next;
+    if (params.type === "line") return session.isMember ? "home" : "auth/verify-phone?action=join";
+    if (params.action) return `auth/verify-phone?action=${params.action}${params.path ? `&path=${encodeURIComponent(params.path)}` : ""}`;
+    return "auth/verify-phone?action=join";
+  };
+
   const accept = () => {
+    if (loading() || !readToEnd()) return;
     setLoading(true);
     setTimeout(() => {
+      sessionActions.acceptConsent(consentService.version(), marketing());
       setLoading(false);
-      if (params.type === "line") return navigate(to("auth/member-check"), { replace: true });
-      if (params.action) {
-        const path = params.path ? `&path=${encodeURIComponent(params.path)}` : "";
-        return navigate(to(`auth/verify-phone?action=${params.action}${path}`), { replace: true });
-      }
-      navigate(to("auth/register"), { replace: true });
+      navigate(to(nextPath()), { replace: true });
     }, 600);
+  };
+
+  const decline = () => {
+    sessionActions.logout();
+    navigate(to("welcome"), { replace: true });
   };
 
   return (
     <div class="min-h-screen bg-white">
+      <PageLoading show={loading()} />
       <PageHeader class="mb-4" title={t("common.privacy_policy")} />
-      <div class="px-4">
-        <div ref={box} onScroll={check} class="relative max-h-[calc(100vh-200px)] overflow-y-auto pb-4">
+      <div class="flex flex-col gap-4 px-4">
+        <p class="text-14 text-gray">{t("consent.intro")}</p>
+        <div ref={box} onScroll={check} class="relative max-h-[calc(100vh-360px)] min-h-48 overflow-y-auto rounded-2xl bg-surface-gray p-4">
           <PolicyHtml html={customerService.consentHtml()} />
         </div>
+        <Checkbox checked={marketing()} onChange={setMarketing}>
+          {t("consent.marketing_optin")}
+        </Checkbox>
       </div>
       <BottomActionBarSpacer />
       <BottomActionBar>
         <Show when={!readToEnd()}>
-          <p class="mb-2 text-center text-12 text-gray">{t("account.scroll_to_end_to_accept")}</p>
+          <p class="mb-2 text-center text-12 text-gray">{t("consent.scroll_hint")}</p>
         </Show>
-        <Show
-          when={params.type === "line"}
-          fallback={
-            <Button size="block" disabled={!readToEnd()} onClick={accept}>
-              {t("common.accept")}
-            </Button>
-          }
-        >
-          <Button variant="line" size="block" disabled={!readToEnd()} onClick={accept}>
-            <img src="/images/line-icon.svg" alt="" class="size-6" />
-            {t("common.accept_and_register_with_line")}
+        <div class="flex flex-col gap-2">
+          <Button size="block" disabled={!readToEnd()} onClick={accept}>
+            {t("consent.accept")}
           </Button>
-        </Show>
+          <Button variant="ghost" size="block" class="text-dark" onClick={() => setDeclineOpen(true)}>
+            {t("consent.decline")}
+          </Button>
+        </div>
       </BottomActionBar>
+      <AlertDialog
+        open={declineOpen()}
+        onOpenChange={setDeclineOpen}
+        title={t("consent.decline_title")}
+        description={t("consent.decline_desc")}
+        cancelText={t("consent.decline_back")}
+        confirmText={t("consent.decline")}
+        destructive
+        onConfirm={decline}
+      />
     </div>
   );
 }

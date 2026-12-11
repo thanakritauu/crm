@@ -11,10 +11,10 @@ import { groupByMonth } from "~/services/history-service";
  * แถวแบบหน้าการแจ้งเตือน (ActivityRow): ไอคอน ได้รับ = เหรียญ / ใช้ = ของขวัญ · ข้อความ 14/600 + จำนวน (+เขียว / -แดง)
  * · วันที่ · ที่มา 12 สีเทา · หัวเดือน 14/600
  */
-export function TransactionList(props: { items: PointTransaction[]; unit: string; emptyText: string }) {
+export function TransactionList(props: { items: PointTransaction[]; unit: string; emptyText: string; emptyAction?: { label: string; href: string } }) {
   const { t } = useI18n();
   return (
-    <Show when={props.items.length > 0} fallback={<ActivityEmpty icon={IconHistory} title={props.emptyText} />}>
+    <Show when={props.items.length > 0} fallback={<ActivityEmpty icon={IconHistory} title={props.emptyText} action={props.emptyAction} />}>
       <For each={groupByMonth(props.items)}>
         {(group) => (
           <section>

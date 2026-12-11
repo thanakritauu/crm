@@ -7,6 +7,7 @@ import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
 import { translate, useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { cn, formatDate, formatNumber, txText } from "~/lib/utils";
+import { usePartnerPath } from "~/lib/theme";
 import type { PointTransaction } from "~/mocks/history";
 import { pointsExpire } from "~/prototype/settings";
 import { expiringPoints, groupByMonth, historyService } from "~/services/history-service";
@@ -54,7 +55,10 @@ export function PointHistory(props: { filter?: string; onFilter: (f: PointFilter
     { value: "redeemed", label: t("core.tab_redeemed") },
     ...(pointsExpire() ? [{ value: "expired" as PointFilter, label: t("history.history_type.expired_coin") }] : []),
   ];
+  const to = usePartnerPath();
   const filter = (): PointFilter => (filters().some((f) => f.value === props.filter) ? (props.filter as PointFilter) : "received");
+  // ใบเสร็จ (ถ่ายรูป) ที่ส่งแล้วยังรอตรวจ — เดิมไม่เห็นที่ไหนเลยจนกว่าจะอนุมัติ (journey audit 2026-12-11) · อยู่บนสุดของแท็บคะแนนที่ได้รับ ยังไม่นับเข้ายอด
+  const pending = () => (filter() === "received" ? session.receiptReviews.filter((r) => r.status === "pending") : []);
   const items = (): PointTransaction[] => {
     if (filter() === "expired") return expiringPoints();
     const list = session.pointHistory.filter((p) => (filter() === "received" ? p.amount > 0 : p.amount < 0));
@@ -64,7 +68,32 @@ export function PointHistory(props: { filter?: string; onFilter: (f: PointFilter
     <>
       <Filters tabs={props.tabs} value={filter()} items={filters()} onChange={props.onFilter} />
       {/* หัวเดือนแบบเดียวกับประวัติคอยน์ (TransactionList · 2026-12-02) */}
-      <Show when={items().length} fallback={<ActivityEmpty icon={IconHistory} title={t("core.no_points_history_yet")} />}>
+      <Show when={pending().length}>
+        <section>
+          <ActivityGroupTitle>{t("mission.submission_status.pending")}</ActivityGroupTitle>
+          <For each={pending()}>
+            {(r) => (
+              <ActivityRow
+                icon={IconClock}
+                title={t("hist.receipt_pending", { points: formatNumber(r.points) })}
+                date={dateText(r.submitted_at)}
+                amount={{ text: `+${formatNumber(r.points)}`, tone: "dark" }}
+              />
+            )}
+          </For>
+        </section>
+      </Show>
+      <Show
+        when={items().length || pending().length}
+        fallback={
+          <ActivityEmpty
+            icon={IconHistory}
+            title={t("core.no_points_history_yet")}
+            // ประวัติว่าง → ชวนไปสะสมคะแนน (ทางไปต่อ ไม่ใช่ทางตัน)
+            action={filter() === "received" ? { label: t("component.card_member.collect_points"), href: to("earn") } : undefined}
+          />
+        }
+      >
         <For each={groupByMonth(items())}>
           {(group) => (
             <section>
@@ -93,6 +122,7 @@ export function PointHistory(props: { filter?: string; onFilter: (f: PointFilter
 
 export function CoinHistory(props: { filter?: string; onFilter: (f: CoinFilter) => void; tabs?: boolean }) {
   const { t } = useI18n();
+  const to = usePartnerPath();
   const filter = (): CoinFilter => (props.filter === "out" ? "out" : "in");
   const label = (d: CoinFilter) => (d === "in" ? t("history.coins_received") : t("history.coins_used"));
   return (
@@ -110,6 +140,8 @@ export function CoinHistory(props: { filter?: string; onFilter: (f: CoinFilter) 
         items={filter() === "in" ? historyService.coinsReceived() : historyService.coinsUsed()}
         unit={t("common.coins")}
         emptyText={t("history.no_history_found", { type: label(filter()) })}
+        // ยังไม่มีคอยน์ → ชวนไปทำภารกิจ (คอยน์ได้จากภารกิจเท่านั้น)
+        emptyAction={filter() === "in" ? { label: t("mission.mission"), href: to("missions") } : undefined}
       />
     </>
   );

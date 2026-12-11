@@ -226,7 +226,7 @@ function ProductCatalog(props: { cat: string; sort: PrivilegeSort }) {
                 title={it.title}
                 cost={it.points}
                 unit="points"
-                balance={session.isMember ? session.customer.points : 0}
+                balance={session.customer.points}
                 overlay={it.overlay}
                 tag={it.tag}
               />

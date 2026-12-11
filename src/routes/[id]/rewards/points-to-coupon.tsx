@@ -8,13 +8,11 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { FieldError, Input, Label } from "~/components/ui/input";
 import { InfoBox, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
-import { requireMember } from "~/lib/member-gate";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { cn, delay, formatNumber } from "~/lib/utils";
 import { exchangeSettings as cfg, historyService, restoreExchangeState, type ExchangeRecord } from "~/services/history-service";
-import { useMemberOnly } from "~/lib/member-gate";
 
 /**
  * /:partner/rewards/points-to-coupon — แลกคะแนนเป็นคูปองส่วนลด (เข้าจากแท็บแลกคูปอง)
@@ -29,7 +27,6 @@ import { useMemberOnly } from "~/lib/member-gate";
 const STEP_BTN = "border-primary-surface bg-primary-surface text-primary";
 
 export default function ExchangePointPage() {
-  useMemberOnly();
   const { t } = useI18n();
   const to = usePartnerPath();
   const navigate = useNavigate();
@@ -88,7 +85,6 @@ export default function ExchangePointPage() {
     e.preventDefault();
     if (!canSubmit() || submitting()) return;
     // Guest แลกคะแนนเป็นคูปองไม่ได้ (Figma ตาราง Guest vs Member) → modal ชวนสมัคร
-    if (!session.isMember) return requireMember(() => {});
     setSubmitting(true);
     await delay(800);
     const rec = historyService.exchangePoints(amount());

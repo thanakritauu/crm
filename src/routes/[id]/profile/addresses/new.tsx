@@ -7,7 +7,6 @@ import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { addressService, type AddressInput } from "~/services/address-service";
 import { DiscardChangesModal } from "~/components/ui/discard-changes-modal";
-import { useMemberOnly } from "~/lib/member-gate";
 import { useGoBack, useBackWith } from "~/lib/navigation";
 
 /**
@@ -16,7 +15,6 @@ import { useGoBack, useBackWith } from "~/lib/navigation";
  * บันทึก → addressService.add → กลับหน้ารายการพร้อม toast "เพิ่ม...สำเร็จ" · โหมดเลือก → กลับหน้าที่เรียกพร้อม ?address=<ที่อยู่ใหม่>
  */
 export default function NewAddressPage() {
-  useMemberOnly();
   const { t } = useI18n();
   const navigate = useNavigate();
   const goBack = useGoBack();

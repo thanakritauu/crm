@@ -9,7 +9,6 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
-import { useMemberOnly } from "~/lib/member-gate";
 import { canRedeemPrivilege, session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
 import { delay, formatNumber } from "~/lib/utils";
@@ -27,7 +26,6 @@ import { IconGift, IconInfo } from "~/components/ui/icons";
  */
 export default function PrivilegeSummary() {
   // หน้าสรุปการแลกสำหรับสมาชิกเท่านั้น — Guest เปิดตรงด้วย URL → กลับโปรไฟล์ + modal ชวนสมัคร (2026-12-11)
-  useMemberOnly();
   const { t } = useI18n();
   const { theme } = useTheme();
   const params = useParams();

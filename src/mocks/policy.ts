@@ -84,3 +84,6 @@ export const registrationFields = [
     }
   }
 ] as const;
+
+/** ฉบับของนโยบายความเป็นส่วนตัว (วันที่ประกาศใช้) — เปลี่ยนเมื่อมีการอัปเดต → สมาชิกทุกคนต้องกดยอมรับใหม่ (consent-service) */
+export const CONSENT_VERSION = "2026-11-17T00:00:00+07:00";

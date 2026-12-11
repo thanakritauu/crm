@@ -1,55 +1,38 @@
-import { useNavigate } from "@solidjs/router";
-import { createSignal, onMount } from "solid-js";
-import { AlertDialog } from "~/components/ui/modal";
-import { useI18n } from "~/lib/i18n";
+import { useLocation, useNavigate } from "@solidjs/router";
+import { createEffect, onMount, type Accessor } from "solid-js";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { IconGift } from "~/components/ui/icons";
+import { consentService } from "~/services/consent-service";
 
 /**
- * จำกัดสิทธิ์โหมด Guest (Figma "ความแตกต่าง Guest Mode vs Member")
- * Guest สะสมคะแนนและทำภารกิจได้ · แลกของรางวัล / ใช้คูปอง / เชื่อมต่อแพลตฟอร์ม ฯลฯ ต้องเป็นสมาชิก
- * ใช้: requireMember(() => ทำต่อ) — ถ้าเป็น Guest จะเปิด modal ชวนสมัครสมาชิกแทน
- * วาง <MemberGateModal /> ไว้ครั้งเดียวใน app shell
+ * แอปสำหรับสมาชิกเท่านั้น — ไม่มีโหมด Guest แล้ว (เจ้าของเอาออก 2026-12-11)
+ * หน้าในแอป (ไม่ใช่ welcome / auth/*) เมื่อยังไม่ได้เข้าสู่ระบบเป็นสมาชิก → หน้าเข้าสู่ระบบ
+ * วางครั้งเดียวใน app shell · `ready` = โหลด session จาก localStorage แล้ว (onMount ของ Shell ทำหลังหน้าลูก)
  */
-const [open, setOpen] = createSignal(false);
-
-export function requireMember(action: () => void) {
-  if (session.isMember) return action();
-  setOpen(true);
+export function useMembersOnlyApp(ready: Accessor<boolean>) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  createEffect(() => {
+    if (!ready()) return;
+    const [, partner] = location.pathname.split("/");
+    if (!partner || /\/(welcome|auth)(\/|$)/.test(location.pathname)) return;
+    if (session.loggedIn && session.isMember) return;
+    navigate(`/${partner}/welcome`, { replace: true });
+  });
 }
 
 /**
- * หน้าสำหรับสมาชิกเท่านั้น (ข้อมูลส่วนตัว, สมุดที่อยู่, เชื่อมต่อแพลตฟอร์ม, แลกคะแนนเป็นคูปอง)
- * Guest เปิดตรงด้วย URL → กลับหน้าโปรไฟล์ + modal ชวนสมัครสมาชิก
+ * หน้าสมัครสมาชิก / เข้าสู่ระบบที่ต้องยอมรับนโยบายความเป็นส่วนตัวก่อน (2026-12-11)
+ * ยังไม่ยอมรับฉบับปัจจุบัน (ใหม่ / ถอนแล้ว / นโยบายอัปเดต) → หน้ายอมรับ แล้วกลับมาที่ `self`
  * รอ restoreSession (onMount ของ Shell ทำหลังหน้าลูก) ก่อนตรวจ
  */
-export function useMemberOnly() {
+export function useConsentRequired(self: () => string, enabled: () => boolean = () => true) {
   const navigate = useNavigate();
   const to = usePartnerPath();
   onMount(() =>
     setTimeout(() => {
-      if (session.isMember) return;
-      navigate(to("profile"), { replace: true });
-      setOpen(true);
+      if (!enabled() || consentService.isValid()) return;
+      navigate(to(`auth/consent?next=${encodeURIComponent(self())}`), { replace: true });
     }, 0),
-  );
-}
-
-export function MemberGateModal() {
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const to = usePartnerPath();
-  return (
-    <AlertDialog
-      open={open()}
-      onOpenChange={setOpen}
-      icon={<IconGift size={20} />}
-      title={t("auth.member_only_title")}
-      description={t("auth.member_only_desc")}
-      cancelText={t("auth.later")}
-      confirmText={t("profile.register_button")}
-      onConfirm={() => navigate(to("auth/member-check"))}
-    />
   );
 }

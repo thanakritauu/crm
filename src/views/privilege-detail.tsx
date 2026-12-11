@@ -12,7 +12,6 @@ import { GiftIcon } from "~/components/reward/icons";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { EmptyData } from "~/components/ui/empty-data";
 import { PageLoading } from "~/components/ui/page-loading";
-import { requireMember } from "~/lib/member-gate";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
@@ -243,7 +242,7 @@ export default function PrivilegeDetail() {
               <DetailActionBar
                 redeem={item().points > 0 ? { unit: "points", cost: item().points } : undefined}
               >
-                <Button size="block" onClick={() => requireMember(startRedeem)} disabled={disabled()}>
+                <Button size="block" onClick={startRedeem} disabled={disabled()}>
                   {state() === "expired_redeem"
                     ? t("privilage.redemption_period_has_ended")
                     : state() === "not_started"

@@ -64,7 +64,8 @@ export function legacyRedirect(path: string, search: string): string | null {
   if (path === "settings") return withQuery("profile");
   // เข้าสู่ระบบ / สมัคร
   if (path === "landing") return withQuery("welcome");
-  if (path === "user-verification") return withQuery("auth/member-check");
+  // หน้า "เคยเป็นสมาชิกแล้วหรือยัง?" เอาออก (2026-12-11) → ขั้นยืนยันเบอร์ของลูกค้าใหม่
+  if (path === "user-verification") return withQuery("auth/verify-phone?action=join");
   if (path === "verify-by-phone") return withQuery("auth/verify-phone");
   if (path === "register") return withQuery("auth/register");
   if (path === "consent") return withQuery("auth/consent");

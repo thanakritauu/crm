@@ -7,6 +7,7 @@ import { redeemHistory as initialRedeem, pointHistory as initialPointHistory, co
 import { notifications as initialNotifications, type AppNotification } from "~/mocks/notifications";
 import { rewards } from "~/mocks/rewards";
 import { privileges } from "~/mocks/privileges";
+import { CONSENT_VERSION } from "~/mocks/policy";
 import { tierStatus, tierAllows } from "~/services/tier-service";
 
 /**
@@ -26,6 +27,10 @@ type SessionState = {
   /** ใบเสร็จ (ถ่ายรูป) ที่ส่งรอเจ้าหน้าที่ตรวจ — ครบเวลาแล้วอนุมัติ ได้คะแนน + แจ้งเตือน (notificationService.syncTimed) */
   receiptReviews: { id: string; submitted_at: string; points: number; status: "pending" | "approved" }[];
   language: "th" | "en";
+  /** ความยินยอมนโยบายความเป็นส่วนตัว (จำเป็น) — null = ยังไม่ยอมรับ / ถอนแล้ว (consent-service) */
+  consent: { version: string; accepted_at: string } | null;
+  /** รับข่าวสาร (ไม่บังคับ) — updated_at = เวลาที่สมัคร/ยกเลิกล่าสุด */
+  marketing: { subscribed: boolean; updated_at: string } | null;
 };
 
 const STORAGE_KEY = "charmiss-prototype-session-v2";
@@ -41,6 +46,9 @@ const initialState = (): SessionState => ({
   notifications: structuredClone(initialNotifications),
   receiptReviews: [],
   language: "th",
+  // สมาชิกตัวอย่างยอมรับนโยบายฉบับปัจจุบันไว้แล้ว
+  consent: { version: CONSENT_VERSION, accepted_at: "2026-11-17T10:12:00+07:00" },
+  marketing: { subscribed: true, updated_at: "2026-11-17T10:12:00+07:00" },
 });
 
 const [session, setSession] = createStore<SessionState>(initialState());
@@ -85,8 +93,8 @@ export function restoreSession() {
       const customer = { ...base.customer, ...saved.customer };
       // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
       if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
-      // รหัสสมาชิกแก้ไม่ได้ → ใช้ค่าจาก mock เสมอ (รูปแบบ charmiss000000005)
-      customer.member_code = base.customer.member_code;
+      // รหัสสมาชิกแก้ไม่ได้ → ข้อมูลเก่าที่ไม่มี/ผิดรูปแบบใช้ค่าจาก mock (รูปแบบ charmiss + เลข 9 หลัก)
+      if (!/^charmiss\d{9}$/.test(customer.member_code ?? "")) customer.member_code = base.customer.member_code;
       setSession({ ...base, ...saved, notifications: notis, customer });
     }
     sessionActions.expireCoupons();
@@ -146,22 +154,73 @@ export const sessionActions = {
     persist();
   },
   /**
-   * เข้าแบบ Guest (Figma Home_Guest mode): บัญชีใหม่ยังไม่สมัครสมาชิก — คะแนน 0 ไม่มีประวัติ/คูปอง
-   * คะแนนที่สะสมระหว่างเป็น Guest ยังอยู่เมื่อสมัครสมาชิกภายหลัง
+   * prototype "ลูกค้าใหม่" (ยังไม่เคยเป็นสมาชิก · 2026-12-11): บัญชี LINE ใหม่ ยังไม่ได้เข้าสู่ระบบ/สมัคร
+   * คะแนน/คอยน์ 0 · ไม่มีประวัติ คูปอง การแจ้งเตือน ที่อยู่ · ยังไม่ยอมรับนโยบาย · รหัสสมาชิกใหม่
+   * ชื่อ/เบอร์ได้จากฟอร์มสมัคร · วันเกิด/อีเมลกรอกเองที่ข้อมูลส่วนตัว
    */
-  enterGuest() {
+  startNewUser() {
     const base = initialState();
     setSession({
       ...base,
-      loggedIn: true,
+      loggedIn: false,
       isMember: false,
-      customer: { ...base.customer, name: "", surname: "", phone: "", email: "", birthday: "", points: 0 },
+      customer: {
+        ...base.customer,
+        id: "cus-new",
+        member_code: "charmiss000000128",
+        line_display_name: "Mint",
+        name: "",
+        surname: "",
+        phone: "",
+        email: "",
+        birthday: "",
+        gender: "unspecified",
+        id_card: undefined,
+        profile_image: "",
+        member_since: new Date().toISOString().slice(0, 10),
+        points: 0,
+        coins: 0,
+        stats: { monthly_points: 0, checkin_streak: 0, owner_shop: "" },
+        address: { detail: "", province: "", district: "", sub_district: "", zipcode: "" },
+      },
       myCoupons: [],
+      redeemHistory: [],
       pointHistory: [],
       coinHistory: [],
-      redeemHistory: [],
+      notifications: [],
+      receiptReviews: [],
       language: session.language,
+      consent: null,
+      marketing: null,
     });
+    persist();
+  },
+  /** prototype "ลูกค้าเดิม": บัญชีสมาชิกตัวอย่าง (มีคะแนน/ประวัติ) ยังไม่ได้เข้าสู่ระบบ — ยอมรับนโยบายฉบับปัจจุบันไว้แล้ว */
+  startExistingUser() {
+    setSession({ ...initialState(), loggedIn: false, language: session.language });
+    persist();
+  },
+  /** รวมบัญชีเดิม (เคยเป็นสมาชิกช่องทางอื่น · ยืนยันเบอร์แล้ว) → ข้อมูลสมาชิกเดิม · ความยินยอมที่เพิ่งให้ยังอยู่ */
+  loadExistingAccount() {
+    const { consent, marketing, language } = session;
+    setSession({ ...initialState(), loggedIn: true, isMember: true, consent, marketing, language });
+    persist();
+  },
+  /** ยอมรับนโยบายฉบับ `version` (+ เลือกรับข่าวสารได้) — บันทึกวันเวลา */
+  acceptConsent(version: string, marketing?: boolean) {
+    const at = new Date().toISOString();
+    setSession("consent", { version, accepted_at: at });
+    if (marketing !== undefined) setSession("marketing", { subscribed: marketing, updated_at: at });
+    persist();
+  },
+  /** ถอนความยินยอม → ล้างการยอมรับ + ออกจากระบบ (เข้าสู่ระบบครั้งถัดไปต้องยอมรับใหม่) */
+  withdrawConsent() {
+    setSession({ consent: null, loggedIn: false });
+    persist();
+  },
+  /** สมัคร / ยกเลิกรับข่าวสาร (ไม่กระทบการใช้งาน) */
+  setMarketing(subscribed: boolean) {
+    setSession("marketing", { subscribed, updated_at: new Date().toISOString() });
     persist();
   },
   setMember(isMember: boolean) {
@@ -204,7 +263,7 @@ export const sessionActions = {
       produce((s) => {
         s.customer.points -= reward.points;
         s.redeemHistory.unshift({ id: `rh-${Date.now()}`, name: reward.name, points: reward.points, date: now(), status: "pending", kind: "reward", address });
-        addNotification(s, { key: "redeem_reward", params: { name: reward.name, points: reward.points }, type: "redeem", icon: "gift", link: `rewards/${reward.id}` });
+        addNotification(s, { key: "redeem_reward", params: { name: reward.name, points: reward.points }, type: "redeem", icon: "gift", link: "rewards?type=history" });
         s.pointHistory.unshift({ id: `ph-${Date.now()}`, amount: -reward.points, date: now(), ...msgFields({ key: "hist.used_points", params: { points: reward.points, name: reward.name } }, { key: "hist.src_reward" }) });
       }),
     );

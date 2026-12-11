@@ -4,7 +4,6 @@ import { CodeDialog } from "~/components/coupon/code-dialog";
 import { ConfirmModal } from "~/components/ui/modal";
 import { Button } from "~/components/ui/button";
 import { useI18n } from "~/lib/i18n";
-import { requireMember } from "~/lib/member-gate";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { formatDate } from "~/lib/utils";
@@ -98,7 +97,7 @@ export default function CouponDetail() {
             <Show
               when={canReopenCode()}
               fallback={
-                <Button size="block" disabled={!usable()} onClick={() => requireMember(() => setConfirm(true))}>
+                <Button size="block" disabled={!usable()} onClick={() => setConfirm(true)}>
                   {c().status === "used"
                     ? t("common.expired_use_overlay")
                     : c().status === "expired"

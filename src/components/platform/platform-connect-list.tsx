@@ -8,7 +8,6 @@ import { ConfirmModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
-import { requireMember } from "~/lib/member-gate";
 import { usePartnerPath } from "~/lib/theme";
 import { cn, delay } from "~/lib/utils";
 import { restorePlatformState, type PlatformKey } from "~/mocks/platforms";
@@ -32,7 +31,7 @@ export function PlatformConnectList(props: { class?: string }) {
 
   // list() อ่าน platformState.bindings จึง reactive เมื่อผูก/ยกเลิก
   const enabled = () => platformService.list().filter((p) => p.is_enabled);
-  const connect = (p: PlatformKey) => requireMember(() => navigate(to(`profile/platforms/${p}`)));
+  const connect = (p: PlatformKey) => navigate(to(`profile/platforms/${p}`));
 
   // ConfirmModal เรียก onOpenChange(false) ก่อน onConfirm → เก็บแพลตฟอร์มที่เลือกไว้แยก ไม่ให้หายก่อนยกเลิกเชื่อมต่อจริง
   let pendingUnbind: PlatformItem | undefined;

@@ -1,6 +1,7 @@
-import { useNavigate } from "@solidjs/router";
-import { createSignal, Show } from "solid-js";
-import { GuestMemberModal } from "~/components/account/guest-member-modal";
+import { consentService } from "~/services/consent-service";
+import { useLocation, useNavigate } from "@solidjs/router";
+import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { Toast } from "~/components/ui/toast";
 import { BrandHeader } from "~/components/layout/brand-header";
 import { Button } from "~/components/ui/button";
 import { PageLoading } from "~/components/ui/page-loading";
@@ -9,15 +10,14 @@ import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
 import { outsideLine } from "~/prototype/settings";
 import { LanguageSheet } from "~/components/figma/language-sheet";
-import { IconInfo, IconSmartphone, IconUser } from "~/components/ui/icons";
+import { IconSmartphone } from "~/components/ui/icons";
 
 /**
  * /:partner/landing — เลือกวิธีเข้าสู่ระบบ/สมัครสมาชิก
  * Figma: Select_Login (1279:9620, เปิดใน LINE) · Select_Register (1279:9750, เปิดนอก LINE เพิ่มปุ่มเบอร์มือถือ)
  * - LINE → (จำลอง LINE Login) → user-verification "คุณเคยเป็นสมาชิกแล้วหรือยัง?"
  * - เบอร์มือถือ (นอก LINE) → ยืนยันเบอร์ + OTP (verify-by-phone?action=signin)
- * - Guest → เข้าหน้าแรกแบบไม่สมัครสมาชิก (sessionActions.enterGuest)
- * - "ความต่างระหว่าง Guest กับ Member" → ตารางเปรียบเทียบ (GuestMemberModal)
+ * - ไม่มีโหมด Guest แล้ว (เจ้าของเอาออก 2026-12-11) — ต้องเข้าสู่ระบบ/สมัครสมาชิกเท่านั้น
  * เปิดนอก LINE จำลองได้จากเมนู prototype
  */
 export default function Landing() {
@@ -26,25 +26,36 @@ export default function Landing() {
   const to = usePartnerPath();
   const navigate = useNavigate();
   const [loading, setLoading] = createSignal(false);
-  const [compareOpen, setCompareOpen] = createSignal(false);
   const [languageOpen, setLanguageOpen] = createSignal(false);
+  // มาจากถอนความยินยอม (หน้านโยบายในโปรไฟล์) → แจ้งว่าออกจากระบบแล้ว 3 วินาที
+  const location = useLocation<{ toast?: "consent_withdrawn" }>();
+  const [toast, setToast] = createSignal<string>();
+  onMount(() => {
+    if (location.state?.toast !== "consent_withdrawn") return;
+    setToast(t("consent.withdrawn_toast"));
+    const timer = setTimeout(() => setToast(undefined), 3000);
+    onCleanup(() => clearTimeout(timer));
+  });
 
+  /** ยังไม่ยอมรับนโยบายฉบับปัจจุบัน (ครั้งแรก / ถอนแล้ว / อัปเดต) → ยอมรับก่อน แล้วไป `next` (2026-12-11) */
+  const go = (next: string) => navigate(to(consentService.isValid() ? next : `auth/consent?next=${encodeURIComponent(next)}`));
+  /**
+   * LINE Login (จำลอง) — 2 flow (เจ้าของ 2026-12-11):
+   * ลูกค้าเดิม (บัญชี LINE นี้เป็นสมาชิกแล้ว) → หน้าแรก · ลูกค้าใหม่ → ยืนยันเบอร์ + OTP → ระบบตรวจเบอร์ → รวมบัญชีเดิม / สมัคร
+   */
   const loginWithLine = () => {
     setLoading(true);
     setTimeout(() => {
       sessionActions.login();
-      navigate(to("auth/member-check"));
+      go(session.isMember ? "home" : "auth/verify-phone?action=join");
     }, 900);
   };
-  const loginWithPhone = () => navigate(to("auth/verify-phone?action=signin"));
-  const enterGuest = () => {
-    sessionActions.enterGuest();
-    navigate(to("home"), { replace: true });
-  };
+  /** เบอร์มือถือ (นอก LINE): ลูกค้าเดิม → OTP เข้าสู่ระบบ · ลูกค้าใหม่ → ยืนยันเบอร์ + ตรวจเบอร์ (เหมือน LINE) */
+  const loginWithPhone = () => go(session.isMember ? "auth/verify-phone?action=signin" : "auth/verify-phone?action=join");
 
   return (
     <div class="flex min-h-screen flex-col bg-white">
-      {/* เปลี่ยนภาษาได้ก่อนเข้าสู่ระบบ (Guest ก็เปลี่ยนได้) */}
+      {/* เปลี่ยนภาษาได้ก่อนเข้าสู่ระบบ */}
       <BrandHeader
         right={
           <button
@@ -77,27 +88,12 @@ export default function Landing() {
               {t("auth.mobile_number")}
             </Button>
           </Show>
-          <div class="flex items-center gap-4" aria-hidden="true">
-            <span class="h-px flex-1 bg-stroke" />
-            <span class="text-14 text-gray">{t("landing.or")}</span>
-            <span class="h-px flex-1 bg-stroke" />
-          </div>
-          {/* ปุ่มหลักมีปุ่มเดียวต่อกลุ่ม — Guest เป็นปุ่มรอง (LINE/เบอร์โทร = ทางหลัก · 2026-11-28) */}
-          <Button variant="secondary" size="block" onClick={enterGuest}>
-            <IconUser size={20} />
-            {t("landing.register_guest")}
-          </Button>
         </div>
-        {/* ลิงก์ตัวสีเทา → เปิด bottom sheet เปรียบเทียบ Guest / Member (2026-11-28) */}
-        <button type="button" class="flex items-center gap-2 pt-6 text-14 text-gray underline" onClick={() => setCompareOpen(true)}>
-          <IconInfo size={16} />
-          {t("auth.guest_vs_member_link")}
-        </button>
       </div>
 
-      <GuestMemberModal open={compareOpen()} onOpenChange={setCompareOpen} />
       <LanguageSheet open={languageOpen()} onOpenChange={setLanguageOpen} />
       <PageLoading show={loading()} message={t("account.line_login_loading")} />
+      <Toast text={toast()} position="page" />
     </div>
   );
 }

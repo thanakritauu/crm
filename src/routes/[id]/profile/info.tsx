@@ -13,7 +13,6 @@ import { cn } from "~/lib/utils";
 import type { Customer } from "~/mocks/customer";
 import { pendingProfile } from "~/lib/pending-profile";
 import { DiscardChangesModal } from "~/components/ui/discard-changes-modal";
-import { useMemberOnly } from "~/lib/member-gate";
 import { IconCalendar } from "~/components/ui/icons";
 import { useGoBack, useBackWith } from "~/lib/navigation";
 import { SelectedCheck } from "~/components/ui/selected-check";
@@ -37,7 +36,6 @@ import { Avatar } from "~/components/ui/avatar";
 type Form = Pick<Customer, "name" | "surname" | "phone" | "email" | "birthday" | "gender">;
 
 export default function PersonalInformation() {
-  useMemberOnly();
   const { t } = useI18n();
   const to = usePartnerPath();
   const navigate = useNavigate();

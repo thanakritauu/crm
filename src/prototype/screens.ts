@@ -11,9 +11,8 @@ export const screenGroups: ScreenGroup[] = [
   {
     title: "เข้าสู่ระบบ / สมัครสมาชิก",
     screens: [
-      { path: "welcome", title: "หน้าต้อนรับ + ปุ่ม LINE", status: "done" },
-      { path: "auth/member-check", title: "เคยเป็นสมาชิกแล้วหรือยัง?", status: "done" },
-      { path: "auth/verify-phone?action=merge", title: "ยืนยันเบอร์โทร + OTP", status: "done" },
+      { path: "welcome", title: "หน้าต้อนรับ + ปุ่ม LINE (ไม่มี Guest)", status: "done" },
+      { path: "auth/verify-phone?action=join", title: "ยืนยันเบอร์ + OTP (ระบบตรวจเบอร์)", status: "done" },
       { path: "auth/register", title: "สมัครสมาชิก", status: "done" },
       { path: "auth/consent", title: "ข้อตกลงและความยินยอม", status: "done" },
     ],

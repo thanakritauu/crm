@@ -609,6 +609,7 @@
   "platform.unbound_toast": "ยกเลิกเชื่อมต่อบัญชี {{platform}} แล้ว",
   "privacy.consent_saved_toast": "บันทึกการยินยอมแล้ว",
   "otp.resent_toast": "ส่งรหัส OTP ใหม่ไปที่ {{phone}} แล้ว",
+  "hist.receipt_pending": "ใบเสร็จรอตรวจสอบ ได้รับ {{points}} คะแนนเมื่ออนุมัติ",
   "hist.earned_connect_mission": "คุณได้รับ {{points}} คะแนน จากภารกิจเชื่อมต่อแพลตฟอร์มออนไลน์",
   "mission.important_badge": "ภารกิจสำคัญ",
   "mission.connect_title": "เชื่อมต่อแพลตฟอร์มออนไลน์",

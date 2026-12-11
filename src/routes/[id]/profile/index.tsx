@@ -1,10 +1,9 @@
+import { consentDate, consentService, consentTime } from "~/services/consent-service";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { LanguageSheet } from "~/components/figma/language-sheet";
-import { BalanceBar, BalanceSplit } from "~/components/ui/balance-bar";
+import { BalanceSplit } from "~/components/ui/balance-bar";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
-import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import { AlertDialog } from "~/components/ui/modal";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
@@ -22,14 +21,13 @@ import { IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogo
  *   แถว: ไอคอน 20px + ชื่อ 16/500 py-[16px] + ลูกศรขวา, เส้นคั่น border-[#EBEBEB]
  *   กลุ่ม "โปรไฟล์": ข้อมูลส่วนตัว, ที่อยู่จัดส่ง (pick-address), แลกคะแนนเป็นคูปอง (exchange-point)
  *   กลุ่ม "การตั้งค่า": เชื่อมต่อแพลตฟอร์มออนไลน์, ภาษา (เปิด dialog เลือกภาษา)
- *   guest → การ์ด bg-secondary-surface "คุณยังไม่ได้เป็นสมาชิก" + ปุ่มสมัครสมาชิก, เมนูกดไม่ได้
  *   กลับมาจากหน้าแก้ไขพร้อม state.status → toast "อัปเดตข้อมูล สำเร็จ" 3 วินาที
  * Figma (871:4783): แถบชมพู 171px + การ์ดคะแนนรวม + เมนู + bottom sheet เลือกภาษา — เก็บเมนู "แลกคะแนนเป็นคูปอง" ของเว็บจริงไว้
  * (เดิม) Prototype: ตัด exchange-point (ยังไม่มีหน้า), เพิ่มกลุ่ม "กิจกรรมของฉัน" (คูปอง/ประวัติคะแนน/ประวัติคอยน์)
  *   และ การตั้งค่า / นโยบาย / ออกจากระบบ (sessionActions.logout → landing) ตาม brief
  *   ที่อยู่จัดส่ง → personal-information/address (แทน pick-address)
  */
-type MenuItem = { name: string; icon: () => JSX.Element; path?: string; onClick?: () => void; danger?: boolean; badge?: () => JSX.Element };
+type MenuItem = { name: string; icon: () => JSX.Element; path?: string; onClick?: () => void; danger?: boolean; badge?: () => JSX.Element; sub?: () => string | undefined };
 
 /** ไอคอนเมนู 16px — Solar Linear (สี = text-gray ผ่าน currentColor) */
 const Icons = {
@@ -70,7 +68,6 @@ export default function Profile() {
     onCleanup(() => clearTimeout(timer));
   });
 
-  const isGuest = () => !session.isMember;
 
   /**
    * เมนู: โปรไฟล์ (ข้อมูลส่วนตัว / ที่อยู่) · กระเป๋าของฉัน (คูปองของฉัน / ประวัติ) · การตั้งค่า (แพลตฟอร์ม / นโยบาย / ภาษา)
@@ -104,7 +101,13 @@ export default function Profile() {
       menu: [
         // เชื่อมต่อแพลตฟอร์มออนไลน์อยู่บนสุดของหมวดการตั้งค่า (2026-11-26)
         { name: t("profile.connect_platform"), icon: Icons.link, path: "profile/platforms" },
-        { name: t("common.privacy_policy"), icon: Icons.shield, path: "profile/privacy" },
+        {
+          name: t("common.privacy_policy"),
+          icon: Icons.shield,
+          path: "profile/privacy",
+          // วันเวลาที่ยอมรับนโยบาย (2026-12-11 · เจ้าของ)
+          sub: () => (consentService.isValid() && session.consent ? t("consent.accepted_at", { date: consentDate(session.consent.accepted_at), time: consentTime(session.consent.accepted_at) }) : undefined),
+        },
         {
           name: session.language === "en" ? t("profile.language_english") : t("profile.language_thai"),
           icon: Icons.globe,
@@ -115,7 +118,6 @@ export default function Profile() {
   ];
 
   const open = (item: MenuItem) => {
-    if (isGuest() && !item.danger) return;
     if (item.onClick) return item.onClick();
     if (item.path) navigate(to(item.path), { state: { profile: true } });
   };
@@ -133,58 +135,29 @@ export default function Profile() {
         {/* รูป | ชื่อ / ID — วางแบบทักทายหน้าแรก (เจ้าของ 2026-12-04): รูป 64 ซ้าย · ชื่อ 18/Semi ขาว · รหัสสมาชิก 12 ขาว · ปุ่มแคปซูลขาว "ข้อมูลส่วนตัว" ชิดขวา */}
         {/* ชื่อ + รหัสสมาชิกชิดกัน (ไม่มีช่องว่าง · เจ้าของ 2026-12-04 — เดิมรหัสอยู่แถวเดียวกับปุ่ม สูง 32 เลยห่างจากชื่อ) · ปุ่ม "ข้อมูลส่วนตัว" ชิดขวา กึ่งกลางแนวตั้งกับรูป */}
         <div class="flex items-center gap-2">
-          <Avatar size={64} guest={isGuest()} />
+          <Avatar size={64} />
           <div class="flex min-w-0 flex-1 flex-col">
             <p class="truncate text-18 font-semibold text-white">
-              {isGuest() ? t("me.guest_name") : session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
+              {session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
             </p>
             {/* รหัสสมาชิก (ย้ายมาจากหน้าแรก — ที่นั่นเป็นปุ่มเชื่อมต่อแพลตฟอร์มแทน · 2026-12-01) */}
-            <Show when={!isGuest()}>
-              <p class="truncate text-12 text-white">{session.customer.member_code}</p>
-            </Show>
+            <p class="truncate text-12 text-white">{session.customer.member_code}</p>
           </div>
-          <Show when={!isGuest()}>
-            <A
-              href={to("profile/info")}
-              state={{ profile: true }}
-              class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
-            >
-              <IconPen size={16} class="shrink-0" />
-              <span>{t("profile.edit_personal_info")}</span>
-            </A>
-          </Show>
+          <A
+            href={to("profile/info")}
+            state={{ profile: true }}
+            class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+          >
+            <IconPen size={16} class="shrink-0" />
+            <span>{t("profile.edit_personal_info")}</span>
+          </A>
         </div>
         {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
-        <Show when={!isGuest()} fallback={<BalanceBar unit="points" inline history={false} />}>
           {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด · แทนการ์ดที่มีปุ่ม "ดูประวัติคะแนน") */}
           <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
-        </Show>
       </div>
 
       <div class="mt-4 flex flex-col gap-4 px-4">
-
-        {/* ยังไม่เป็นสมาชิก (Figma Profile_Guest 871:4904) */}
-        <Show when={isGuest()}>
-          <Card class="flex items-center justify-between gap-2 p-4">
-            <div class="w-[210px] max-w-[65%]">
-              <p class="text-14 font-semibold text-dark">{t("me.guest_title")}</p>
-              <p class="mt-1 text-14 text-gray">{t("me.guest_description")}</p>
-            </div>
-            <Button variant="primary" size="sm" onClick={() => navigate(to("auth/member-check"))}>
-              {t("profile.register_button")}
-            </Button>
-          </Card>
-          {/* Guest เปลี่ยนภาษาได้ */}
-          <button type="button" onClick={() => setLanguageOpen(true)} class="flex w-full items-center justify-between border-b border-stroke py-4 text-left">
-            <span class="flex items-center gap-4">
-              <span class="flex size-4 items-center justify-center text-gray">{Icons.globe()}</span>
-              <span class="text-16 font-medium text-dark">{session.language === "en" ? t("profile.language_english") : t("profile.language_thai")}</span>
-            </span>
-            <IconChevronRight size={24} class="text-gray" />
-          </button>
-        </Show>
-
-        <Show when={!isGuest()}>
           <div class="flex flex-col gap-6">
             <For each={groups()}>
               {(g) => (
@@ -199,7 +172,10 @@ export default function Profile() {
                       >
                         <span class="flex items-center gap-4">
                           <span class="flex size-4 items-center justify-center text-gray">{item.icon()}</span>
-                          <span class={cn("text-16 font-medium", item.danger ? "text-error" : "text-dark")}>{item.name}</span>
+                          <span class="flex flex-col">
+                            <span class={cn("text-16 font-medium", item.danger ? "text-error" : "text-dark")}>{item.name}</span>
+                            <Show when={item.sub?.()}>{(sub) => <span class="text-12 text-gray">{sub()}</span>}</Show>
+                          </span>
                         </span>
                         <Show when={!item.danger}>
                           <span class="flex items-center gap-2">
@@ -214,7 +190,6 @@ export default function Profile() {
               )}
             </For>
           </div>
-        </Show>
 
         {/* ออกจากระบบ (ทั้งสมาชิกและ Guest) → ยืนยัน → กลับหน้า landing */}
         <button

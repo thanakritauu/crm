@@ -10,7 +10,6 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { useI18n } from "~/lib/i18n";
 import { addressService } from "~/services/address-service";
 import { Toast } from "~/components/ui/toast";
-import { useMemberOnly } from "~/lib/member-gate";
 import { takeFlash, useBackWith } from "~/lib/navigation";
 
 const TOAST_KEY: Record<AddressToast, string> = {
@@ -27,7 +26,6 @@ const TOAST_KEY: Record<AddressToast, string> = {
  *   ย้อนกลับ → /:partner/<return> โดยไม่เปลี่ยนที่อยู่
  */
 export default function AddressBookPage() {
-  useMemberOnly();
   const { t } = useI18n();
   const navigate = useNavigate();
   const backWith = useBackWith();

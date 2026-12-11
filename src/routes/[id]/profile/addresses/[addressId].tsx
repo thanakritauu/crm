@@ -7,7 +7,6 @@ import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
 import { addressService, type AddressInput } from "~/services/address-service";
 import { DiscardChangesModal } from "~/components/ui/discard-changes-modal";
-import { useMemberOnly } from "~/lib/member-gate";
 import { IconInfo, IconTrash } from "~/components/ui/icons";
 import { useGoBack, useBackWith } from "~/lib/navigation";
 
@@ -17,7 +16,6 @@ import { useGoBack, useBackWith } from "~/lib/navigation";
  * บันทึก / ลบ → กลับหน้ารายการ (คง query โหมดเลือก) พร้อม toast · ไม่พบที่อยู่ → กลับหน้ารายการ
  */
 export default function EditAddressPage() {
-  useMemberOnly();
   const { t } = useI18n();
   const navigate = useNavigate();
   const goBack = useGoBack();

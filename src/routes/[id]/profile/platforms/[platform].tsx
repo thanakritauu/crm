@@ -13,7 +13,6 @@ import { session, sessionActions } from "~/lib/session";
 import { cn, delay } from "~/lib/utils";
 import { restorePlatformState } from "~/mocks/platforms";
 import { normalizePlatform, platformService, type PlatformQuestion } from "~/services/platform-service";
-import { useMemberOnly } from "~/lib/member-gate";
 import { IconInfo } from "~/components/ui/icons";
 import { useBackWith, useGoBack } from "~/lib/navigation";
 import { SelectedCheck } from "~/components/ui/selected-check";
@@ -41,7 +40,6 @@ const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.get
 const LOOKBACK_DAYS = 90;
 
 export default function PlatformQuestionAnswer() {
-  useMemberOnly();
   const { t } = useI18n();
   const params = useParams();
   const goBack = useGoBack();

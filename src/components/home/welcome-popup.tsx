@@ -23,6 +23,8 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
   }
 };
 export const shouldShowWelcome = () => safe(() => welcomeEnabled() && !localStorage.getItem(HIDE_KEY) && !sessionStorage.getItem(SEEN_KEY), false);
+/** เห็นการต้อนรับแล้วในการเปิดแอปครั้งนี้ (เช่น หน้าสมัครสำเร็จ) → หน้าแรกไม่ขึ้นซ้ำ */
+export const markWelcomeSeen = () => safe(() => sessionStorage.setItem(SEEN_KEY, "1"), undefined);
 export const resetWelcome = () =>
   safe(() => {
     localStorage.removeItem(HIDE_KEY);

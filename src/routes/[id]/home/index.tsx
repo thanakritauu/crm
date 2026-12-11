@@ -2,7 +2,6 @@ import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { BannerCarousel, type BannerSlide } from "~/components/home/banner-carousel";
 import { HomeConnectChip } from "~/components/home/home-shortcuts";
-import { MemberCard } from "~/components/home/member-card";
 import { shouldShowWelcome, WelcomePopup } from "~/components/home/welcome-popup";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { NotificationBell } from "~/components/layout/notification-bell";
@@ -13,14 +12,13 @@ import { MissionShortcutList } from "~/components/mission/mission-shortcut-card"
 import { compareMissions } from "~/components/mission/mission-status";
 import { connectMission } from "~/services/connect-mission";
 import { privilegeState } from "~/components/privilege/privilege-card";
-import { Button } from "~/components/ui/button";
 import { IconChevronRight } from "~/components/ui/icons";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { Toast } from "~/components/ui/toast";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { cn, formatDate } from "~/lib/utils";
+import { formatDate } from "~/lib/utils";
 import type { Privilege } from "~/mocks/privileges";
 import { missionService } from "~/services/mission-service";
 import { privilegeService } from "~/services/privilege-service";
@@ -84,7 +82,7 @@ export default function Home() {
   });
   onMount(() => {
     // สมาชิกใหม่เห็นเสมอ · คนอื่นเห็นครั้งเดียวต่อการเปิดแอป จนกว่าจะติ๊ก "ไม่ต้องแสดงอีก"
-    setWelcome(!!location.state?.new_member || (session.isMember && shouldShowWelcome()));
+    setWelcome(!!location.state?.new_member || shouldShowWelcome());
     missionService.restore();
     connectMission.restore();
   });
@@ -106,14 +104,6 @@ export default function Home() {
 
   return (
     <div class="relative min-h-screen bg-white">
-      <Show
-        when={session.isMember}
-        fallback={
-          <div class="relative px-4 pt-6">
-            <MemberCard />
-          </div>
-        }
-      >
         {/* พื้นชมพูเข้มเสมอ (สวิตช์พื้นหลังเอาออก 2026-12-09 — เจ้าของ): พื้นคลุมทักทาย + การ์ดคะแนน|คอยน์ + การ์ดระดับสมาชิก ทั้งหมด โค้งล่าง (2026-11-26) */}
         <div class="relative flex flex-col gap-4 rounded-b-3xl bg-primary px-4 pb-4 pt-6">
           {/* ทักทาย: รูปโปรไฟล์ 64 (สูงเท่าชื่อ + แถวปุ่ม) | ชื่อ / แถวปุ่ม: เชื่อมต่อแพลตฟอร์ม … รีเฟรช · แจ้งเตือน (2026-12-01) */}
@@ -158,7 +148,6 @@ export default function Home() {
             <MissionShortcutList missions={ongoing()} />
           </section>
         </Show>
-      </Show>
 
       {/* แบนเนอร์ */}
       <div class="relative mt-6 px-4">
@@ -166,21 +155,6 @@ export default function Home() {
         <BannerCarousel slides={BANNER_SLIDES} />
       </div>
 
-      {/* Guest (Figma Home_Guest mode): ส่วนภารกิจ = กล่องชวนสมัครสมาชิกอย่างเดียว · สมาชิกไม่มีส่วนนี้ (ภารกิจแสดงเป็นการ์ดแนวนอนด้านบน) */}
-      <Show when={!session.isMember}>
-      <section class="relative mt-6 flex flex-col gap-2 px-4">
-        <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
-          <div class="flex items-center gap-2 rounded-2xl bg-secondary-surface p-4">
-            <div class="min-w-0 flex-1">
-              <p class="text-14 font-semibold text-dark">{t("auth.guest_mission_title")}</p>
-              <p class="text-14 text-gray">{t("auth.guest_mission_desc")}</p>
-            </div>
-            <Button variant="primary" size="md" onClick={() => navigate(to("auth/member-check"))}>
-              {t("auth.sign_up_now")}
-            </Button>
-          </div>
-      </section>
-      </Show>
 
       {/* ใช้คะแนนแลกสินค้า — ไม่มีสิทธิพิเศษให้แสดง (หรือเปิดตัวเลือก prototype "หน้าแรกยังไม่มีสิทธิพิเศษ") = ซ่อนทั้งส่วน แบบเดียวกับส่วนภารกิจ */}
       <Show when={!homeNoPrivileges() && privileges().length > 0}>
@@ -196,7 +170,7 @@ export default function Home() {
                 title={p.title}
                 cost={p.points}
                 unit="points"
-                balance={session.isMember ? session.customer.points : 0}
+                balance={session.customer.points}
                 overlay={overlayOf(p)}
               />
             )}

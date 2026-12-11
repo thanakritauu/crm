@@ -1,24 +1,20 @@
-import { A, useLocation } from "@solidjs/router";
+import { consentService } from "~/services/consent-service";
+import { A, useLocation, useNavigate } from "@solidjs/router";
+import { flow, flowLabels, restoreFlow, startFlow, type FlowKind } from "./flows";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { applyFrameMode } from "~/components/layout/mobile-frame";
 import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
-import { resetSession, session, sessionActions } from "~/lib/session";
+import { session, sessionActions } from "~/lib/session";
 
 /** รูปโปรไฟล์ตั้งต้นของผู้ใช้จำลอง (ใช้ตอนปิดสวิตช์ "ไม่มีรูปโปรไฟล์") */
 // รูปตัวอย่างเมื่อเปิดสวิตช์ "มีรูปโปรไฟล์" — ค่าเริ่มต้นของ mock = ไม่มีรูป (2026-12-01) · ลิงก์ pravatar.cc (รูปจาก Unsplash) ไม่ได้เก็บไฟล์ในโปรเจกต์
 const DEFAULT_PHOTO = "https://i.pravatar.cc/300?img=5";
-import { platformStoreActions } from "~/mocks/platforms";
-import { resetExchangeState } from "~/services/history-service";
-import { earnService } from "~/services/earn-service";
-import { addressService } from "~/services/address-service";
-import { missionService } from "~/services/mission-service";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
 import { IconClose } from "~/components/ui/icons";
 import { screenGroups } from "./screens";
 import { resetWelcome } from "~/components/home/welcome-popup";
-import { resetRefreshCooldown } from "~/components/platform/platform-refresh-button";
 import { notifications as seedNotifications } from "~/mocks/notifications";
 
 /**
@@ -35,7 +31,15 @@ export function PrototypeNav() {
   const couponScenario = () =>
     session.myCoupons.length === 0 ? "none" : session.myCoupons.some((c) => c.status === "available") ? "has" : "all_used";
   const [frame, setFrame] = createSignal<"mobile" | "full">("full");
+  const navigate = useNavigate();
+  /** เริ่ม flow ลูกค้าใหม่ / ลูกค้าเดิม → หน้าเข้าสู่ระบบ */
+  const begin = (kind: FlowKind) => {
+    startFlow(kind);
+    setOpen(false);
+    navigate("/charmiss/welcome", { replace: true });
+  };
   onMount(() => {
+    restoreFlow();
     setFrame(applyFrameMode());
     restorePrototypeSettings();
   });
@@ -65,6 +69,27 @@ export function PrototypeNav() {
               <DialogPrimitive.CloseButton class="hit-area flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-gray text-dark" aria-label="ปิด">
                 <IconClose size={20} />
               </DialogPrimitive.CloseButton>
+            </div>
+          </div>
+          {/* 2 flow (เจ้าของ 2026-12-11): ลูกค้าใหม่ / ลูกค้าเดิม — กดแล้วข้อมูลเริ่มใหม่ ไปหน้าเข้าสู่ระบบ */}
+          <div class="mb-4">
+            <h3 class="mb-2 text-12 font-semibold text-gray">เริ่ม flow</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <For each={["new", "existing"] as FlowKind[]}>
+                {(kind) => (
+                  <button
+                    type="button"
+                    onClick={() => begin(kind)}
+                    class={cn(
+                      "flex flex-col gap-1 rounded-xl border p-4 text-left",
+                      flow() === kind ? "border-primary bg-primary-surface" : "border-stroke hover:border-primary",
+                    )}
+                  >
+                    <span class="text-14 font-semibold text-dark">{flowLabels[kind].title}</span>
+                    <span class="text-12 text-gray">{flowLabels[kind].desc}</span>
+                  </button>
+                )}
+              </For>
             </div>
           </div>
           <For each={screenGroups}>
@@ -214,21 +239,25 @@ export function PrototypeNav() {
               ))}
             </div>
           </div>
+          <div class="mt-1 rounded-xl px-4 py-2">
+            <p class="text-14 text-dark">
+              นโยบายความเป็นส่วนตัว <span class="text-12 text-gray">({consentService.isValid() ? "ยอมรับฉบับปัจจุบันแล้ว" : session.consent ? "ยอมรับฉบับเก่า" : "ยังไม่ยอมรับ"})</span>
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" class={chipClass(false)} onClick={() => { consentService.simulateUpdate(); setOpen(false); }}>
+                จำลองอัปเดตนโยบาย (ฉบับใหม่)
+              </button>
+              <button type="button" class={chipClass(false)} onClick={() => consentService.reset()}>
+                กลับฉบับตั้งต้น
+              </button>
+            </div>
+          </div>
           <button
             type="button"
             class="mt-1 block w-full rounded-xl px-4 py-2 text-left text-14 text-gray hover:bg-surface-gray"
-            onClick={() => {
-              resetSession();
-              resetRefreshCooldown();
-              resetExchangeState();
-              platformStoreActions.reset();
-              missionService.reset();
-              earnService.reset();
-              addressService.reset();
-              setOpen(false);
-            }}
+            onClick={() => begin(flow())}
           >
-            รีเซ็ตข้อมูลจำลอง (คะแนน, คูปอง, ประวัติ, QR ที่ใช้แล้ว)
+            เริ่ม flow "{flowLabels[flow()].title}" ใหม่ (ล้างคะแนน คูปอง ประวัติ QR ที่ใช้แล้ว → หน้าเข้าสู่ระบบ)
           </button>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

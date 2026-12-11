@@ -1,5 +1,9 @@
 import { createSignal, For, Show } from "solid-js";
 import { PageHeader } from "~/components/layout/page-header";
+import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
+import { Button } from "~/components/ui/button";
+import { useNavigate } from "@solidjs/router";
+import { usePartnerPath } from "~/lib/theme";
 import { EmptyData } from "~/components/ui/empty-data";
 import { tierSystem } from "~/prototype/settings";
 import { Badge } from "~/components/ui/badge";
@@ -21,6 +25,8 @@ export default function TierPage() {
   const currentIdx = () => TIERS.findIndex((x) => x.id === s().current.id);
   const orderedTiers = () => [s().current, ...TIERS.filter((x) => x.id !== s().current.id)];
   const [howOpen, setHowOpen] = createSignal(false);
+  const navigate = useNavigate();
+  const to = usePartnerPath();
 
   return (
     <Show
@@ -142,6 +148,13 @@ export default function TierPage() {
       <Sheet open={howOpen()} onOpenChange={setHowOpen} title={t("tier.how_title")} class="pb-8">
         <p class="whitespace-pre-line text-14 text-gray">{t("tier.how_desc")}</p>
       </Sheet>
+      {/* ทางไปต่อของ journey ระดับสมาชิก: ขึ้นระดับด้วยคะแนนจากการซื้อ → หน้าสะสมคะแนน (เดิมหน้านี้มีแค่ย้อนกลับ · journey audit 2026-12-11) */}
+      <BottomActionBarSpacer />
+      <BottomActionBar>
+        <Button size="block" onClick={() => navigate(to("earn"))}>
+          {t("component.card_member.collect_points")}
+        </Button>
+      </BottomActionBar>
     </div>
     </Show>
   );

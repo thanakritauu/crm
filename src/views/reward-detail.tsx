@@ -6,7 +6,6 @@ import { InfoTabs } from "~/components/ui/info-tabs";
 import { IconBox, IconCalendar, IconGift } from "~/components/ui/icons";
 import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
-import { requireMember } from "~/lib/member-gate";
 import { useI18n } from "~/lib/i18n";
 import { session } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
@@ -77,7 +76,7 @@ export default function RewardDetail() {
                 </Button>
               </Match>
               <Match when={true}>
-                <Button size="block" onClick={() => requireMember(() => navigate(to(`rewards/${r().id}/checkout`)))}>
+                <Button size="block" onClick={() => navigate(to(`rewards/${r().id}/checkout`))}>
                   {t("common.redeem_item")}
                 </Button>
               </Match>

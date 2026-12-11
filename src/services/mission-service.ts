@@ -64,6 +64,15 @@ export const missionService = {
     for (const k of Object.keys(state)) setState(k, undefined!);
     persist();
   },
+  /** prototype ลูกค้าใหม่: ยังไม่เริ่มภารกิจใดเลย (ภารกิจที่หมดเขตแล้วยังหมดเขต) */
+  startFresh() {
+    missionService.reset();
+    for (const m of missions) {
+      if (m.status === "expired") continue;
+      setState(m.id, { status: "not_started", progress: 0, coin_balance: 0, redeemed_rewards: [], last_checkin: undefined, celebrated: false });
+    }
+    persist();
+  },
 
   /** เริ่มภารกิจ (ต้นฉบับ: POST customer-event-point join) */
   start(id: string) {

@@ -55,3 +55,10 @@ export const customer: Customer = {
     zipcode: "10110",
   },
 };
+
+/**
+ * prototype: เบอร์ที่เป็นสมาชิกอยู่แล้ว (ระบบจริง = backend ค้นจากเบอร์) — สมัครด้วยเบอร์นี้ → พบบัญชีเดิม → รวมบัญชี
+ * 0812345678 = สมาชิกตัวอย่าง (พลอย) · 0811111111 = เบอร์ทดสอบเดิม "เบอร์นี้ถูกใช้สมัครแล้ว"
+ */
+export const EXISTING_MEMBER_PHONES = ["0812345678", "0811111111"];
+export const isExistingMemberPhone = (phone: string) => EXISTING_MEMBER_PHONES.includes(phone);

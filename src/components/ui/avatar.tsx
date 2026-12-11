@@ -11,9 +11,9 @@ import { cn } from "~/lib/utils";
  *   onBrand={false} (รูปที่คร่อมขอบหัวชมพูกับพื้นขาว เช่น ข้อมูลส่วนตัว) = พื้นชมพูอ่อน + ไอคอนชมพู
  * size = เส้นผ่านศูนย์กลางเป็น px · ไม่มีเส้นขอบ (เจ้าของขอเอาออก 2026-12-01)
  */
-export function Avatar(props: { size: number; class?: string; guest?: boolean; onBrand?: boolean }) {
+export function Avatar(props: { size: number; class?: string; onBrand?: boolean }) {
   const [broken, setBroken] = createSignal(false);
-  const src = () => (props.guest || !session.isMember ? "" : session.customer.profile_image);
+  const src = () => session.customer.profile_image;
   // เปลี่ยนรูป → ลองโหลดใหม่
   createEffect(() => {
     src();
