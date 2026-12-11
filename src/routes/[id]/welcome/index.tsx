@@ -8,17 +8,15 @@ import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath, useTheme } from "~/lib/theme";
-import { outsideLine } from "~/prototype/settings";
 import { LanguageSheet } from "~/components/figma/language-sheet";
-import { IconSmartphone } from "~/components/ui/icons";
 
 /**
  * /:partner/landing — เลือกวิธีเข้าสู่ระบบ/สมัครสมาชิก
- * Figma: Select_Login (1279:9620, เปิดใน LINE) · Select_Register (1279:9750, เปิดนอก LINE เพิ่มปุ่มเบอร์มือถือ)
- * - LINE → (จำลอง LINE Login) → user-verification "คุณเคยเป็นสมาชิกแล้วหรือยัง?"
- * - เบอร์มือถือ (นอก LINE) → ยืนยันเบอร์ + OTP (verify-by-phone?action=signin)
+ * Figma: Select_Login (1279:9620, เปิดใน LINE)
+ * - LINE → (จำลอง LINE Login) → ลูกค้าเดิม: หน้าแรก · ลูกค้าใหม่: ยืนยันเบอร์ + OTP → ระบบตรวจเบอร์
  * - ไม่มีโหมด Guest แล้ว (เจ้าของเอาออก 2026-12-11) — ต้องเข้าสู่ระบบ/สมัครสมาชิกเท่านั้น
- * เปิดนอก LINE จำลองได้จากเมนู prototype
+ * - ไม่มีการเข้าสู่ระบบ/ลงทะเบียนด้วยเบอร์มือถือแล้ว (ปุ่ม "เบอร์มือถือ" ของ Figma Select_Register เปิดนอก LINE — เจ้าของเอาออก 2026-12-11)
+ *   เข้าได้ทาง LINE อย่างเดียว · เบอร์ + OTP ยังใช้ในขั้นสมัครสมาชิกใหม่ (ตรวจสมาชิกเดิม) และเปลี่ยนเบอร์ในข้อมูลส่วนตัว
  */
 export default function Landing() {
   const { t } = useI18n();
@@ -50,8 +48,6 @@ export default function Landing() {
       go(session.isMember ? "home" : "auth/verify-phone?action=join");
     }, 900);
   };
-  /** เบอร์มือถือ (นอก LINE): ลูกค้าเดิม → OTP เข้าสู่ระบบ · ลูกค้าใหม่ → ยืนยันเบอร์ + ตรวจเบอร์ (เหมือน LINE) */
-  const loginWithPhone = () => go(session.isMember ? "auth/verify-phone?action=signin" : "auth/verify-phone?action=join");
 
   return (
     <div class="flex min-h-screen flex-col bg-white">
@@ -82,12 +78,6 @@ export default function Landing() {
             <img src="/images/figma/icon-line-white.svg" alt="" width="20" height="20" />
             {t("landing.line")}
           </Button>
-          <Show when={outsideLine()}>
-            <Button size="block" onClick={loginWithPhone}>
-              <IconSmartphone size={20} class="text-white" />
-              {t("auth.mobile_number")}
-            </Button>
-          </Show>
         </div>
       </div>
 

@@ -7,7 +7,7 @@ import { setMinAgeOverride } from "./settings";
 import { minAge } from "~/lib/age";
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
-import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
+import { pointsExpire, restorePrototypeSettings, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { session, sessionActions } from "~/lib/session";
 
@@ -144,14 +144,6 @@ export function PrototypeNav() {
           >
             <span>คะแนนมีวันหมดอายุ (หน้าประวัติคะแนนแสดงแท็บ "หมดอายุ")</span>
             <ToggleSwitch on={pointsExpire()} />
-          </button>
-          <button
-            type="button"
-            class="mt-1 flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-14 text-dark hover:bg-surface-gray"
-            onClick={() => setOutsideLine(!outsideLine())}
-          >
-            <span>จำลองเปิดนอก LINE (หน้าเข้าสู่ระบบมีปุ่ม "เบอร์มือถือ")</span>
-            <ToggleSwitch on={outsideLine()} />
           </button>
           <button
             type="button"

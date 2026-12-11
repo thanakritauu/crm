@@ -3,12 +3,11 @@ import { createSignal } from "solid-js";
 /**
  * ตัวเลือกของ prototype (เก็บใน localStorage) — ไม่ใช่ส่วนของแอปจริง
  * pointsExpire: แสดงหน้าประวัติคะแนนแบบ "คะแนนมีวันหมดอายุ" (3 แท็บ) ตาม Figma Point History_Expire
- * outsideLine: จำลองเปิดแอปนอก LINE — หน้าเข้าสู่ระบบมีปุ่ม "เบอร์มือถือ" เพิ่ม (Figma Select_Register)
  */
 const KEY = "charmiss-prototype-settings";
 // ค่าเริ่มต้น = เปิด (ตาม UAT/production: มีคะแนนหมดอายุ · 2026-12-02)
 const [pointsExpire, setPointsExpireSignal] = createSignal(true);
-const [outsideLine, setOutsideLineSignal] = createSignal(false);
+// outsideLine (จำลองเปิดนอก LINE + ปุ่มเบอร์มือถือ) เอาออกแล้ว — ไม่มีเข้าสู่ระบบ/ลงทะเบียนด้วยเบอร์ (เจ้าของ 2026-12-11)
 /** tierSystem: มีระบบระดับสมาชิก (ปิด = ไม่มีระดับเลย: ไม่มีการ์ดระดับหน้าแรก/เมนูในโปรไฟล์ · หน้าระดับแสดงว่ายังไม่มี) */
 const [tierSystem, setTierSystemSignal] = createSignal(true);
 /** showTierCard: แสดงการ์ด "ระดับของคุณ" ในหน้าแรก (ใช้เมื่อมีระบบระดับ) */
@@ -24,11 +23,11 @@ const [homeNoMissions, setHomeNoMissionsSignal] = createSignal(false);
 /** minAgeOverride: ลองเปลี่ยนอายุขั้นต่ำจากเมนู prototype (null = ใช้ค่าจาก theme.min_age) */
 const [minAgeOverride, setMinAgeOverrideSignal] = createSignal<number | null>(null);
 export { minAgeOverride };
-export { homeNoMissions, homeNoPrivileges, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
+export { homeNoMissions, homeNoPrivileges, pointsExpire, showTierCard, showWelcome, tierSystem };
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions(), minAgeOverride: minAgeOverride() }));
+    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions(), minAgeOverride: minAgeOverride() }));
   } catch {
     /* ignore */
   }
@@ -38,7 +37,6 @@ export function restorePrototypeSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     setPointsExpireSignal(s.pointsExpire !== false);
-    setOutsideLineSignal(!!s.outsideLine);
     // สวิตช์ "มีระบบระดับสมาชิก" เอาออกจากเมนู prototype แล้ว (2026-11-26) → มีระบบระดับเสมอ (ไม่อ่านค่าเก่าที่อาจปิดไว้)
     setTierSystemSignal(true);
     setShowTierCardSignal(s.showTierCard !== false);
@@ -53,11 +51,6 @@ export function restorePrototypeSettings() {
 
 export function setPointsExpire(v: boolean) {
   setPointsExpireSignal(v);
-  save();
-}
-
-export function setOutsideLine(v: boolean) {
-  setOutsideLineSignal(v);
   save();
 }
 

@@ -20,7 +20,7 @@ import { IconInfo } from "~/components/ui/icons";
 import { Toast } from "~/components/ui/toast";
 
 /**
- * /:partner/verify-by-phone?action=join|signin|change_phone — ยืนยันตัวตนด้วยเบอร์โทร + OTP
+ * /:partner/verify-by-phone?action=join|change_phone (signin เอาออก 2026-12-11 — ไม่มีเข้าสู่ระบบด้วยเบอร์แล้ว) — ยืนยันตัวตนด้วยเบอร์โทร + OTP
  *   join (ลูกค้าใหม่ หลังยอมรับนโยบาย · 2026-12-11 แทนหน้า "เคยเป็นสมาชิกแล้วหรือยัง?"): เบอร์ → OTP → ระบบตรวจเบอร์
  *     พบสมาชิกเดิม → popup รวมบัญชี (รวม = ข้อมูลสมาชิกเดิม → หน้าแรก · ใช้เบอร์อื่น = กลับขั้นกรอกเบอร์)
  *     ไม่พบ → ฟอร์มสมัคร (เบอร์ยืนยันแล้ว กรอกแค่ชื่อ) → สมัครสำเร็จ
@@ -35,7 +35,6 @@ import { Toast } from "~/components/ui/toast";
  *   OTP 111111 = หมดอายุ (OTP จริงหมดอายุ 5 นาทีหลังขอ)
  *   เบอร์ 0900000000 = ส่ง OTP ไม่สำเร็จในครั้งแรก (ขอใหม่สำเร็จ)
  *   เบอร์ 0812345678 / 0811111111 = เป็นสมาชิกอยู่แล้ว (action=join → พบบัญชีเดิม · mocks/customer EXISTING_MEMBER_PHONES)
- *   เบอร์ 0600000000 = ยังไม่เคยเป็นสมาชิก (เฉพาะ action=signin)
  */
 const RESEND_SECONDS = 300;
 const OTP_VALID_MS = 5 * 60 * 1000;
@@ -154,10 +153,6 @@ export default function VerifyByPhone() {
   const submitPhone = (e: SubmitEvent) => {
     e.preventDefault();
     if (!isThaiMobile(phone())) return setPhoneError(t("core.phone_invalid"));
-    if (action() === "signin" && phone() === "0600000000") {
-      setPhoneError(t("otp.phone_not_member"));
-      return;
-    }
     setPhoneError("");
     setStep(2);
     requestOtp();
