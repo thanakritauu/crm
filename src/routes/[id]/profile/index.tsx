@@ -13,7 +13,7 @@ import { Toast } from "~/components/ui/toast";
 import { showTierCard, tierSystem } from "~/prototype/settings";
 import { Avatar } from "~/components/ui/avatar";
 import { takeFlash } from "~/lib/navigation";
-import { IconChevronRight, IconCoins, IconCrown, IconGift, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser, IconPen } from "~/components/ui/icons";
+import { IconChevronRight, IconCoins, IconCrown, IconHistory, IconLogout, IconMapPin, IconSettings, IconShield, IconLink, IconTicket, IconUser, IconPen } from "~/components/ui/icons";
 
 /**
  * /:partner/profile — โปรไฟล์ + เมนูบัญชี (มี BottomNav)
@@ -37,7 +37,6 @@ const Icons = {
   ticket: () => <IconTicket size={16} />,
   history: () => <IconHistory size={16} />,
   coin: () => <IconCoins size={16} />,
-  gift: () => <IconGift size={16} />,
   link: () => <IconLink size={16} />,
   globe: () => <img src={session.language === "en" ? "/images/figma/flag-en.png" : "/images/figma/flag-th.png"} alt="" width="16" height="16" class="rounded-full" />,
   gear: () => <IconSettings size={16} />,
@@ -83,8 +82,7 @@ export default function Profile() {
         // ลำดับ (ตัดสินใจ 2026-11-25): คูปองของฉัน · แลกคะแนนเป็นคูปอง · ประวัติคะแนนและคอยน์ · ประวัติการแลกของรางวัล
         { name: t("profile.exchange_points_menu"), icon: Icons.coin, path: "rewards/points-to-coupon" },
         // ไม่มีเมนูประวัติคะแนน/คอยน์ (เจ้าของเอาออก 2026-12-02) — ประวัติคะแนน = "ดูประวัติ >" บนการ์ดคะแนน · ประวัติคอยน์ = แถบ "ดูประวัติคอยน์" หน้าภารกิจ
-        // ทางลัดไปแท็บ "ประวัติการแลก" ในเมนูสิทธิพิเศษ (ที่อยู่จริงอยู่ในเมนูสิทธิพิเศษ · sitemap 2026-12-02)
-        { name: t("rw.my_redemptions"), icon: Icons.gift, path: "rewards?type=history" },
+        // ไม่มีเมนู "ประวัติการแลกสิทธิพิเศษ" (เจ้าของเอาออก 2026-12-11) — ดูได้ที่แท็บ "ประวัติการแลก" ในเมนูสิทธิพิเศษ
       ],
     },
     {
