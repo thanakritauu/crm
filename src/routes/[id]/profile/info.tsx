@@ -1,3 +1,4 @@
+import { isOldEnough, latestBirthday, minAge } from "~/lib/age";
 import { isThaiMobile } from "~/lib/phone";
 import { PhoneInput } from "~/components/ui/phone-input";
 import { useLocation, useNavigate } from "@solidjs/router";
@@ -80,7 +81,9 @@ export default function PersonalInformation() {
       surname: !f.surname.trim() ? t("me.error_required", { field: t("profile.form.surname.label") }) : "",
       phone: isThaiMobile(f.phone) ? "" : t("core.phone_invalid"),
       email: f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? t("me.error_email") : "",
-      birthday: "",
+      // วันเกิดไม่บังคับสำหรับสมาชิกเดิมที่ยังไม่มี · ถ้าเลือกใหม่ต้องอายุถึงขั้นต่ำ (theme.min_age · 2026-12-11)
+      // วันเกิดที่บันทึกไว้แล้ว (ล็อก) ไม่ตรวจซ้ำ — ไม่ปิดบัญชีสมาชิกเดิม
+      birthday: !session.customer.birthday && f.birthday && !isOldEnough(f.birthday) ? t("account.min_age_error", { age: minAge() }) : "",
       gender: !f.gender ? t("profile.form.gender.required") : "",
     };
   });
@@ -162,9 +165,17 @@ export default function PersonalInformation() {
                 </span>
                 <IconCalendar size={24} class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray" />
               </button>
-              <Show when={session.customer.birthday}>
+              <Show
+                when={session.customer.birthday}
+                fallback={
+                  <Show when={!errors().birthday && minAge() > 0}>
+                    <p class="mt-1 text-12 text-gray">{t("account.min_age_help", { age: minAge() })}</p>
+                  </Show>
+                }
+              >
                 <p class="mt-1 text-12 text-gray">{t("profile.form.date_of_birth.locked_help")}</p>
               </Show>
+              <FieldError>{errors().birthday}</FieldError>
             </div>
             <div class="grid grid-cols-12 gap-x-2">
               <div class="col-span-12">
@@ -217,6 +228,7 @@ export default function PersonalInformation() {
         open={birthdayOpen()}
         onOpenChange={setBirthdayOpen}
         value={form().birthday}
+        maxDate={latestBirthday()}
         title={t("profile.form.date_of_birth.placeholder")}
         onSelect={(v) => set("birthday", v)}
       />

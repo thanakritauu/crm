@@ -16,6 +16,11 @@ export type PartnerTheme = {
   is_active_loyalty: boolean;
   is_coupon: boolean;
   is_privilage: boolean;
+  /**
+   * อายุขั้นต่ำที่สมัคร/ใช้งานได้ (ปี) · 0 = ไม่จำกัด — ตั้งค่าต่อแบรนด์ (2026-12-11)
+   * Prototype: ยังไม่มีใน API จริง (เพิ่มเอง) · ระบบจริงต้องเพิ่มใน theme/registration_settings และตรวจซ้ำฝั่ง backend
+   */
+  min_age: number;
 };
 
 export const themes: Record<string, PartnerTheme> = {
@@ -33,5 +38,6 @@ export const themes: Record<string, PartnerTheme> = {
     is_active_loyalty: true,
     is_coupon: true,
     is_privilage: true,
+    min_age: 13,
   },
 };

@@ -1,3 +1,4 @@
+import { isOldEnough, latestBirthday, minAge } from "~/lib/age";
 import { formatPhone, isThaiMobile } from "~/lib/phone";
 import { useNavigate } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
@@ -84,6 +85,8 @@ export default function Register() {
       if (err) e[key] = err;
     }
     if (!birthday()) e.birthday = t("account.birthday_required");
+    // อายุขั้นต่ำ (theme.min_age · 2026-12-11) — ปฏิทินกันไว้แล้ว ตรวจซ้ำเผื่อค่าเปลี่ยนหลังเลือก
+    else if (!isOldEnough(birthday())) e.birthday = t("account.min_age_error", { age: minAge() });
     if (!gender()) e.gender = t("profile.form.gender.required");
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -170,7 +173,10 @@ export default function Register() {
                 <IconCalendar size={24} class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray" />
               </button>
               <Show when={!errors().birthday}>
-                <p class="mt-1 text-12 text-gray">{t("account.birthday_once_help")}</p>
+                <p class="mt-1 text-12 text-gray">
+                  {minAge() > 0 ? `${t("account.min_age_help", { age: minAge() })} · ` : ""}
+                  {t("account.birthday_once_help")}
+                </p>
               </Show>
               <FieldError>{errors().birthday}</FieldError>
             </div>
@@ -220,6 +226,7 @@ export default function Register() {
         open={birthdayOpen()}
         onOpenChange={setBirthdayOpen}
         value={birthday()}
+        maxDate={latestBirthday()}
         title={t("profile.form.date_of_birth.placeholder")}
         onSelect={(v) => {
           setBirthday(v);

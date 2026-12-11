@@ -19,6 +19,8 @@
   "account.line_login_loading": "Logging in with LINE",
   "account.member_no": "No",
   "account.member_yes": "Yes",
+  "account.min_age_error": "You must be {{age}} or older to use this service",
+  "account.min_age_help": "You must be {{age}} or older",
   "account.next_month": "Next month",
   "account.not_found_description": "The link may be incorrect, or this page may have been removed. Please check the URL and try again.",
   "account.not_found_title": "Sorry! We couldn't find the page you're looking for",

@@ -19,6 +19,8 @@
   "account.line_login_loading": "กำลังเข้าสู่ระบบด้วย LINE",
   "account.member_no": "ไม่เคย",
   "account.member_yes": "เคยแล้ว",
+  "account.min_age_error": "ต้องมีอายุ {{age}} ปีขึ้นไปจึงจะใช้งานได้",
+  "account.min_age_help": "ต้องมีอายุ {{age}} ปีขึ้นไป",
   "account.next_month": "เดือนถัดไป",
   "account.not_found_description": "อาจเป็นเพราะลิงค์ไม่ถูกต้อง หรือหน้านี้ถูกลบไปแล้ว กรุณาตรวจสอบ URL อีกครั้ง",
   "account.not_found_title": "ขออภัย! เราไม่พบหน้าที่คุณกำลังมองหา",

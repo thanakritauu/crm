@@ -21,11 +21,14 @@ const [showWelcome, setShowWelcomeSignal] = createSignal(true);
 const [homeNoPrivileges, setHomeNoPrivilegesSignal] = createSignal(false);
 /** homeNoMissions: จำลองยังไม่มีภารกิจให้แสดงที่หน้าแรก → ซ่อนส่วน "ภารกิจ" ทั้งส่วน รวมการ์ดภารกิจสำคัญ (เจ้าของขอ 2026-12-04 · ค่าเริ่มต้น ปิด) */
 const [homeNoMissions, setHomeNoMissionsSignal] = createSignal(false);
+/** minAgeOverride: ลองเปลี่ยนอายุขั้นต่ำจากเมนู prototype (null = ใช้ค่าจาก theme.min_age) */
+const [minAgeOverride, setMinAgeOverrideSignal] = createSignal<number | null>(null);
+export { minAgeOverride };
 export { homeNoMissions, homeNoPrivileges, outsideLine, pointsExpire, showTierCard, showWelcome, tierSystem };
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions() }));
+    localStorage.setItem(KEY, JSON.stringify({ pointsExpire: pointsExpire(), outsideLine: outsideLine(), tierSystem: tierSystem(), showTierCard: showTierCard(), showWelcome: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions(), minAgeOverride: minAgeOverride() }));
   } catch {
     /* ignore */
   }
@@ -42,6 +45,7 @@ export function restorePrototypeSettings() {
     setShowWelcomeSignal(s.showWelcome !== false);
     setHomeNoPrivilegesSignal(!!s.homeNoPrivileges);
     setHomeNoMissionsSignal(!!s.homeNoMissions);
+    setMinAgeOverrideSignal(typeof s.minAgeOverride === "number" ? s.minAgeOverride : null);
   } catch {
     /* ignore */
   }
@@ -91,3 +95,8 @@ export function setHomeNoPrivileges(v: boolean) {
   save();
 }
 
+
+export function setMinAgeOverride(v: number | null) {
+  setMinAgeOverrideSignal(v);
+  save();
+}

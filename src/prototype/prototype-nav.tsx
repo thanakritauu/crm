@@ -3,6 +3,10 @@ import { A, useLocation, useNavigate } from "@solidjs/router";
 import { flow, flowLabels, restoreFlow, startFlow, type FlowKind } from "./flows";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { applyFrameMode } from "~/components/layout/mobile-frame";
+import { setMinAgeOverride } from "./settings";
+import { minAge } from "~/lib/age";
+import { themes } from "~/mocks/theme";
+import { DEFAULT_PARTNER } from "~/lib/theme";
 import { outsideLine, pointsExpire, restorePrototypeSettings, setOutsideLine, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { session, sessionActions } from "~/lib/session";
@@ -194,6 +198,18 @@ export function PrototypeNav() {
             <span>ผู้ใช้ไม่มีรูปโปรไฟล์ (หน้าแรก / โปรไฟล์แสดงไอคอนผู้ใช้แทน)</span>
             <ToggleSwitch on={!session.customer.profile_image} />
           </button>
+          <div class="mt-1 rounded-xl px-4 py-2">
+            <p class="text-14 text-dark">
+              อายุขั้นต่ำ <span class="text-12 text-gray">(ปฏิทินวันเกิด · สมัครสมาชิก · ข้อมูลส่วนตัว · ค่าแบรนด์ {themes[DEFAULT_PARTNER].min_age} ปี)</span>
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {([0, 13, 15, 18, 20] as const).map((age) => (
+                <button type="button" class={chipClass(minAge() === age)} onClick={() => setMinAgeOverride(age === themes[DEFAULT_PARTNER].min_age ? null : age)}>
+                  {age === 0 ? "ไม่จำกัด" : `${age} ปี`}
+                </button>
+              ))}
+            </div>
+          </div>
           <div class="mt-1 rounded-xl px-4 py-2">
             <p class="text-14 text-dark">คูปองของฉัน (ดู 3 สถานะในหน้าแรก)</p>
             <div class="mt-2 flex flex-wrap gap-2">
