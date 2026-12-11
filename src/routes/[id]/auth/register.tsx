@@ -1,3 +1,4 @@
+import { formatPhone, isThaiMobile } from "~/lib/phone";
 import { useNavigate } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { pendingRegister } from "~/lib/pending-register";
@@ -11,18 +12,24 @@ import { useI18n } from "~/lib/i18n";
 import { sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { customerService } from "~/services/customer-service";
-import { IconCheck } from "~/components/ui/icons";
+import { IconCalendar, IconCheck } from "~/components/ui/icons";
+import { BirthdayDialog, formatThaiBirthday } from "~/components/account/birthday-dialog";
+import { SelectedCheck } from "~/components/ui/selected-check";
+import { cn } from "~/lib/utils";
+import type { Customer } from "~/mocks/customer";
 
 /**
  * /:partner/register — สมัครสมาชิกใหม่ (2026-12-11): มาจาก verify-phone?action=join หลังยืนยันเบอร์ด้วย OTP แล้ว และระบบไม่พบสมาชิกเดิมของเบอร์นี้
- *   เบอร์ = เบอร์ที่ยืนยันแล้ว (แก้ไม่ได้ในหน้านี้) · กรอกชื่อ/นามสกุล (+ บัตรประชาชน) → บันทึกทันที (ไม่ต้อง OTP ซ้ำ) → ลงทะเบียนสำเร็จ
+ *   เบอร์ = เบอร์ที่ยืนยันแล้ว (แก้ไม่ได้ในหน้านี้) · กรอกชื่อ/นามสกุล + วันเกิด + เพศ → บันทึกทันที (ไม่ต้อง OTP ซ้ำ) → หน้าแรก + popup ต้อนรับ
+ *   ไม่มีช่องบัตรประชาชน/พาสปอร์ตแล้ว — แทนด้วยวันเกิด (ปฏิทินเดียวกับข้อมูลส่วนตัว · บันทึกแล้วแก้ไม่ได้) + เพศ (หญิง/ชาย/ไม่ระบุ) ทั้งคู่บังคับ (เจ้าของ 2026-12-11)
  *   เปิดหน้านี้โดยยังไม่ได้ยืนยันเบอร์ → ไปขั้นยืนยันเบอร์ก่อน
  * ต้นฉบับ: index-a27e4111 (หัวสี 256 + ฟอร์ม detail_customer + หน้าลงทะเบียนสำเร็จ หัวสี 200)
  *   register-form / dialog-register / dialog-register-member (ฟอร์มรุ่นเก่า + ป๊อปอัปยินยอม)
- * Prototype: ฟิลด์มาจาก theme.registration_settings (mocks/policy.ts → enabled: ชื่อ, นามสกุล, เบอร์โทร, บัตรประชาชน)
+ * Prototype: ฟิลด์ข้อความมาจาก theme.registration_settings (mocks/policy.ts → ชื่อ, นามสกุล, เบอร์โทร · id_card ไม่ใช้)
  *   · ยอมรับนโยบายที่หน้า auth/consent ก่อนถึงหน้านี้ (ไม่มีช่องติ๊กซ้ำ · 2026-12-11) · บันทึกแบบจำลอง → updateCustomer + setMember → หน้าสำเร็จ → home (new_member)
  */
-type FieldKey = "name" | "surname" | "phone" | "id_card";
+type FieldKey = "name" | "surname" | "phone";
+type Gender = Customer["gender"];
 
 const digitsOnly = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
 
@@ -31,27 +38,28 @@ export default function Register() {
   const to = usePartnerPath();
   const navigate = useNavigate();
 
-  const fields = customerService.registrationFields().filter((f) => f.enabled && (f.key as string) !== "address");
+  const fields = customerService.registrationFields().filter((f) => f.enabled && !["address", "id_card"].includes(f.key as string));
   const [values, setValues] = createSignal<Record<FieldKey, string>>({
     name: "",
     surname: "",
     phone: "",
-    id_card: "",
   });
-  const [errors, setErrors] = createSignal<Partial<Record<FieldKey, string>>>({});
+  const [birthday, setBirthday] = createSignal("");
+  const [gender, setGender] = createSignal<Gender | "">("");
+  const [birthdayOpen, setBirthdayOpen] = createSignal(false);
+  const [errors, setErrors] = createSignal<Partial<Record<FieldKey | "birthday" | "gender", string>>>({});
   const [saving, setSaving] = createSignal(false);
   // ยอมรับนโยบายที่หน้ายอมรับก่อนมาถึงหน้านี้แล้ว (บันทึกวันเวลา) — ไม่มีช่องติ๊กซ้ำในฟอร์ม (2026-12-11)
   useConsentRequired(() => "auth/register");
-  // กลับมาจาก OTP สำเร็จ → หน้าสมัครสำเร็จ
   onMount(() => {
     // เบอร์ที่ยืนยัน OTP แล้ว (verify-phone?action=join) — ไม่มี = ยังไม่ได้ยืนยัน → ไปยืนยันก่อน
     const p = pendingRegister.load();
     if (!p?.phone) return navigate(to("auth/verify-phone?action=join"), { replace: true });
-    setValues((v) => ({ ...v, name: p.name, surname: p.surname, phone: p.phone, id_card: p.id_card ?? "" }));
+    setValues((v) => ({ ...v, name: p.name, surname: p.surname, phone: p.phone }));
   });
 
   const setValue = (key: FieldKey, raw: string) => {
-    const v = key === "phone" ? digitsOnly(raw, 10) : key === "id_card" ? raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 20) : raw.trimStart();
+    const v = key === "phone" ? digitsOnly(raw, 10) : raw.trimStart();
     setValues((s) => ({ ...s, [key]: v }));
     setErrors((e) => ({ ...e, [key]: undefined }));
     return v;
@@ -63,22 +71,29 @@ export default function Register() {
     const val = values()[key].trim();
     if (f.required && !val) return t("account.please_enter_field", { label: f.label[locale()] });
     // ต้องขึ้นต้นด้วย 0 + 10 หลัก ตรงกับหน้ายืนยัน OTP (เดิมเช็กแค่ความยาว → 1234567890 ผ่านแล้วไปพังที่หน้า OTP · 2026-12-11)
-    if (key === "phone" && val && !/^0\d{9}$/.test(val)) return t("profile.form_address.phone.error");
-    if (key === "id_card" && val && !/^\d{13}$/.test(val) && !/^[A-Z][A-Z0-9]{5,19}$/.test(val)) return t("account.invalid_id_card_or_passport");
+    if (key === "phone" && val && !isThaiMobile(val)) return t("core.phone_invalid");
     return undefined;
   };
   const blur = (key: FieldKey) => setErrors((e) => ({ ...e, [key]: fieldError(key) }));
 
   const validate = () => {
-    const e: Partial<Record<FieldKey, string>> = {};
+    const e: Partial<Record<FieldKey | "birthday" | "gender", string>> = {};
     for (const f of fields) {
       const key = f.key as FieldKey;
       const err = fieldError(key);
       if (err) e[key] = err;
     }
+    if (!birthday()) e.birthday = t("account.birthday_required");
+    if (!gender()) e.gender = t("profile.form.gender.required");
     setErrors(e);
     return Object.keys(e).length === 0;
   };
+
+  const genders: { value: Gender; label: string }[] = [
+    { value: "female", get label() { return t("profile.form.gender.women"); } },
+    { value: "male", get label() { return t("profile.form.gender.men"); } },
+    { value: "unspecified", get label() { return t("profile.form.gender.unspecified"); } },
+  ];
 
   const submit = (ev: SubmitEvent) => {
     ev.preventDefault();
@@ -87,7 +102,7 @@ export default function Register() {
     const v = values();
     setSaving(true);
     setTimeout(() => {
-      sessionActions.updateCustomer({ name: v.name.trim(), surname: v.surname.trim(), phone: v.phone, ...(v.id_card ? { id_card: v.id_card } : {}) });
+      sessionActions.updateCustomer({ name: v.name.trim(), surname: v.surname.trim(), phone: v.phone, birthday: birthday(), gender: gender() as Gender });
       sessionActions.setMember(true);
       pendingRegister.clear();
       setSaving(false);
@@ -118,9 +133,9 @@ export default function Register() {
                       inputmode={key === "phone" ? "numeric" : undefined}
                       // เบอร์ = เบอร์ที่ยืนยัน OTP แล้ว แก้ในหน้านี้ไม่ได้ (เปลี่ยนเบอร์ = ย้อนกลับไปยืนยันใหม่)
                       disabled={key === "phone"}
-                      maxLength={key === "phone" ? 10 : key === "id_card" ? 20 : 100}
+                      maxLength={key === "phone" ? 12 : 100}
                       placeholder={f.placeholder[locale()]}
-                      value={values()[key]}
+                      value={key === "phone" ? formatPhone(values()[key]) : values()[key]}
                       invalid={!!errors()[key]}
                       type={key === "phone" ? "tel" : "text"}
                       autocomplete={key === "name" ? "given-name" : key === "surname" ? "family-name" : key === "phone" ? "tel" : "off"}
@@ -139,6 +154,57 @@ export default function Register() {
               }}
             </For>
 
+            {/* วันเกิด (แทนบัตรประชาชน/พาสปอร์ต · 2026-12-11) — ปฏิทินเดียวกับหน้าข้อมูลส่วนตัว · บันทึกแล้วแก้ไม่ได้ */}
+            <div>
+              <Label for="date_of_birth_display" required>{t("profile.form.date_of_birth.label")}</Label>
+              <button
+                type="button"
+                id="date_of_birth_display"
+                onClick={() => setBirthdayOpen(true)}
+                class={cn(
+                  "relative flex h-12 w-full cursor-pointer items-center rounded-xl border bg-white px-4 pr-12 text-left text-14 font-normal",
+                  errors().birthday ? "border-error" : "border-stroke-strong",
+                )}
+              >
+                <span class={birthday() ? "text-dark" : "text-gray-placeholder"}>{formatThaiBirthday(birthday()) || t("profile.form.date_of_birth.placeholder")}</span>
+                <IconCalendar size={24} class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray" />
+              </button>
+              <Show when={!errors().birthday}>
+                <p class="mt-1 text-12 text-gray">{t("account.birthday_once_help")}</p>
+              </Show>
+              <FieldError>{errors().birthday}</FieldError>
+            </div>
+
+            {/* เพศ — ปุ่ม 3 ตัวเลือกแบบหน้าข้อมูลส่วนตัว (เลือกอยู่ = กรอบชมพู + ✓ ขวา · DSL) */}
+            <div class="grid grid-cols-12 gap-x-2">
+              <div class="col-span-12">
+                <Label required>{t("profile.form.gender.label")}</Label>
+              </div>
+              <For each={genders}>
+                {(g) => (
+                  <div class="col-span-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGender(g.value);
+                        setErrors((e) => ({ ...e, gender: undefined }));
+                      }}
+                      class={cn(
+                        "flex h-12 w-full cursor-pointer items-center justify-between gap-1 rounded-xl px-4 text-14 font-medium",
+                        gender() === g.value ? "border border-primary bg-primary-surface text-primary" : "border border-stroke-strong bg-white text-gray",
+                      )}
+                    >
+                      <span class="truncate">{g.label}</span>
+                      <SelectedCheck checked={gender() === g.value} />
+                    </button>
+                  </div>
+                )}
+              </For>
+              <div class="col-span-12">
+                <FieldError>{errors().gender}</FieldError>
+              </div>
+            </div>
+
           </div>
         </form>
       </div>
@@ -150,6 +216,16 @@ export default function Register() {
         </Button>
       </BottomActionBar>
 
+      <BirthdayDialog
+        open={birthdayOpen()}
+        onOpenChange={setBirthdayOpen}
+        value={birthday()}
+        title={t("profile.form.date_of_birth.placeholder")}
+        onSelect={(v) => {
+          setBirthday(v);
+          setErrors((e) => ({ ...e, birthday: undefined }));
+        }}
+      />
       <PageLoading show={saving()} message={t("common.in_progress_wait_a_moment")} />
     </div>
   );

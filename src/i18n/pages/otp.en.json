@@ -14,7 +14,7 @@
   "otp.merge_guest_title": "Existing LINE account found",
   "otp.merge_title": "Existing membership found",
   "otp.otp_mock_hint": "Mock OTP: 000000 = wrong (3 times = locked), 111111 = expired, others = pass",
-  "otp.phone_mock_hint": "Mock phones: 0900000000 = first OTP send fails, 0811111111 = already registered (register), 0000000000 = not a member (sign in)",
+  "otp.phone_mock_hint": "Mock phones: 0900000000 = first OTP send fails, 0811111111 = already registered (register), 0600000000 = not a member (sign in)",
   "otp.phone_not_member": "This number is not a member yet",
   "otp.phone_registered_description": "This phone number is already registered. Please sign in or use a different number to register.",
   "otp.phone_registered_title": "Number already registered",

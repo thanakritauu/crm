@@ -1,3 +1,4 @@
+import { formatPhone } from "~/lib/phone";
 import { Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { useI18n } from "~/lib/i18n";
@@ -20,7 +21,6 @@ export function AddressTypeIcon(props: { type?: AddressType; active?: boolean })
 export const addressTypeLabel = (type: AddressType) => ADDRESS_TYPES.find((x) => x.value === type)?.label ?? "profile.form_address.type_other";
 
 /** 0918889999 → 091 888 9999 */
-const formatPhone = (p: string) => (/^\d{10}$/.test(p) ? `${p.slice(0, 3)} ${p.slice(3, 6)} ${p.slice(6)}` : p);
 
 /**
  * การ์ดที่อยู่ (Figma My Add address 871:7070)

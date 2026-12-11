@@ -1,3 +1,5 @@
+import { isThaiMobile } from "~/lib/phone";
+import { PhoneInput } from "~/components/ui/phone-input";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { BirthdayDialog, formatThaiBirthday } from "~/components/account/birthday-dialog";
@@ -76,7 +78,7 @@ export default function PersonalInformation() {
     return {
       name: !f.name.trim() ? t("me.error_required", { field: t("profile.form.name.label") }) : "",
       surname: !f.surname.trim() ? t("me.error_required", { field: t("profile.form.surname.label") }) : "",
-      phone: /^0\d{9}$/.test(f.phone) ? "" : t("me.error_phone"),
+      phone: isThaiMobile(f.phone) ? "" : t("core.phone_invalid"),
       email: f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? t("me.error_email") : "",
       birthday: "",
       gender: !f.gender ? t("profile.form.gender.required") : "",
@@ -192,7 +194,7 @@ export default function PersonalInformation() {
             </div>
             <div>
               <Label for="phone" required>{t("me.mobile_label")}</Label>
-              <Input id="phone" inputmode="numeric" maxLength={10} placeholder={t("me.mobile_placeholder")} value={form().phone} invalid={show("phone") && !!errors().phone} onBlur={() => blur("phone")} onInput={(e) => set("phone", e.currentTarget.value.replace(/\D/g, ""))} />
+              <PhoneInput id="phone" placeholder={t("me.mobile_placeholder")} value={form().phone} invalid={show("phone") && !!errors().phone} onBlur={() => blur("phone")} onChange={(digits) => set("phone", digits)} />
               <FieldError>{show("phone") && errors().phone}</FieldError>
             </div>
             <div>

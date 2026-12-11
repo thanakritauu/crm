@@ -1,3 +1,5 @@
+import { isThaiMobile } from "~/lib/phone";
+import { PhoneInput } from "~/components/ui/phone-input";
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, For } from "solid-js";
 import { AddressSelect, type AddressParts } from "~/components/account/address-select";
@@ -80,7 +82,7 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
   };
   const parts = (): AddressParts => ({ province: form().province, district: form().district, sub_district: form().sub_district, zipcode: form().zipcode });
 
-  const phoneOk = () => /^0\d{9}$/.test(form().phone);
+  const phoneOk = () => isThaiMobile(form().phone);
   const [touched, setTouched] = createSignal(false);
   const [blurred, setBlurred] = createSignal<Set<string>>(new Set());
   const blur = (k: string) => setBlurred((b) => new Set(b).add(k));
@@ -90,7 +92,7 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
     return {
       name: f.name.trim() ? "" : t("me.error_required", { field: t("common.name") }),
       surname: f.surname.trim() ? "" : t("me.error_required", { field: t("common.surname") }),
-      phone: phoneOk() ? "" : t("profile.form_address.phone.error"),
+      phone: phoneOk() ? "" : t("core.phone_invalid"),
       detail: f.detail.trim() ? "" : t("me.error_required", { field: t("profile.form_address.address_detail") }),
       area: f.province && f.district && f.sub_district && f.zipcode ? "" : t("account.address_area_required"),
       type: f.type ? "" : t("profile.form_address.address_type_required"),
@@ -135,17 +137,13 @@ export function AddressForm(props: { initial: AddressFormValue; onSubmit: (input
             </div>
             <FieldError>{(show("name") && errors().name) || (show("surname") && errors().surname)}</FieldError>
             <div>
-              <Input
-                inputmode="numeric"
-                maxLength={10}
+              <PhoneInput
                 aria-label={t("me.mobile_label")}
                 placeholder={t("me.mobile_placeholder")}
                 value={form().phone}
-                type="tel"
-                autocomplete="tel"
                 invalid={show("phone") && !!errors().phone}
                 onBlur={() => blur("phone")}
-                onInput={(e) => set("phone", e.currentTarget.value.replace(/\D/g, ""))}
+                onChange={(digits) => set("phone", digits)}
               />
               <FieldError>{show("phone") && errors().phone}</FieldError>
             </div>

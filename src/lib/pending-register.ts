@@ -2,7 +2,7 @@
  * เบอร์ที่ยืนยัน OTP แล้วของลูกค้าใหม่ (verify-phone?action=join) → หน้า register ใช้เป็นเบอร์สมัคร (2026-12-11)
  * เก็บใน sessionStorage (หายเมื่อปิดแท็บ)
  */
-export type PendingRegister = { name: string; surname: string; phone: string; id_card?: string };
+export type PendingRegister = { name: string; surname: string; phone: string };
 const KEY = "charmiss-prototype-pending-register";
 
 export const pendingRegister = {

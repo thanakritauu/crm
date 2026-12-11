@@ -5,7 +5,6 @@ import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bott
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
-import { IconChevronDown } from "~/components/ui/icons";
 import { AlertDialog } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
@@ -82,7 +81,7 @@ export default function Consent() {
         <div class="flex flex-col gap-2">
           {/* ปุ่มเดียว (เจ้าของ 2026-12-11): ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" กดไม่ได้ (disabled) → เลื่อนถึงท้าย = "ยอมรับ" กดได้ */}
           <Button size="block" disabled={!readToEnd()} onClick={accept}>
-            <Show when={readToEnd()} fallback={<>{t("consent.scroll_hint")}<IconChevronDown size={20} /></>}>
+            <Show when={readToEnd()} fallback={t("consent.scroll_hint")}>
               {t("consent.accept")}
             </Show>
           </Button>

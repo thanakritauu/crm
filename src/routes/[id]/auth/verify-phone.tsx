@@ -1,3 +1,5 @@
+import { formatPhone, isThaiMobile, maskPhone } from "~/lib/phone";
+import { PhoneInput } from "~/components/ui/phone-input";
 import { isExistingMemberPhone } from "~/mocks/customer";
 import { useConsentRequired } from "~/lib/member-gate";
 import { useNavigate, useSearchParams } from "@solidjs/router";
@@ -6,7 +8,7 @@ import { OtpInput } from "~/components/account/otp-input";
 import { PageHeader } from "~/components/layout/page-header";
 import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
 import { Button } from "~/components/ui/button";
-import { FieldError, Input, Label } from "~/components/ui/input";
+import { FieldError, Label } from "~/components/ui/input";
 import { AlertDialog, ResultModal } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
@@ -33,14 +35,11 @@ import { Toast } from "~/components/ui/toast";
  *   OTP 111111 = หมดอายุ (OTP จริงหมดอายุ 5 นาทีหลังขอ)
  *   เบอร์ 0900000000 = ส่ง OTP ไม่สำเร็จในครั้งแรก (ขอใหม่สำเร็จ)
  *   เบอร์ 0812345678 / 0811111111 = เป็นสมาชิกอยู่แล้ว (action=join → พบบัญชีเดิม · mocks/customer EXISTING_MEMBER_PHONES)
- *   เบอร์ 0000000000 = ยังไม่เคยเป็นสมาชิก (เฉพาะ action=signin)
+ *   เบอร์ 0600000000 = ยังไม่เคยเป็นสมาชิก (เฉพาะ action=signin)
  */
 const RESEND_SECONDS = 300;
 const OTP_VALID_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
-
-const formatPhone = (digits: string) =>
-  digits.replace(/(\d{3})(\d{3})?(\d{0,4})?/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" "));
 
 type ErrorModal = { title: string; description: string; onClose?: () => void };
 
@@ -52,7 +51,7 @@ export default function VerifyByPhone() {
   const action = () => params.action ?? "join";
   // สมัคร / เข้าสู่ระบบ / รวมบัญชี ต้องยอมรับนโยบายก่อน (เปลี่ยนเบอร์ = อยู่ในแอปแล้ว ไม่ต้อง)
   useConsentRequired(() => `auth/verify-phone?action=${action()}${params.phone ? `&phone=${params.phone}` : ""}`, () => action() !== "change_phone");
-  const changePhone = () => action() === "change_phone" && /^0\d{9}$/.test(params.phone ?? "");
+  const changePhone = () => action() === "change_phone" && isThaiMobile(params.phone ?? "");
 
   const [step, setStep] = createSignal<1 | 2>(changePhone() ? 2 : 1);
   const [phone, setPhone] = createSignal(changePhone() ? params.phone! : "");
@@ -120,7 +119,7 @@ export default function VerifyByPhone() {
   const resendOtp = () => {
     requestOtp();
     if (!refCode()) return;
-    setToast(t("otp.resent_toast", { phone: `${phone().slice(0, 3)} ${phone().slice(3, 6)} xxxx` }));
+    setToast(t("otp.resent_toast", { phone: maskPhone(phone()) }));
     setTimeout(() => setToast(undefined), 3000);
   };
 
@@ -154,8 +153,8 @@ export default function VerifyByPhone() {
 
   const submitPhone = (e: SubmitEvent) => {
     e.preventDefault();
-    if (phone().length !== 10) return setPhoneError(t("profile.form_address.phone.error"));
-    if (action() === "signin" && phone() === "0000000000") {
+    if (!isThaiMobile(phone())) return setPhoneError(t("core.phone_invalid"));
+    if (action() === "signin" && phone() === "0600000000") {
       setPhoneError(t("otp.phone_not_member"));
       return;
     }
@@ -233,23 +232,17 @@ export default function VerifyByPhone() {
             <form id="phone" onSubmit={submitPhone}>
               <div class="w-full">
                 <Label for="phone-input">{t("profile.form.phone.label")}</Label>
-                <Input
+                <PhoneInput
                   id="phone-input"
                   required
-                  inputmode="numeric"
-                  maxLength={12}
                   placeholder={t("me.phone_placeholder")}
-                  value={formatPhone(phone())}
-                  onInput={(e) => {
-                    const digits = e.currentTarget.value.replace(/\D/g, "").slice(0, 10);
+                  value={phone()}
+                  onChange={(digits) => {
                     setPhone(digits);
                     setPhoneError("");
-                    e.currentTarget.value = formatPhone(digits);
                   }}
                   invalid={!!phoneError()}
-                  type="tel"
-                  autocomplete="tel"
-                  onBlur={() => phone() && phone().length !== 10 && setPhoneError(t("profile.form_address.phone.error"))}
+                  onBlur={() => phone() && !isThaiMobile(phone()) && setPhoneError(t("core.phone_invalid"))}
                 />
                 <FieldError>{phoneError()}</FieldError>
               </div>
@@ -267,7 +260,7 @@ export default function VerifyByPhone() {
         <Match when={step() === 2}>
           <div class="flex flex-col gap-4 px-4 pt-4">
             <p class="text-14 text-gray">
-              {t("me.otp_sent_to")} {t("me.otp_sent_phone", { phone: `${phone().slice(0, 3)} ${phone().slice(3, 6)} xxxx` })}
+              {t("me.otp_sent_to")} {t("me.otp_sent_phone", { phone: maskPhone(phone()) })}
             </p>
             <form id="otp" onSubmit={submitOtp}>
               <div class="flex w-full flex-col gap-2">
