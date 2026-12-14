@@ -2,6 +2,7 @@ import { pendingRegister } from "~/lib/pending-register";
 import { createSignal } from "solid-js";
 import { resetSession, sessionActions } from "~/lib/session";
 import { platformStoreActions } from "~/mocks/platforms";
+import { connectMission } from "~/services/connect-mission";
 import { resetExchangeState } from "~/services/history-service";
 import { earnService } from "~/services/earn-service";
 import { addressService } from "~/services/address-service";
@@ -33,6 +34,7 @@ export function startFlow(kind: FlowKind) {
   resetRefreshCooldown();
   resetExchangeState();
   platformStoreActions.reset();
+  connectMission.reset();
   earnService.reset();
   consentService.reset();
   resetWelcome();

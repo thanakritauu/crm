@@ -1,4 +1,5 @@
 import { createStore } from "solid-js/store";
+import { applyFreshVisit } from "~/prototype/fresh-visit";
 
 /**
  * แพลตฟอร์มออนไลน์ที่เชื่อมต่อได้ — ค่าเริ่มต้นตาม DEFAULT_PLATFORMS ในต้นฉบับ (index-2a673c41.js)
@@ -48,6 +49,7 @@ function persist() {
 
 /** เรียกหลัง mount ฝั่ง client */
 export function restorePlatformState() {
+  applyFreshVisit();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) setPlatformState({ ...initialState(), ...JSON.parse(raw) });
