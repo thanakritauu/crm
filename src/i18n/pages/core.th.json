@@ -5,7 +5,7 @@
   "core.back_to_my_coupons": "กลับหน้าคูปองของฉัน",
   "core.banner_label": "แบนเนอร์โปรโมชัน",
   "core.banner_placeholder": "พื้นที่แบนเนอร์",
-  "core.banner_size": "ขนาดรูป 1200 × 600 px (สัดส่วน 2:1)",
+  "core.banner_size": "ขนาดรูป 1200 × 400 px (สัดส่วน 3:1)",
   "core.banner_slide": "แบนเนอร์ {{n}} จาก {{total}}",
   "core.barcode": "บาร์โค้ด",
   "core.cannot_reconnect": "ไม่สามารถเชื่อมต่อซ้ำได้ หากต้องการเปลี่ยนบัญชี กรุณายกเลิกการเชื่อมต่อก่อน",

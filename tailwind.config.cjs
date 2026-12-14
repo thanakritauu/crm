@@ -9,7 +9,7 @@
  * - มุมโค้ง: 8 (rounded-lg) · 12 (rounded-xl) · 16 (rounded-2xl) · 24 (rounded-3xl) · แคปซูล (rounded-full)
  * - เงา: shadow-card (Figma effect "Card") · drop-shadow-card สำหรับรูปทรงที่มีรอยบาก (คูปอง)
  * - ชั้น (z-index): z-raised / card / header / fab / bar / modal / toast / devtools / fullscreen / prototype / loading
- * - ขนาดคงที่: w-modal (343) · max-w-mobile (375) · max-w-tool (960) · max-w-docs (1100) · h-hero (200) · aspect-cover (16:9) · aspect-banner (2:1)
+ * - ขนาดคงที่: w-modal (343) · max-w-mobile (375) · max-w-tool (960) · max-w-docs (1100) · h-hero (200) · aspect-cover (16:9) · aspect-banner (3:1)
  *
  * Single source of truth: ไฟล์นี้เป็นที่เดียวที่กำหนดค่าสี plugin ด้านล่างจะสร้าง CSS variable `--color-<token>`
  * (เช่น --color-dark, --color-stroke) ให้ CSS ที่ไม่ใช่ Tailwind (app.css, innerHTML, SVG) ใช้ค่าชุดเดียวกัน
@@ -177,10 +177,10 @@ module.exports = {
         hero: "200px", // พื้นที่หัวของหน้า (hero): แถบสีชมพูขอบล่างโค้ง หรือรูปหัวหน้า detail
       },
       // สัดส่วนรูปมาตรฐาน (รูปที่สัดส่วนไม่ตรงจะถูกตัดแบบ object-cover ตรงกลาง)
-      //   square (aspect-square ของ Tailwind) 1:1 = การ์ด / thumbnail · cover 16:9 = ปกหน้ารายละเอียด · banner 2:1 = แบนเนอร์หน้าแรก
+      //   square (aspect-square ของ Tailwind) 1:1 = การ์ด / thumbnail · cover 16:9 = ปกหน้ารายละเอียด · banner 3:1 = แบนเนอร์หน้าแรก
       aspectRatio: {
         cover: "16 / 9",
-        banner: "2 / 1",
+        banner: "3 / 1", // 3:1 (เจ้าของ 2026-12-14 · เดิม 2:1)
       },
       backgroundImage: {
         // Figma หน้าแรก: ไล่สีชมพู 15% ลงขาว (ใช้ color-mix ให้ตามสีธีม partner)

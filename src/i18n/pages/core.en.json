@@ -5,7 +5,7 @@
   "core.back_to_my_coupons": "Back to my coupons",
   "core.banner_label": "Promotion banners",
   "core.banner_placeholder": "Banner area",
-  "core.banner_size": "Image size 1200 × 600 px (2:1)",
+  "core.banner_size": "Image size 1200 × 400 px (3:1)",
   "core.banner_slide": "Banner {{n}} of {{total}}",
   "core.barcode": "Barcode",
   "core.cannot_reconnect": "It can't be connected again. To switch accounts, disconnect the current one first.",
