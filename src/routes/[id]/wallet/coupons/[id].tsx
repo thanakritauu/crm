@@ -6,10 +6,10 @@ import { Button } from "~/components/ui/button";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { cn, formatDate } from "~/lib/utils";
+import { cn, formatDate, formatTime } from "~/lib/utils";
 import { PageHeader } from "~/components/layout/page-header";
 import { EmptyData } from "~/components/ui/empty-data";
-import { IconCheck, IconCheckCircle, IconCopy, IconGlobe, IconShop, IconTicket } from "~/components/ui/icons";
+import { IconCheck, IconCheckCircle, IconClock, IconCopy, IconGlobe, IconShop, IconTicket } from "~/components/ui/icons";
 import { isInStoreChannel } from "~/mocks/coupons";
 import { couponChannelLabel, couponHowTo } from "~/lib/coupon-channel";
 import { couponTerms, couponTitle, webCouponConditions } from "~/lib/coupon-text";
@@ -120,6 +120,8 @@ export default function CouponDetail() {
                 text: c().valid_from ? `${t("common.coupon_use.period_label")}: ${formatDate(c().valid_from!)} - ${formatDate(c().expires_at)}` : t("common.coupon_use.valid_until", { date: formatDate(c().expires_at) }),
               },
               { icon: c().channel === "web" ? IconGlobe : IconShop, text: `${t("core.use_at")}: ${couponChannelLabel(c(), t)}` },
+              // ใช้แล้ว: วันที่ + เวลาที่ใช้ (เจ้าของ 2026-12-14) — used_at บันทึกตอนกดใช้/แจ้งใช้แล้ว/เว็บแจ้งกลับ · ไม่มีข้อมูล = ไม่แสดง
+              c().status === "used" && !!c().used_at && { icon: IconClock, text: t("core.used_on", { date: formatDate(c().used_at!), time: formatTime(c().used_at!) }) },
             ]}
           />
           {/* โค้ดออนไลน์ (เว็บ/แพลตฟอร์ม) — แสดงเฉพาะตอนพร้อมใช้ */}

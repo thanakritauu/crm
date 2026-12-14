@@ -110,6 +110,8 @@ export function restoreSession() {
           const seed = initialCoupons.find((x) => x.id === c.id);
           // คูปองเว็บที่มี terms (แลกคะแนน/แคมเปญ) → ชื่อแบบเว็บ Charmiss (2026-12-14)
           if (c.channel === "web" && c.terms && c.kind !== "reward") c.title = webCouponLabel(c.terms);
+          // คูปองตั้งต้นที่ใช้แล้วแต่บันทึกก่อนมี used_at → เติมวันเวลาที่ใช้จาก mock (หน้ารายละเอียดแสดง "ใช้เมื่อ" · 2026-12-14)
+          if (seed && c.status === "used" && !c.used_at && seed.used_at) c.used_at = seed.used_at;
           if (seed) Object.assign(c, { title: seed.title, discount: seed.discount, description: seed.description, conditions: seed.conditions, image: seed.image, channel: seed.channel, platform: seed.platform, partner: seed.partner });
           if (c.channel) continue;
           const plat = (["shopee", "lazada", "tiktok"] as const).find((x) => c.title.toLowerCase().includes(x));

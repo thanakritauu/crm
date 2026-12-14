@@ -140,5 +140,6 @@
   "core.filter_web": "เว็บ Charmiss",
   "core.filter_other": "ช่องทางอื่น",
   "core.no_coupons_in_channel": "ไม่มีคูปองในช่องทางนี้",
-  "core.sort_received_latest": "ได้รับล่าสุด"
+  "core.sort_received_latest": "ได้รับล่าสุด",
+  "core.used_on": "ใช้เมื่อ: {{date}} เวลา {{time}} น."
 }

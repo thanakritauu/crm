@@ -43,6 +43,12 @@ export function formatDate(value: string | Date, withTime = false) {
   });
 }
 
+/** เวลา 24 ชม. "10:05" เวลาไทย */
+export function formatTime(value: string | Date) {
+  const d = typeof value === "string" ? new Date(value) : value;
+  return d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Bangkok" });
+}
+
 /** ข้อความรายการประวัติคะแนน/คอยน์ ตามภาษาปัจจุบัน (รายการใหม่เก็บ key + params, ข้อมูลตัวอย่างเดิมใช้ title/source) */
 export function txText(item: { title: string; source: string; key?: string; params?: Record<string, string | number>; source_key?: string }) {
   return {
