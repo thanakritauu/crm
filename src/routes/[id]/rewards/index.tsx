@@ -1,11 +1,11 @@
+import { FilterChip } from "~/components/ui/filter-chip";
 import { TabHeader } from "~/components/layout/tab-header";
 import { Navigate, useSearchParams } from "@solidjs/router";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
 import { privilegeState } from "~/components/privilege/privilege-card";
-import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
-import { IconChevronDown, IconGift, IconTicket } from "~/components/ui/icons";
+import { IconGift, IconTicket } from "~/components/ui/icons";
 import { BalanceSplit } from "~/components/ui/balance-bar";
 import { showTierCard, tierSystem } from "~/prototype/settings";
 import { PillTabs, StickyTabBar } from "~/components/ui/pill-tabs";
@@ -138,19 +138,11 @@ function CatalogFilters(props: { cat: string; onCat: (v: string) => void; sort: 
   ];
   const catLabel = () => catOptions().find((o) => o.type === props.cat)?.title ?? "";
   const sortLabel = () => sortOptions.find((o) => o.type === props.sort)?.title ?? "";
-  const chip = (active: boolean) =>
-    // ตัวอักษร 12/Regular (เล็กและบางกว่าชิปปกติ 14/Medium · เจ้าของขอ 2026-12-02) · ลูกศร 16
-    cn("min-w-0 gap-1 text-12 font-normal", active ? "border-secondary-surface bg-secondary-surface text-secondary" : "border-stroke text-gray");
   return (
     <div class="flex items-center gap-2">
-      <Button size="chip" variant="outline" class={chip(props.cat !== "all")} onClick={() => setSheet("cat")} aria-haspopup="dialog">
-        <span class="truncate">{props.cat === "all" ? `${t("rw.filter_category")}: ${catLabel()}` : catLabel()}</span>
-        <IconChevronDown size={16} class="shrink-0" />
-      </Button>
-      <Button size="chip" variant="outline" class={chip(props.sort !== "new")} onClick={() => setSheet("sort")} aria-haspopup="dialog">
-        <span class="truncate">{props.sort === "new" ? `${t("rw.filter_sort")}: ${sortLabel()}` : sortLabel()}</span>
-        <IconChevronDown size={16} class="shrink-0" />
-      </Button>
+      {/* DSL ชิปตัวกรอง: "<หมวดหมู่>: <ค่าที่เลือก>" เสมอ (เจ้าของ 2026-12-14) */}
+      <FilterChip label={t("rw.filter_category")} value={catLabel()} active={props.cat !== "all"} onClick={() => setSheet("cat")} />
+      <FilterChip label={t("rw.filter_sort")} value={sortLabel()} active={props.sort !== "new"} onClick={() => setSheet("sort")} />
       <SortSheet
         open={sheet() === "cat"}
         onOpenChange={(o) => !o && setSheet(undefined)}

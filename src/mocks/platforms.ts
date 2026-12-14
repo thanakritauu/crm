@@ -11,29 +11,17 @@ export type PlatformConfig = {
   display_name: string;
   priority: number;
   is_enabled: boolean;
-  /** โหมดคำถามยืนยันตัวตน (ต้นฉบับ: random 3 ข้อ) */
-  random_question_count: number;
-  /** LINE Shopping ใช้เบอร์โทรเป็น platform id */
-  platform_id_source: "portal_buyer_id" | "customer_phone";
   /** สีพื้นไอคอน (ต้นฉบับวาด SVG โลโก้บนพื้นสีนี้) */
   icon_class: string;
   icon_label: string;
 };
 
 export const platformConfigs: PlatformConfig[] = [
-  { platform: "shopee", display_name: "Shopee", priority: 1, is_enabled: true, random_question_count: 3, platform_id_source: "portal_buyer_id", icon_class: "bg-gradient-to-br from-platform-shopee-light to-platform-shopee", icon_label: "S" },
-  { platform: "lazada", display_name: "Lazada", priority: 2, is_enabled: true, random_question_count: 3, platform_id_source: "portal_buyer_id", icon_class: "bg-platform-lazada", icon_label: "Laz" },
-  { platform: "tiktok", display_name: "TikTok", priority: 3, is_enabled: true, random_question_count: 3, platform_id_source: "portal_buyer_id", icon_class: "bg-platform-tiktok-dark", icon_label: "TT" },
-  { platform: "line", display_name: "LINE Shopping", priority: 0, is_enabled: true, random_question_count: 3, platform_id_source: "customer_phone", icon_class: "bg-platform-line", icon_label: "LINE" },
+  { platform: "shopee", display_name: "Shopee", priority: 1, is_enabled: true, icon_class: "bg-gradient-to-br from-platform-shopee-light to-platform-shopee", icon_label: "S" },
+  { platform: "lazada", display_name: "Lazada", priority: 2, is_enabled: true, icon_class: "bg-platform-lazada", icon_label: "Laz" },
+  { platform: "tiktok", display_name: "TikTok", priority: 3, is_enabled: true, icon_class: "bg-platform-tiktok-dark", icon_label: "TT" },
+  { platform: "line", display_name: "LINE Shopping", priority: 0, is_enabled: true, icon_class: "bg-platform-line", icon_label: "LINE" },
 ];
-
-/** ชนิดคำถามที่สุ่มได้ต่อแพลตฟอร์ม (คัดลอกจากต้นฉบับ _platform_-f97d41a1.js) */
-export const questionTypesByPlatform: Record<PlatformKey, string[]> = {
-  tiktok: ["final_amount", "original_sum_amount", "create_time", "original_shipping_fee", "final_shipping_fee", "shipping_fee_discount", "product_discount", "shipping_fee_discount_platform", "product_discount_platform"],
-  lazada: ["final_amount", "original_sum_amount", "pay_time", "original_shipping_fee", "final_shipping_fee", "shipping_fee_discount", "product_discount", "shipping_fee_discount_platform", "product_discount_platform"],
-  shopee: ["final_amount", "original_sum_amount", "pay_time", "create_time", "original_shipping_fee", "final_shipping_fee", "platform_username"],
-  line: ["final_amount", "original_sum_amount", "final_shipping_fee", "product_discount"],
-};
 
 export type PlatformBinding = { order_id: string; platform_id: string; bound_at: string };
 

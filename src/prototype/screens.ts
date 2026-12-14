@@ -59,7 +59,7 @@ export const screenGroups: ScreenGroup[] = [
       { path: "wallet/coins-history", title: "ประวัติคอยน์", status: "done" },
       { path: "notifications", title: "การแจ้งเตือน", status: "done" },
       { path: "profile/platforms", title: "เชื่อมต่อแพลตฟอร์มออนไลน์", status: "done" },
-      { path: "profile/platforms/lazada", title: "ยืนยันบัญชีแพลตฟอร์ม (Lazada)", status: "done" },
+      { path: "profile/platforms/lazada", title: "เชื่อมต่อแพลตฟอร์ม: เลขคำสั่งซื้อ + เบอร์ (Lazada)", status: "done" },
       { path: "rewards/points-to-coupon", title: "แลกคะแนน", status: "done" },
     ],
   },

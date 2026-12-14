@@ -50,7 +50,8 @@ export function RedemptionList() {
                     onClick={() => (h.privilege_id ? navigate(to(`rewards/${h.privilege_id}?redeem=${h.id}`)) : h.code && navigate(to("wallet/coupons")))}
                     class="flex w-full items-center gap-4 p-4 text-left active:opacity-70"
                   >
-                    <span class="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary-surface">
+                    {/* รูปสินค้า: ขอบเทา 1px border-stroke มุม 8 (DSL รูปย่อสินค้า เหมือนหน้ายืนยันการแลก · เจ้าของ 2026-12-14) */}
+                    <span class="relative size-14 shrink-0 overflow-hidden rounded-lg border border-stroke bg-secondary-surface">
                       {/* รูป: สิทธิพิเศษที่แลก → รูปที่ติดมากับรายการ (รายการตั้งต้น) → ไอคอนของขวัญ */}
                       <Show when={p()?.image ?? h.image} fallback={<IconGift size={24} class="absolute inset-0 m-auto text-secondary" />}>
                         {(src) => <CoverImage colors={p()?.cover ?? redeemCover[h.kind]} src={src()} class="absolute inset-0 size-full" />}

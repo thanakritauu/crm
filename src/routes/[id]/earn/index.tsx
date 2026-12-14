@@ -17,7 +17,8 @@ import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { earnService } from "~/services/earn-service";
 import { usePartnerPath } from "~/lib/theme";
-import { delay, formatNumber } from "~/lib/utils";
+import { delay } from "~/lib/utils";
+import { CountUp } from "~/components/ui/count-up";
 import { missionService } from "~/services/mission-service";
 import { platformService } from "~/services/platform-service";
 import { PlatformTile } from "~/components/platform/platform-icon";
@@ -169,7 +170,8 @@ export default function EarnPoint() {
                 {/* ภารกิจสะสมคอยน์ = คอยน์ที่สะสมได้ในภารกิจ · ภารกิจอื่น = คอยน์ที่จะได้เมื่อสำเร็จ */}
                 <span class="flex shrink-0 items-center gap-x-1 text-12 font-medium text-teriary-text">
                   <CoinIcon size={14} />
-                  {m().type === "coin" ? t("club.mission_collected_coins", { coins: formatNumber(m().coin_balance ?? 0) }) : `+${m().reward_coins}`}
+                  {/* ภารกิจสะสมคอยน์: ตัวเลข = ปลายทางเหรียญ C ปลิว (mission-coins:<id>) + นับขึ้นตอนเหรียญถึง (เจ้าของ 2026-12-14) */}
+                  {m().type === "coin" ? <CollectedCoins id={m().id} value={m().coin_balance ?? 0} /> : `+${m().reward_coins}`}
                 </span>
               </div>
               {/* แถบความคืบหน้าเฉพาะภารกิจที่มีเป้า (สะสมคอยน์แบบไม่มีเป้า = ไม่มีแถบ) */}
@@ -267,5 +269,21 @@ export default function EarnPoint() {
         }}
       />
     </div>
+  );
+}
+
+/** "สะสมแล้ว N คอยน์" — N เป็นปลายทางเหรียญปลิว (คอยน์ที่สะสมได้จากภารกิจนี้) */
+function CollectedCoins(props: { id: string; value: number }) {
+  const { t } = useI18n();
+  const parts = () => t("club.mission_collected_coins", { coins: "\u0000" }).split("\u0000");
+  const target = () => `mission-coins:${props.id}`;
+  return (
+    <span>
+      {parts()[0]}
+      <span class="inline-block" data-fly-target={target()}>
+        <CountUp value={props.value} id={target()} waitFor={target()} />
+      </span>
+      {parts()[1]}
+    </span>
   );
 }

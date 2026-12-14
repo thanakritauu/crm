@@ -47,7 +47,9 @@ export default function NotificationPage() {
   const list = () => notificationService.list(filter());
 
   const open = (n: AppNotification) => {
-    if (n.link) navigate(to(n.link));
+    // แจ้งเตือนการแลกสิทธิพิเศษ → แท็บประวัติการแลก (เจ้าของ 2026-12-14) · รวมแจ้งเตือนเก่าที่เก็บไว้ก่อนเปลี่ยน (ลิงก์ rewards / rewards/:id?redeem=)
+    const link = n.type === "redeem" && n.link && /^rewards(\/|$|\?)/.test(n.link) ? "rewards?type=history" : n.link;
+    if (link) navigate(to(link));
   };
 
   return (

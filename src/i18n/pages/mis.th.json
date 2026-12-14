@@ -55,5 +55,6 @@
   "mis.near_done_title": "ภารกิจใกล้สำเร็จ",
   "mis.near_done_left": "อีก {{n}} ครั้ง สำเร็จ",
   "mis.in_progress_title": "ภารกิจที่กำลังทำ",
-  "mis.no_missions_desc": "ภารกิจใหม่จะแสดงที่นี่ กลับมาดูอีกครั้งเร็วๆ นี้"
+  "mis.no_missions_desc": "ภารกิจใหม่จะแสดงที่นี่ กลับมาดูอีกครั้งเร็วๆ นี้",
+  "mis.progress_title": "ความคืบหน้า"
 }

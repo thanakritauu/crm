@@ -98,3 +98,13 @@ export function couponTitle(c: Coupon, t: T): string {
   const amount = t("coupon.amount_off", { value: terms.discountType === "percent" ? `${terms.amount ?? 0}%` : baht(terms.amount ?? 0) });
   return terms.maxDiscount ? t("coupon.label_cap", { amount, cap: baht(terms.maxDiscount) }) : amount;
 }
+
+/** ประเภทคูปองสำหรับสี/ไอคอนแบบ ecom (เจ้าของ 2026-12-14): ส่วนลด = แดง + ป้าย % · ส่งฟรี = เขียว + รถส่งของ · อื่น ๆ (ของฟรี/รหัสรับของรางวัล) = ชมพูเดิม */
+export function couponTone(c: Coupon): "discount" | "shipping" | undefined {
+  const terms = couponTerms(c);
+  if (terms) return terms.kind;
+  if (c.kind === "reward") return undefined;
+  if (c.benefit === "free_shipping" || c.discount === "ส่งฟรี" || /ส่งฟรี/.test(c.title)) return "shipping";
+  if (/^(฿[\d,]+|\d+%)$/.test(c.discount)) return "discount";
+  return undefined;
+}

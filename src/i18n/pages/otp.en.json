@@ -2,7 +2,7 @@
   "otp.expired_description": "This OTP is no longer valid. Please request a new code to continue.",
   "otp.expired_title": "OTP expired",
   "otp.invalid_inline": "Incorrect OTP",
-  "otp.join_subtitle": "Verify your mobile number to sign up.\nIf this number is already registered, we'll find your existing account.",
+  "otp.join_subtitle": "Verify your mobile number to sign up.\nIf it's already a Charmiss Club member,\nwe'll merge it with this LINE account so you keep your points and privileges.",
   "otp.locked_description": "You have entered an incorrect OTP 3 times. Please start again.",
   "otp.locked_title": "Verification failed",
   "otp.merge_cancel": "Use another number",

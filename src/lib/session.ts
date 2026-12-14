@@ -488,9 +488,10 @@ export const sessionActions = {
           ...opts,
         });
         // แจ้งเตือนการแลก (จัดส่งถึงบ้าน: ขั้นถัดไป "นำส่ง/ได้รับแล้ว" เติมโดย notificationService.syncDelivery)
-        const detail = `rewards/${p.id}?redeem=${recordId}`;
+        // แตะแจ้งเตือนการแลกสิทธิพิเศษ (ทุกแบบ รวมสิทธิ์ประเภทคูปอง) → แท็บ "ประวัติการแลก" ในเมนูสิทธิพิเศษ (เจ้าของ 2026-12-14 · เดิมไปหน้ารายละเอียด/คูปองใบนั้น)
+        const detail = "rewards?type=history";
         if (p.reward_type === "coupon")
-          addNotification(s, { key: "redeem_coupon", params: { name: p.title, points: p.points }, type: "redeem", icon: "gift", link: `wallet/coupons/${couponId}`, ref: recordId });
+          addNotification(s, { key: "redeem_coupon", params: { name: p.title, points: p.points }, type: "redeem", icon: "gift", link: detail, ref: recordId });
         else if (opts.method === "delivery")
           addNotification(s, { key: "preparing", params: { name: p.title, points: p.points }, type: "redeem", icon: "gift", link: detail, ref: `${recordId}:preparing` });
         else addNotification(s, { key: "redeem_pickup", params: { name: p.title, points: p.points }, type: "redeem", icon: "gift", link: detail, ref: recordId });

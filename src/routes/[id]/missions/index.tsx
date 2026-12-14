@@ -54,7 +54,7 @@ export default function MissionList() {
   ];
 
   // การ์ดหัวหน้าภารกิจ — ลำดับ (เจ้าของ 2026-12-14):
-  // 1) ภารกิจสำคัญ = ภารกิจเชื่อมต่อแพลตฟอร์มเสมอ (เจ้าของ 2026-12-14) — เชื่อม/รับแล้ว = ข้ามไปข้อ 2
+  // 1) ภารกิจสำคัญ = ภารกิจเชื่อมต่อแพลตฟอร์ม — ยังไม่เชื่อม = การ์ดบนสุดเสมอ ไม่ว่าเลือกแบบไหนใน prototype (เจ้าของ 2026-12-14) · เชื่อม/รับแล้ว = ข้ามไปข้อ 2
   // 2) ภารกิจที่กำลังทำ — เฉพาะเมื่อกำลังทำอยู่ภารกิจเดียว
   // 3) ภารกิจใกล้สำเร็จ: กำลังทำ + มีเป้า (target > 1) · สัดส่วนความคืบหน้ามากสุด → เหลือน้อยสุด
   // 4) มีภารกิจแต่ไม่เข้าเงื่อนไข → ไม่มีการ์ด (การ์ดสรุปความคืบหน้าเอาออก · เจ้าของ 2026-12-14)
@@ -101,7 +101,8 @@ export default function MissionList() {
           <Match when={isEmpty()}>
             <EmptyMissionCard />
           </Match>
-          <Match when={mode("important") && connectVisible()}>
+          {/* ภารกิจสำคัญขึ้นการ์ดบนสุดเสมอเมื่อยังไม่ได้เชื่อมต่อ — ชนะทุกแบบที่เลือกในเมนู prototype (เจ้าของ 2026-12-14) */}
+          <Match when={connectVisible()}>
             <ConnectImportantCard />
           </Match>
           <Match when={missionHeaderCard() === "in_progress" ? [...inProgress()].sort(compareMissions)[0] : mode("in_progress") && inProgress().length === 1 && inProgress()[0]}>

@@ -52,7 +52,7 @@ export const notificationService = {
           params: { name: rec.name },
           type: "redeem",
           icon: "gift",
-          link: `rewards/${rec.privilege_id}?redeem=${rec.id}`,
+          link: "rewards?type=history", // แลกสิทธิพิเศษ → แท็บประวัติการแลก (เจ้าของ 2026-12-14)
           ref: `${rec.id}:${step.key}`,
           date: new Date(at).toISOString(),
         });

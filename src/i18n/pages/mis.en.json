@@ -55,5 +55,6 @@
   "mis.near_done_title": "Almost done",
   "mis.near_done_left": "{{n}} more to complete",
   "mis.in_progress_title": "In progress",
-  "mis.no_missions_desc": "New missions will show up here. Check back soon."
+  "mis.no_missions_desc": "New missions will show up here. Check back soon.",
+  "mis.progress_title": "Progress"
 }

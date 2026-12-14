@@ -51,8 +51,9 @@ export function PrototypeNav() {
   const location = useLocation();
   return (
     <DialogPrimitive open={open()} onOpenChange={setOpen}>
+      {/* ชั้น z-prototype: เหนือแถบล่าง / modal / หน้าจอเต็ม (กล้องสแกน) ทุกหน้า — ไม่โดนซ่อนหรือทับ · ซ่อนเองตอนเปิดเมนู (2026-12-14) */}
       <DialogPrimitive.Trigger
-        class="fixed bottom-[112px] right-3 z-fab flex h-11 w-11 items-center justify-center rounded-full bg-dark/90 text-white shadow-card ring-2 ring-white transition hover:scale-105"
+        class="fixed bottom-[112px] right-3 z-prototype flex data-[expanded]:hidden h-11 w-11 items-center justify-center rounded-full bg-dark/90 text-white shadow-card ring-2 ring-white transition hover:scale-105"
         aria-label="เมนู prototype"
       >
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -60,8 +61,8 @@ export function PrototypeNav() {
         </svg>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay class="fixed inset-0 z-devtools bg-black/50 data-[expanded]:animate-in data-[expanded]:fade-in-0" />
-        <DialogPrimitive.Content class="fixed-frame bottom-0 z-devtools max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-8 data-[expanded]:animate-in data-[expanded]:slide-in-from-bottom">
+        <DialogPrimitive.Overlay class="fixed inset-0 z-prototype bg-black/50 data-[expanded]:animate-in data-[expanded]:fade-in-0" />
+        <DialogPrimitive.Content class="fixed-frame bottom-0 z-prototype max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-4 pb-8 data-[expanded]:animate-in data-[expanded]:slide-in-from-bottom">
           {/* หัวแผ่นยึดติดบน + ปุ่ม X — Safari: พอเลื่อนรายการแล้วปัดลงปิดไม่ได้ ต้องมีปุ่มปิด (เจ้าของขอ 2026-12-02) */}
           <div class="sticky -top-4 z-raised -mx-4 -mt-4 mb-2 bg-white px-4 pb-2 pt-4">
             <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-surface-gray" />
@@ -276,7 +277,7 @@ export function PrototypeNav() {
               {(
                 [
                   ["added", "เพิ่มตัวอย่าง (ยังไม่อ่าน)", () =>
-                    sessionActions.pushNotification({ key: "delivered", params: { name: "Glow Setting Powder Translucent" }, type: "redeem", icon: "gift", link: "rewards" })],
+                    sessionActions.pushNotification({ key: "delivered", params: { name: "Glow Setting Powder Translucent" }, type: "redeem", icon: "gift", link: "rewards?type=history" })],
                   ["empty", "ล้างทั้งหมด", () => sessionActions.setNotifications("empty")],
                   ["seed", "ชุดตั้งต้น", () => sessionActions.setNotifications("seed")],
                 ] as const

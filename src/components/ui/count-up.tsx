@@ -74,7 +74,33 @@ export function CountUp(props: { value: number; id: string; duration?: number; w
   });
   // ยอดเปลี่ยนขณะอยู่หน้าเดิม → นับจากยอดที่แสดงอยู่ไปยอดใหม่
   // (เดิมเช็ก old !== undefined แต่ defer ทำให้ old เป็น undefined ในการเปลี่ยนครั้งแรก → ครั้งแรกไม่อัปเดตเลข · แก้ 2026-12-11)
-  createEffect(on(() => props.value, (v) => animate(shown(), v), { defer: true }));
+  // waitFor: ยอดเพิ่มขณะอยู่หน้าเดิม (เช่น สะสมคอยน์ภารกิจในหน้าสะสม) → ค้างยอดเดิมจนเหรียญดวงแรกถึง (สำรอง 1.6 วิ) แล้วค่อยนับ (2026-12-14)
+  createEffect(
+    on(
+      () => props.value,
+      (v) => {
+        const target = props.waitFor;
+        const from = shown();
+        if (!target || v <= from || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return animate(from, v);
+        let started = false;
+        const start = () => {
+          if (started) return;
+          started = true;
+          window.removeEventListener("charmiss:fly-arrived", onArrived);
+          clearTimeout(fallback);
+          animate(shown(), props.value);
+        };
+        const onArrived = (e: Event) => (e as CustomEvent<{ target: string }>).detail.target === target && start();
+        window.addEventListener("charmiss:fly-arrived", onArrived);
+        const fallback = setTimeout(start, 1600);
+        onCleanup(() => {
+          window.removeEventListener("charmiss:fly-arrived", onArrived);
+          clearTimeout(fallback);
+        });
+      },
+      { defer: true },
+    ),
+  );
 
   return <>{formatNumber(shown())}</>;
 }

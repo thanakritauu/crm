@@ -93,16 +93,14 @@ export default function FillIn(props: { kind: "receipt" | "product-code" }) {
       <PageLoading show={loading()} />
       <PageHeader class="mb-4"
         backTo="earn"
-        title={
-          // ไอคอน ! อยู่ติดชื่อหน้า (ตาม Figma) ไม่ใช่ชิดขวา
-          <span class="flex items-center gap-2">
-            {texts().title}
-            <Show when={isReceipt()}>
-              <button type="button" class="hit-area" aria-label={t("core.receipt_example")} onClick={() => navigate(to("earn/receipt-example"))}>
-                <IconAlert size={16} class="text-white" />
-              </button>
-            </Show>
-          </span>
+        title={texts().title}
+        // ไอคอน ⓘ ตัวอย่างเลขที่ใบเสร็จ ชิดขวาของหัวหน้า (เจ้าของ 2026-12-14 · เดิมติดชื่อหน้า)
+        right={
+          isReceipt() ? (
+            <button type="button" class="hit-area flex size-8 items-center justify-center" aria-label={t("core.receipt_example")} onClick={() => navigate(to("earn/receipt-example"))}>
+              <IconAlert size={24} class="text-white" />
+            </button>
+          ) : undefined
         }
       />
       <div class="px-4">

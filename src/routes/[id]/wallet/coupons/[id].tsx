@@ -12,7 +12,7 @@ import { EmptyData } from "~/components/ui/empty-data";
 import { IconCopy, IconGlobe, IconShop, IconTicket } from "~/components/ui/icons";
 import { isInStoreChannel } from "~/mocks/coupons";
 import { couponChannelLabel, couponHowTo } from "~/lib/coupon-channel";
-import { couponAmount, couponTerms, couponTitle, webCouponConditions } from "~/lib/coupon-text";
+import { couponAmount, couponTerms, couponTitle, webCouponConditions, couponTone } from "~/lib/coupon-text";
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
 import { InfoTabs } from "~/components/ui/info-tabs";
@@ -98,7 +98,7 @@ export default function CouponDetail() {
           cover={{
             colors: c().cover,
             src: c().image,
-            fallback: <CouponDefaultCover amount={couponAmount(c(), t).amount} cap={couponAmount(c(), t).cap} size="lg" class="size-full" />,
+            fallback: <CouponDefaultCover amount={couponAmount(c(), t).amount} cap={couponAmount(c(), t).cap} tone={couponTone(c())} size="lg" class="size-full" />,
             overlay:
               c().status === "used"
                 ? { text: t("coupon.stamp_used"), tone: "gray" }

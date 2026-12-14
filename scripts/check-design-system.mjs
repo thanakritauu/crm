@@ -27,7 +27,7 @@ const RULES = [
   [new RegExp(B + "(text|bg|border|from|to|via|ring|fill|stroke|divide|outline|placeholder)-\\[(#|rgb|hsl|var)[^\\]]*\\]" + E, "g"), "ใช้สีจาก token (dark, gray, primary, stroke, surface-gray, success, error, warning …)"],
   [new RegExp(B + "(shadow|drop-shadow)-(\\[[^\\]]+\\]|sm|md|lg|xl|2xl)" + E, "g"), "เงาต้องเป็น shadow-card / drop-shadow-card"],
   [new RegExp(B + "rounded(-[trblse]{1,2})?-(\\[[^\\]]+\\]|sm|md)" + E, "g"), "มุมโค้งต้องเป็น rounded-lg (8) / xl (12) / 2xl (16) / 3xl (24) / full"],
-  [new RegExp(B + "-?z-(\\[[^\\]]+\\]|[0-9]+)" + E, "g"), "z-index ต้องเป็น token: z-raised / card / header / fab / bar / modal / toast / devtools / fullscreen / loading"],
+  [new RegExp(B + "-?z-(\\[[^\\]]+\\]|[0-9]+)" + E, "g"), "z-index ต้องเป็น token: z-raised / card / header / fab / bar / modal / toast / devtools / fullscreen / prototype / loading"],
   [new RegExp(B + "(w-\\[343px\\]|max-w-\\[(375|960|1100)px\\]|h-\\[200px\\]|aspect-\\[1923/1000\\])" + E, "g"), "มี token แล้ว: w-modal / max-w-mobile / max-w-tool / max-w-docs / h-hero / aspect-cover"],
   [new RegExp(B + "(text|bg|border|ring|fill|stroke|from|to|via)-(gray|red|green|blue|yellow|pink|purple|slate|zinc|neutral)-[0-9]{2,3}" + E, "g"), "ไม่มีพาเลตต์ Tailwind เริ่มต้น — ใช้ token (gray, stroke, surface-gray …)"],
 ];

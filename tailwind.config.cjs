@@ -8,7 +8,7 @@
  * - ระยะห่าง: ฐาน 8 (p-2, p-4, p-6, p-8 …) ยอม 4px (…-1) เฉพาะช่องแคบภายใน เช่น ไอคอนกับข้อความ
  * - มุมโค้ง: 8 (rounded-lg) · 12 (rounded-xl) · 16 (rounded-2xl) · 24 (rounded-3xl) · แคปซูล (rounded-full)
  * - เงา: shadow-card (Figma effect "Card") · drop-shadow-card สำหรับรูปทรงที่มีรอยบาก (คูปอง)
- * - ชั้น (z-index): z-raised / card / header / fab / bar / modal / toast / devtools / fullscreen / loading
+ * - ชั้น (z-index): z-raised / card / header / fab / bar / modal / toast / devtools / fullscreen / prototype / loading
  * - ขนาดคงที่: w-modal (343) · max-w-mobile (375) · max-w-tool (960) · max-w-docs (1100) · h-hero (200) · aspect-cover (16:9) · aspect-banner (2:1)
  *
  * Single source of truth: ไฟล์นี้เป็นที่เดียวที่กำหนดค่าสี plugin ด้านล่างจะสร้าง CSS variable `--color-<token>`
@@ -160,6 +160,7 @@ module.exports = {
       toast: "60",
       devtools: "70", // เมนู prototype (อยู่เหนือ modal ของแอป)
       fullscreen: "999", // หน้าจอเต็ม เช่น กล้องสแกน QR
+      prototype: "1000", // ปุ่ม + เมนู prototype — อยู่เหนือทุกอย่างของแอป (แถบล่าง, modal, หน้าจอเต็ม) ไม่โดนซ่อน/ทับ (เจ้าของ 2026-12-14) · ต่ำกว่า loading ที่ขึ้นชั่วคราว
       loading: "9999",
     },
     extend: {
@@ -198,6 +199,8 @@ module.exports = {
         // bottom sheet: เลื่อนขึ้นตรงๆ จากล่าง — ต้องคง translateX(-50%) ของ .fixed-frame ไว้ ไม่งั้นจะเลื่อนเฉียง
         "sheet-in": { from: { transform: "translate(-50%, 100%)" }, to: { transform: "translate(-50%, 0)" } },
         "sheet-out": { from: { transform: "translate(-50%, 0)" }, to: { transform: "translate(-50%, 100%)" } },
+        // เส้นสแกนในกรอบสแกน QR จำลอง เลื่อนบน↔ล่าง (2026-12-14)
+        "scan-line": { "0%, 100%": { top: "8%" }, "50%": { top: "90%" } },
         // ป้ายตัวเลขเด้งเบาๆ เป็นจังหวะ ชวนกด (ป้าย "0/4" เชื่อมต่อแพลตฟอร์ม · 2026-11-27)
         "badge-nudge": {
           "0%, 60%, 100%": { transform: "scale(1)" },
@@ -212,6 +215,7 @@ module.exports = {
         "sheet-in": "sheet-in 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
         "sheet-out": "sheet-out 0.2s ease-in",
         "badge-nudge": "badge-nudge 2s ease-in-out infinite",
+        "scan-line": "scan-line 2.4s ease-in-out infinite",
       },
     },
   },

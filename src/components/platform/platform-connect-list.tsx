@@ -1,3 +1,4 @@
+import { formatPhone } from "~/lib/phone";
 import { useNavigate } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { PlatformTile } from "~/components/platform/platform-icon";
@@ -75,7 +76,8 @@ export function PlatformConnectList(props: { class?: string }) {
                   </p>
                   <p class="truncate text-12 text-gray">
                     {/* เชื่อมแล้ว = ชื่อบัญชี/เบอร์อย่างเดียว (ถูกเขียวบนไอคอนบอกสถานะ · 2026-11-27) · ไม่มีข้อมูล = "เชื่อมต่อแล้ว" */}
-                    {p.status ? p.platform_id || p.order_id || t("platform.connected") : t("platform.status_not_connected")}
+                    {/* เชื่อมแล้ว = เบอร์ที่ใช้เชื่อม (081 234 5678 · 2026-12-14) */}
+                    {p.status ? (p.platform_id && /^\d{10}$/.test(p.platform_id) ? formatPhone(p.platform_id) : p.platform_id || p.order_id || t("platform.connected")) : t("platform.status_not_connected")}
                   </p>
                 </div>
                 <Show

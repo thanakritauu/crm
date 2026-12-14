@@ -1,82 +1,25 @@
-import { createEffect, createSignal, For, on, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, For, on, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import type QrScannerType from "qr-scanner";
 import { Button } from "~/components/ui/button";
 import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import { earnService, QR_PREFIX } from "~/services/earn-service";
-import { IconBack, IconFlash, IconImage } from "~/components/ui/icons";
+import { IconBack, IconFlash } from "~/components/ui/icons";
 
 /**
- * หน้าสแกนคิวอาร์โค้ดเต็มจอ (Figma "ScanQR" 589:5654)
- * - เปิดกล้องหลังจริงด้วยไลบรารี qr-scanner (ตัวเดียวกับเว็บเดิม) แล้วอ่าน QR อัตโนมัติ
- * - กรอบสแกน 260×260 มุม 24 + พื้นรอบกรอบดำโปร่ง 30%
- * - แถบล่างขาว (pt-24 pb-32 px-16): ปุ่มคลังรูป (อ่าน QR จากรูป) ซ้าย · ไฟฉาย ขวา (ใช้ได้เฉพาะเครื่องที่รองรับ เช่น Android)
- * - เปิดกล้องไม่ได้ (คอมไม่มีกล้อง / ไม่อนุญาต / ไม่ใช่ https) → แสดงปุ่มจำลองผลการสแกนแทน
- * ส่งผลกลับทาง onResult(ข้อความใน QR | null เมื่ออ่านไม่ได้)
+ * หน้าสแกนคิวอาร์โค้ดเต็มจอ (Figma "ScanQR" 589:5654) — **จำลองการเปิดกล้องเท่านั้น** (เจ้าของ 2026-12-14)
+ * - ไม่ขอสิทธิ์กล้องจริง (getUserMedia) และไม่เปิดหน้าเลือกไฟล์/คลังรูปของเบราว์เซอร์ — prototype ไม่มี backend อ่าน QR
+ * - ภาพกล้อง = พื้นจำลอง (ไล่สีเข้ม) + กรอบสแกน 260×260 มุม 24 + พื้นรอบกรอบดำโปร่ง 30% + เส้นสแกนเลื่อนขึ้นลง
+ * - ผลการสแกน = ปุ่มจำลอง: QR ใหม่ (ได้คะแนน/สะสมภารกิจ) · QR ที่ใช้แล้ว (ถ้ามี) · QR ที่ไม่อยู่ในระบบ → ตรวจจริงด้วย earnService
+ * - แถบล่างขาว: ไฟฉาย (จำลอง — ภาพกล้องสว่างขึ้น) · เอาปุ่มคลังรูปออก (เปิดหน้าเลือกไฟล์ = browse)
+ * ส่งผลกลับทาง onResult(ข้อความใน QR)
  */
 export function QrScannerScreen(props: { open: boolean; onClose: () => void; onResult: (data: string | null) => void }) {
   const { t } = useI18n();
-  let video: HTMLVideoElement | undefined;
-  let fileInput: HTMLInputElement | undefined;
-  let scanner: QrScannerType | undefined;
-  let lib: typeof QrScannerType | undefined;
-
-  const [camera, setCamera] = createSignal<"starting" | "on" | "unavailable">("starting");
-  const [flashSupported, setFlashSupported] = createSignal(false);
   const [flashOn, setFlashOn] = createSignal(false);
+  createEffect(on(() => props.open, () => setFlashOn(false)));
 
-  const stop = () => {
-    scanner?.stop();
-    scanner?.destroy();
-    scanner = undefined;
-    setFlashOn(false);
-  };
-
-  const finish = (data: string | null) => {
-    stop();
-    props.onResult(data);
-  };
-
-  const start = async () => {
-    setCamera("starting");
-    try {
-      lib ??= (await import("qr-scanner")).default;
-      if (!video || !(await lib.hasCamera())) throw new Error("no camera");
-      scanner = new lib(video, (r) => finish(r.data), {
-        preferredCamera: "environment",
-        returnDetailedScanResult: true,
-        maxScansPerSecond: 5,
-      });
-      await scanner.start();
-      setCamera("on");
-      setFlashSupported(await scanner.hasFlash());
-    } catch {
-      stop();
-      setCamera("unavailable");
-    }
-  };
-
-  createEffect(on(() => props.open, (open) => (open ? queueMicrotask(start) : stop())));
-  onCleanup(stop);
-
-  const toggleFlash = async () => {
-    if (!scanner || !flashSupported()) return;
-    await scanner.toggleFlash();
-    setFlashOn(scanner.isFlashOn());
-  };
-
-  const pickImage = async (file: File) => {
-    try {
-      lib ??= (await import("qr-scanner")).default;
-      const r = await lib.scanImage(file, { returnDetailedScanResult: true, alsoTryWithoutScanRegion: true });
-      finish(r.data);
-    } catch {
-      finish(null);
-    }
-  };
-
-  /** ปุ่มจำลองเมื่อเปิดกล้องไม่ได้ */
+  /** ผลการสแกนจำลอง */
   const demos = () => {
     const used = earnService.usedQrCodes();
     return [
@@ -90,73 +33,54 @@ export function QrScannerScreen(props: { open: boolean; onClose: () => void; onR
     <Show when={props.open}>
       <Portal>
         <div class="fixed-frame top-0 z-fullscreen flex h-[100dvh] flex-col bg-black">
-          {/* กล้อง + กรอบสแกน */}
+          {/* ภาพกล้องจำลอง + กรอบสแกน */}
           <div class="relative flex-1 overflow-hidden">
-            <video ref={video} class="absolute inset-0 size-full object-cover" playsinline muted />
-            <div class="absolute inset-0 flex items-center justify-center p-4">
-              <div class="relative size-[260px] max-w-full rounded-3xl shadow-scan-mask">
-                <Show when={camera() === "unavailable"}>
-                  <div class="flex size-full flex-col items-center justify-center gap-4 rounded-3xl border border-white/30 p-4 text-center">
-                    <p class="text-14 font-medium text-white">{t("core.camera_unavailable")}</p>
-                    <p class="text-12 text-white/80">{t("core.camera_unavailable_hint")}</p>
-                  </div>
-                </Show>
+            <div class="absolute inset-0 bg-gradient-to-b from-dark via-gray to-dark" aria-hidden="true" />
+            <div class={cn("absolute inset-0 bg-white transition-opacity", flashOn() ? "opacity-20" : "opacity-0")} aria-hidden="true" />
+
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4">
+              <div class="relative size-[260px] max-w-full overflow-hidden rounded-3xl border-2 border-white shadow-scan-mask">
+                <div class="absolute inset-x-4 h-1 animate-scan-line rounded-full bg-primary" aria-hidden="true" />
               </div>
+              <p class="relative text-center text-14 font-medium text-white">{t("core.scan_hint")}</p>
             </div>
+
+            <span class="absolute left-1/2 top-4 flex h-8 -translate-x-1/2 items-center rounded-full bg-black/40 px-4 text-12 font-medium text-white">
+              {t("core.camera_simulated")}
+            </span>
 
             <button
               type="button"
               aria-label={t("common.back")}
-              onClick={() => {
-                stop();
-                props.onClose();
-              }}
+              onClick={props.onClose}
               class="absolute left-4 top-4 flex size-8 items-center justify-center rounded-full bg-black/30"
             >
               <IconBack size={24} class="text-white" />
             </button>
 
-            <Show when={camera() === "unavailable"}>
-              <div class="absolute inset-x-4 bottom-4 flex flex-col gap-2">
-                <For each={demos()}>
-                  {(d, i) => (
-                    <Button size="block" variant={i() === 0 ? "primary" : "white"} onClick={() => finish(d.data)}>
-                      {d.label}
-                    </Button>
-                  )}
-                </For>
-              </div>
-            </Show>
+            <div class="absolute inset-x-4 bottom-4 flex flex-col gap-2">
+              <For each={demos()}>
+                {(d, i) => (
+                  <Button size="block" variant={i() === 0 ? "primary" : "white"} onClick={() => props.onResult(d.data)}>
+                    {d.label}
+                  </Button>
+                )}
+              </For>
+            </div>
           </div>
 
-          {/* แถบล่าง (Figma "action") */}
-          <div class="flex items-start justify-between bg-white px-4 pb-8 pt-6">
-            <button type="button" aria-label={t("core.pick_from_gallery")} onClick={() => fileInput?.click()} class="rounded-full bg-primary-surface p-2">
-              <IconImage size={24} class="text-primary" />
-            </button>
+          {/* แถบล่าง (Figma "action") — ไฟฉายจำลอง ชิดขวา */}
+          <div class="flex items-start justify-end bg-white px-4 pb-8 pt-6">
             <button
               type="button"
               aria-label={flashOn() ? t("core.flash_off") : t("core.flash_on")}
               aria-pressed={flashOn()}
-              disabled={!flashSupported()}
-              onClick={toggleFlash}
-              class={cn("rounded-full p-2 transition", flashOn() ? "bg-primary" : "bg-primary-surface", !flashSupported() && "opacity-40")}
+              onClick={() => setFlashOn((v) => !v)}
+              class={cn("rounded-full p-2 transition", flashOn() ? "bg-primary" : "bg-primary-surface")}
             >
               <IconFlash size={24} class={flashOn() ? "text-white" : "text-primary"} />
             </button>
           </div>
-
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            class="hidden"
-            onChange={(e) => {
-              const f = e.currentTarget.files?.[0];
-              e.currentTarget.value = "";
-              if (f) pickImage(f);
-            }}
-          />
         </div>
       </Portal>
     </Show>

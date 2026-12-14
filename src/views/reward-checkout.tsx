@@ -127,7 +127,7 @@ export default function RewardSummarize() {
                     <span class="text-14 font-normal text-dark">-{formatNumber(r().points)}</span>
                   </span>
                   <span class="flex justify-between pb-2">
-                    <span class="text-14 font-normal text-gray">{t("platform.select.fields.final_shipping_fee")}</span>
+                    <span class="text-14 font-normal text-gray">{t("core.shipping_fee")}</span>
                     <span class="text-14 font-normal text-dark">{t("priv.free")}</span>
                   </span>
                   <span class="flex justify-between pb-2">

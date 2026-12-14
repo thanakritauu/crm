@@ -13,7 +13,7 @@ import { compareMissions } from "~/components/mission/mission-status";
 import { connectMission } from "~/services/connect-mission";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { IconChevronRight, IconTicket } from "~/components/ui/icons";
-import { FigmaCouponCard } from "~/components/figma/coupon-card";
+import { couponTicketGridClass, FigmaCouponCard } from "~/components/figma/coupon-card";
 import { EmptyData } from "~/components/ui/empty-data";
 import { RewardGridCard } from "~/components/ui/reward-grid-card";
 import { Toast } from "~/components/ui/toast";
@@ -190,14 +190,9 @@ export default function Home() {
               </div>
             }
           >
-            <div class="grid grid-cols-2 gap-4 frame-lg:grid-cols-4">
-              <For each={readyCoupons()}>
-                {(c, i) => (
-                  <div class={i() >= 2 ? "hidden frame-lg:block" : undefined}>
-                    <FigmaCouponCard coupon={c} href={to(`wallet/coupons/${c.id}`)} />
-                  </div>
-                )}
-              </For>
+            <div class={couponTicketGridClass}>
+              {/* แสดง 4 ใบทุกขนาดจอ · ตั๋วแบบ ecom: มือถือเรียง 1 คอลัมน์ · จอใหญ่ 2×2 (เจ้าของ 2026-12-14) */}
+              <For each={readyCoupons()}>{(c) => <FigmaCouponCard coupon={c} href={to(`wallet/coupons/${c.id}`)} />}</For>
             </div>
           </Show>
         </section>

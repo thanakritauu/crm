@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from "@solidjs/router";
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { PolicyHtml } from "~/components/account/policy-html";
-import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
+import { BottomActionBar } from "~/components/layout/bottom-action-bar";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -16,7 +16,7 @@ import { customerService } from "~/services/customer-service";
 /**
  * /:partner/auth/consent — ยอมรับนโยบายคุ้มครองข้อมูลส่วนบุคคล ก่อนสมัครสมาชิก / เข้าสู่ระบบ (2026-12-11 · เจ้าของ)
  * เข้าจาก: LINE (?type=line → ตรวจสมาชิก) · ตรวจสมาชิก/สมัครสมาชิกที่ยังไม่ยอมรับ (?next=path)
- * - ปุ่มเดียว: ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" (disabled) → เลื่อนถึงท้าย = "ยอมรับ" · รับข่าวสาร = ช่องติ๊กไม่บังคับ (ไม่ติ๊กไว้ก่อน — opt-in)
+ * - เลื่อนทั้งหน้า (ไม่มีกล่องเลื่อนซ้อน · 2026-12-14) · ปุ่มเดียว: ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" (disabled) → เลื่อนถึงท้าย = "ยอมรับ" · รับข่าวสาร = ช่องติ๊กไม่บังคับ (ไม่ติ๊กไว้ก่อน — opt-in)
  * - "ยอมรับ" → บันทึกวันเวลา + ฉบับนโยบาย (session.consent) → ไปขั้นต่อไป
  * - "ปฏิเสธ" → ยืนยัน → ออกจากระบบ กลับหน้าเข้าสู่ระบบ (สมัคร/เข้าสู่ระบบไม่ได้)
  * ต้นฉบับ: index-12348f3c (Topbar นโยบาย + กล่องเลื่อน + ปุ่มยอมรับเมื่ออ่านจบ)
@@ -30,15 +30,15 @@ export default function Consent() {
   const [marketing, setMarketing] = createSignal(false);
   const [declineOpen, setDeclineOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
-  let box: HTMLDivElement | undefined;
+  let end: HTMLDivElement | undefined;
 
-  const check = () => {
-    if (!box || readToEnd()) return;
-    const { scrollTop, scrollHeight, clientHeight } = box;
-    // เนื้อหาสั้นกว่ากล่อง หรือเลื่อนถึงล่างสุดแล้ว
-    if (scrollHeight <= clientHeight + 1 || scrollTop + clientHeight >= scrollHeight - 4) setReadToEnd(true);
-  };
-  onMount(() => setTimeout(check, 100));
+  // อ่านจบ = ท้ายนโยบาย (end) โผล่บนจอ เหนือแถบปุ่มล่าง — เลื่อนทั้งหน้าครั้งเดียว ไม่มีกล่องเลื่อนซ้อน (เดิมกล่องเลื่อนในหน้าเลื่อน ทำให้เลื่อนติด/ไม่สุด · 2026-12-14)
+  onMount(() => {
+    if (!end) return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setReadToEnd(true), { rootMargin: "0px 0px -160px 0px" });
+    io.observe(end);
+    onCleanup(() => io.disconnect());
+  });
 
   /** ขั้นต่อไปหลังยอมรับ */
   const nextPath = () => {
@@ -68,18 +68,22 @@ export default function Consent() {
       <PageLoading show={loading()} />
       <PageHeader class="mb-4" title={t("common.privacy_policy")} />
       <div class="flex flex-col gap-4 px-4">
-        {/* คำอธิบายใต้หัวข้อจัดกึ่งกลาง ทั้ง flow สมัคร (เจ้าของ 2026-12-14) */}
-        <p class="text-center text-14 text-gray">{t("consent.intro")}</p>
-        {/* ฉบับนโยบายที่กำลังอ่าน (เจ้าของขอ 2026-12-14) */}
-        <p class="text-center text-12 text-gray">{versionText(consentService.version())}</p>
-        <div ref={box} onScroll={check} class="relative max-h-[calc(100vh-360px)] min-h-48 overflow-y-auto rounded-2xl bg-surface-gray p-4">
+        {/* คำอธิบายใต้หัวข้อจัดกึ่งกลาง + ฉบับนโยบายอยู่บรรทัดถัดไป ชิดคำอธิบาย (ไม่เว้นช่อง · เจ้าของ 2026-12-14) */}
+        <div class="flex flex-col text-center text-gray">
+          <p class="text-14">{t("consent.intro")}</p>
+          <p class="text-12">{versionText(consentService.version())}</p>
+        </div>
+        {/* นโยบายเต็มความยาวในกล่องเทา (ไม่จำกัดความสูง) — เลื่อนทั้งหน้า ทุกขนาดจอ */}
+        <div class="rounded-2xl bg-surface-gray p-4">
           <PolicyHtml html={customerService.consentHtml()} />
+          <div ref={end} class="h-px" aria-hidden="true" />
         </div>
         <Checkbox checked={marketing()} onChange={setMarketing}>
           {t("consent.marketing_optin")}
         </Checkbox>
       </div>
-      <BottomActionBarSpacer />
+      {/* แถบล่างมี 2 ปุ่ม (ยอมรับ + ปฏิเสธ) สูงกว่าปุ่มเดียว → เว้นที่ 160 ให้ช่องติ๊กรับข่าวสารโผล่พ้นแถบ (เดิม 112 ทำให้เลื่อนไม่สุด) */}
+      <div class="h-40" aria-hidden="true" />
       <BottomActionBar>
         <div class="flex flex-col gap-2">
           {/* ปุ่มเดียว (เจ้าของ 2026-12-11): ยังอ่านไม่จบ = "เลื่อนอ่านให้จบเพื่อยอมรับ" กดไม่ได้ (disabled) → เลื่อนถึงท้าย = "ยอมรับ" กดได้ */}
