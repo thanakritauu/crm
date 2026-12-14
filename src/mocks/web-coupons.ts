@@ -56,7 +56,7 @@ export const isEligibleForCampaign = (c: WebCouponCampaign, who: { hasWebOrder: 
  */
 export function webCouponLabel(terms: WebCouponTerms): string {
   const baht = (n: number) => `฿${n.toLocaleString("th-TH")}`;
-  if (terms.kind === "shipping") return terms.shippingCap ? `ส่งฟรี (ลดค่าส่งสูงสุด ${baht(terms.shippingCap)})` : "ส่งฟรีทั้งหมด";
-  const amount = `ลด ${terms.discountType === "percent" ? `${terms.amount ?? 0}%` : baht(terms.amount ?? 0)}`;
-  return terms.maxDiscount ? `${amount} (สูงสุด ${baht(terms.maxDiscount)})` : amount;
+  // บอกว่าลด + ใช้ที่เว็บ Charmiss (เจ้าของ 2026-12-14) — ตรงกับ couponTitle
+  if (terms.kind === "shipping") return "ส่งฟรีที่เว็บ Charmiss";
+  return `ลด ${terms.discountType === "percent" ? `${terms.amount ?? 0}%` : baht(terms.amount ?? 0)} ที่เว็บ Charmiss`;
 }

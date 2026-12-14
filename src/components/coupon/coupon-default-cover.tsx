@@ -1,6 +1,6 @@
 import { translate } from "~/lib/i18n";
 import { Show } from "solid-js";
-import { IconTicket } from "~/components/ui/icons";
+import { IconSale, IconTicket } from "~/components/ui/icons";
 import { cn } from "~/lib/utils";
 
 /** รถส่งของ (ไอคอนคูปองส่งฟรีของเว็บ Charmiss — ecom components/shared/icons TruckIcon) */
@@ -18,7 +18,7 @@ export function CouponTruckIcon(props: { class?: string }) {
 /**
  * ภาพปกเริ่มต้นของคูปองที่ยังไม่มีรูป (2026-11-27) — ใช้ทั้งการ์ดคูปองและหน้ารายละเอียด
  * สี/ไอคอนแบบเว็บ Charmiss (ecom CouponCard · เจ้าของ 2026-12-14):
- *   ส่วนลด = พื้นแดงอ่อน + ป้าย % (รูปเดียวกับ ecom) + ตัวเลขแดง · ส่งฟรี = พื้นเขียวอ่อน + รถส่งของเขียว + ตัวเลขเขียว
+ *   ส่วนลด = พื้นแดงอ่อน + วงขาว ไอคอน % (IconSale) แดง + ตัวเลขแดง · ส่งฟรี = พื้นเขียวอ่อน + วงขาว รถส่งของเขียว + ตัวเลขเขียว (โครงแบบ ecom แต่ไอคอน/สีตาม DSL ของเรา · 2026-12-14)
  *   อื่น ๆ (ของฟรี / รหัสรับของรางวัล) = พื้นชมพูอ่อน + วงขาว ไอคอนตั๋วชมพู (เดิม)
  * ข้อความ: "คูปอง" · ตัวใหญ่ "ลด 10%" / "ลด ฿50" / "ส่งฟรี" · บรรทัดย่อย "สูงสุด ฿150" / "ทุกขนส่ง"
  */
@@ -35,15 +35,18 @@ export function CouponDefaultCover(props: { amount?: string; cap?: string; class
       <Show
         when={props.tone}
         fallback={
-          <span class={cn("flex items-center justify-center rounded-full bg-white", lg() ? "size-16" : "size-12")}>
+          <span class={cn("flex items-center justify-center rounded-xl bg-white", lg() ? "size-16" : "size-12")}>
             <IconTicket size={lg() ? 32 : 24} />
           </span>
         }
       >
         {(tone) => (
-          <Show when={tone() === "shipping"} fallback={<img src="/images/coupon/coupon-percent.svg" alt="" aria-hidden="true" class={lg() ? "h-16 w-11" : "h-12 w-8"} />}>
-            <CouponTruckIcon class={lg() ? "size-16" : "size-12"} />
-          </Show>
+          // สี่เหลี่ยมจัตุรัสขาว + ไอคอนสีของประเภท (ไอคอนคูปองเป็นสี่เหลี่ยมจัตุรัสเสมอ · เจ้าของ 2026-12-14)
+          <span class={cn("flex items-center justify-center rounded-xl bg-white", lg() ? "size-16" : "size-12")}>
+            <Show when={tone() === "shipping"} fallback={<IconSale size={lg() ? 32 : 24} />}>
+              <CouponTruckIcon class={lg() ? "size-8" : "size-6"} />
+            </Show>
+          </span>
         )}
       </Show>
       <Show when={props.amount}>

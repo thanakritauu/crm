@@ -90,13 +90,14 @@ export function webCouponConditions(terms: WebCouponTerms, t: T): string[] {
   ];
 }
 
-/** ชื่อคูปองบนหน้าจอ — คูปองเว็บใช้แบบเว็บ Charmiss: "ลด 10% (สูงสุด ฿150)" / "ลด ฿50" / "ส่งฟรีทั้งหมด" · อื่น ๆ = ชื่อเดิม */
+/** ชื่อคูปอง — ใช้เหมือนกันทั้งบนตั๋วคูปองและหัวข้อหน้ารายละเอียด (เจ้าของ 2026-12-14)
+ * คูปองเว็บบอกว่าลด + ใช้ที่ไหน: "ลด 10% ที่เว็บ Charmiss" / "ลด ฿50 ที่เว็บ Charmiss" / "ส่งฟรีที่เว็บ Charmiss" · อื่น ๆ = ชื่อเดิม
+ * เพดาน ("สูงสุด ฿150"/"ทุกขนส่ง") ไม่อยู่ในชื่อ — แสดงเป็นป้าย (couponAmount().cap) บนตั๋วและบนภาพปกหน้ารายละเอียด */
 export function couponTitle(c: Coupon, t: T): string {
   const terms = couponTerms(c);
   if (!terms) return c.title;
-  if (terms.kind === "shipping") return terms.shippingCap ? t("coupon.ship_cap", { cap: baht(terms.shippingCap) }) : t("coupon.ship_all");
-  const amount = t("coupon.amount_off", { value: terms.discountType === "percent" ? `${terms.amount ?? 0}%` : baht(terms.amount ?? 0) });
-  return terms.maxDiscount ? t("coupon.label_cap", { amount, cap: baht(terms.maxDiscount) }) : amount;
+  if (terms.kind === "shipping") return t("coupon.ship_all");
+  return t("coupon.web_title", { amount: t("coupon.amount_off", { value: terms.discountType === "percent" ? `${terms.amount ?? 0}%` : baht(terms.amount ?? 0) }) });
 }
 
 /** ประเภทคูปองสำหรับสี/ไอคอนแบบ ecom (เจ้าของ 2026-12-14): ส่วนลด = แดง + ป้าย % · ส่งฟรี = เขียว + รถส่งของ · อื่น ๆ (ของฟรี/รหัสรับของรางวัล) = ชมพูเดิม */

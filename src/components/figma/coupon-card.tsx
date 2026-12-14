@@ -3,10 +3,11 @@ import { Show } from "solid-js";
 import { useI18n } from "~/lib/i18n";
 import type { Coupon } from "~/mocks/coupons";
 import { CouponTruckIcon } from "~/components/coupon/coupon-default-cover";
-import { IconTicket } from "~/components/ui/icons";
+import { IconSale, IconTicket } from "~/components/ui/icons";
+import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
 import { couponChannelLabel } from "~/lib/coupon-channel";
-import { couponAmount, couponExpiryNote, couponMinLabel, couponTerms, couponTone } from "~/lib/coupon-text";
+import { couponAmount, couponExpiryNote, couponMinLabel, couponTerms, couponTitle, couponTone } from "~/lib/coupon-text";
 
 /** ตั๋วกว้างเต็มคอลัมน์ → มือถือ 1 คอลัมน์ · คอลัมน์ ≥ 840 (frame-lg) 2 คอลัมน์ (แบบ ecom Home / คูปองของฉัน) */
 export const couponTicketGridClass = "grid grid-cols-1 gap-4 frame-lg:grid-cols-2";
@@ -16,12 +17,13 @@ const TICKET_MASK =
   "radial-gradient(circle at var(--stub) 0, transparent 8px, black 8.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--stub) 100%, transparent 8px, black 8.5px) bottom / 100% 51% no-repeat";
 
 /**
- * การ์ดคูปองแบบตั๋วของเว็บ Charmiss (ecom components/shared/CouponCard · เจ้าของ 2026-12-14 ขอให้เหมือน ecom)
- * ตั๋วแนวนอนสูง 104 · ต้นขั้วซ้ายกว้าง 88 (เดิม 104 — ให้ข้อความมีที่มากขึ้น · 2026-12-14) (รูปคูปอง / ป้าย % แดง / รถส่งของเขียว / ตั๋วชมพูสำหรับรหัสรับของรางวัล)
- *   · เส้นประแนวตั้ง + รอยเว้าบน/ล่าง · เงา drop-shadow-card
- * ขวา 3 บรรทัด: มูลค่า 18/Semi (ส่วนลด = แดง · ส่งฟรี = เขียว · อื่น ๆ = ชมพู) + ป้าย "สูงสุด ฿150" / "ทุกขนส่ง"
- *   · "ขั้นต่ำ ฿599" (คูปองเว็บ) หรือช่องทางใช้ (หน้าร้าน / Shopee / ร้านพาร์ทเนอร์) · "ใช้ได้ถึง 31 ม.ค." (≤ 3 วัน = แดง)
- * ระยะซ้าย/ขวาของข้อความ 16 (เจ้าของ 2026-12-14) · ขวาสุด: พร้อมใช้ = ปุ่มเส้นขอบ "ดูรายละเอียด" (เดิม "ใช้คูปอง" · 12 บนมือถือ / 14 จอกว้าง) · ใช้แล้ว/หมดอายุ = ตราประทับวงกลมเอียง (หมดอายุ = ขาวดำจาง แบบ ecom)
+ * การ์ดคูปองแบบตั๋ว — โครง (layout) จากเว็บ Charmiss (ecom CouponCard) แต่สี ตัวอักษร ไอคอน ปุ่ม ป้าย ใช้ DSL ของเรา (เจ้าของ 2026-12-14)
+ * ตั๋วแนวนอนสูง 104 · ต้นขั้วซ้าย = สี่เหลี่ยมจัตุรัส 104×104 (เส้นประที่ 104 · เจ้าของ 2026-12-14) · ในนั้นช่อง 64 r-12 เสมอ = รูปคูปอง หรือ (ไม่มีรูป) พื้นอ่อน + ไอคอน 32 สีเดียวกัน (ส่วนลด แดง % · ส่งฟรี เขียว รถ · อื่น ๆ ชมพู ตั๋ว)
+ *   · เส้นประ border-stroke + รอยเว้าบน/ล่าง · เงา drop-shadow-card (รูปทรงมีรอยบาก)
+ * ขวา (ระยะซ้าย/ขวา 16): แถวบน = ชื่อคูปอง (เหมือนหัวข้อหน้ารายละเอียด) 16/Semi (ส่วนลด แดง · ส่งฟรี เขียว · อื่น ๆ ชมพู) ≤ 2 บรรทัด
+ *   แถวกลาง = Badge "สูงสุด ฿150"/"ทุกขนส่ง" | ปุ่ม outline sm "ดูรายละเอียด"
+ *   แถวล่างเต็มความกว้าง บรรทัดเดียว: "ขั้นต่ำ ฿599" (12/Medium dark) หรือช่องทางใช้ | "ใช้ได้ถึง 31 ม.ค." 12 เทา (≤ 3 วัน = 12/Semi ชมพู) (เจ้าของ 2026-12-14)
+ * ใช้แล้ว/หมดอายุ = ไม่มีปุ่ม · ตราประทับวงกลมเอียงชิดขวา (หมดอายุ = ขาวดำจาง)
  * แตะทั้งใบ → หน้ารายละเอียดคูปอง (/wallet/coupons/:id) ซึ่งมีปุ่มใช้จริง — "ดูรายละเอียด" บนตั๋วจึงเป็นป้ายในลิงก์ ไม่ใช่ปุ่มซ้อน
  * ข้อจำกัด: ไม่มีปุ่ม "เก็บ" เพราะคูปองในแอปนี้อยู่ในบัญชีแล้วทุกใบ
  */
@@ -29,6 +31,7 @@ export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
   const { t } = useI18n();
   const c = () => props.coupon;
   const amount = () => couponAmount(c(), t);
+  const title = () => couponTitle(c(), t);
   const terms = () => couponTerms(c());
   const expiry = () => couponExpiryNote(c().expires_at, t);
   const tone = () => couponTone(c());
@@ -40,64 +43,60 @@ export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
   return (
     <A
       href={props.href}
-      aria-label={`${amount().amount}${amount().cap ? ` ${amount().cap}` : ""} ${lead()} ${expiry().text}`}
+      aria-label={`${title()}${amount().cap ? ` ${amount().cap}` : ""} ${lead()} ${expiry().text}`}
       class={cn("relative block h-[104px] w-full min-w-0", c().status === "expired" && "opacity-70 grayscale", c().status === "used" && "opacity-60")}
-      style={{ "--stub": "88px" }}
+      style={{ "--stub": "104px" }}
     >
       {/* รูปทรงตั๋ว: พื้นขาว มุม 16 + รอยเว้า (mask) · เงาวาดผ่าน filter ของชั้นนอก เพื่อให้เงาตามรอยเว้า */}
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 drop-shadow-card">
         <div class="size-full rounded-2xl bg-white" style={{ "-webkit-mask": TICKET_MASK, mask: TICKET_MASK }} />
       </div>
-      {/* ต้นขั้ว 104 × 104: รูปคูปอง 64 · ป้าย % · รถส่งของ · ตั๋ว */}
-      <div class="absolute inset-y-0 left-0 flex w-[88px] items-center justify-center">
+      {/* ต้นขั้ว = สี่เหลี่ยมจัตุรัส 104×104 (กว้างเท่าความสูงตั๋ว) · ช่องใน 64 r-12 เสมอ (เจ้าของ 2026-12-14) — รูปคูปอง หรือไม่มีรูป = พื้นอ่อน + ไอคอน 32 สีเดียวกัน (DSL ของเรา: ส่วนลด แดง % · ส่งฟรี เขียว รถ · อื่น ๆ ชมพู ตั๋ว) */}
+      <div class="absolute inset-y-0 left-0 flex w-[104px] items-center justify-center">
         <Show
           when={c().image}
           fallback={
-            <Show
-              when={tone() === "shipping"}
-              fallback={
-                <Show when={tone() === "discount"} fallback={<IconTicket size={48} class="text-primary" />}>
-                  <img src="/images/coupon/coupon-percent.svg" alt="" width="43" height="63" />
-                </Show>
-              }
-            >
-              <CouponTruckIcon class="size-14 text-success" />
-            </Show>
+            <span class={cn("flex size-16 items-center justify-center rounded-xl", tone() === "discount" ? "bg-error-surface text-error" : tone() === "shipping" ? "bg-success-surface text-success" : "bg-primary-surface text-primary")}>
+              <Show when={tone() === "shipping"} fallback={tone() === "discount" ? <IconSale size={32} /> : <IconTicket size={32} />}>
+                <CouponTruckIcon class="size-8" />
+              </Show>
+            </span>
           }
         >
           <img src={c().image} alt="" class="size-16 rounded-xl object-cover" />
         </Show>
       </div>
-      <img src="/images/coupon/coupon-dashed-line.svg" alt="" aria-hidden="true" width="1" height="88" class="absolute left-[88px] top-2 h-[88px] w-px" />
-      <div class="absolute inset-y-0 left-[88px] right-0 flex items-center justify-between gap-2 px-4">
-        <div class="flex min-w-0 flex-col gap-1">
-          {/* ป้ายสูงสุดไม่ถูกตัด: ที่ไม่พอ = ขึ้นบรรทัดใต้มูลค่า */}
-          <div class="flex min-w-0 flex-wrap items-center gap-x-1">
-            <p class={cn("shrink-0 whitespace-nowrap text-18 font-semibold", toneText())}>{amount().amount}</p>
-            <Show when={amount().cap}>
-              <span
-                class={cn(
-                  "shrink-0 whitespace-nowrap rounded-full px-2 text-12 font-medium",
-                  tone() === "shipping" ? "bg-success-surface text-success" : tone() === "discount" ? "bg-error-surface text-error" : "bg-primary-surface text-primary",
-                )}
-              >
+      {/* เส้นประ = เส้นขอบ token stroke (ไม่ใช้รูปเส้นของ ecom) */}
+      <span aria-hidden="true" class="absolute bottom-2 left-[104px] top-2 border-l border-dashed border-stroke" />
+      {/* แถว 1: ชื่อคูปอง = ชื่อเดียวกับหัวข้อหน้ารายละเอียด (couponTitle · เจ้าของ 2026-12-14) 16/Semi สีตามประเภท ยาวได้ 2 บรรทัด
+       * แถว 2: ป้ายเพดาน | ปุ่ม "ดูรายละเอียด" · แถว 3 เต็มความกว้าง บรรทัดเดียว: ขั้นต่ำ/ช่องทาง | วันหมดอายุ */}
+      <div class={cn("absolute inset-y-0 left-[104px] right-0 flex flex-col justify-center gap-1 px-4 max-[359px]:px-2", stamp() && "pr-20")}>
+        <p class={cn("line-clamp-2 text-16 font-semibold max-[359px]:text-14", toneText())}>{title()}</p>
+        <Show when={amount().cap || !stamp()}>
+          <div class="flex items-center justify-between gap-2">
+            <Show when={amount().cap} fallback={<span />}>
+              <Badge tone={tone() === "shipping" ? "success" : tone() === "discount" ? "error" : "primary"} class="min-w-0 truncate">
                 {amount().cap}
-              </span>
+              </Badge>
+            </Show>
+            <Show when={!stamp()}>
+              {/* หน้าตา = Button variant outline size sm ของเรา (h-8 · 14/Semi · ขอบชมพู) — เป็น span เพราะอยู่ในลิงก์ทั้งใบ · จอแคบกว่า 360 = 12 + ระยะข้าง 8 */}
+              <span class="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-primary bg-white px-4 text-14 font-semibold text-primary max-[359px]:px-2 max-[359px]:text-12">{t("core.view_details")}</span>
             </Show>
           </div>
-          {/* ขั้นต่ำ/ช่องทาง กับ วันหมดอายุ แยกคนละบรรทัด ไม่ถูกตัด … (มือถือแคบเกินจะอยู่บรรทัดเดียว · 2026-12-14) */}
-          <Show when={lead()}>
-            <p class="truncate text-12 font-medium text-dark">{lead()}</p>
-          </Show>
-          <p class={cn("truncate text-12", expiry().urgent && c().status === "available" ? "text-error" : "text-gray")}>{expiry().text}</p>
-        </div>
-        <Show
-          when={stamp()}
-          fallback={<span class="shrink-0 rounded-full border border-primary px-2 py-1 text-12 font-medium text-primary frame-md:px-4 frame-md:py-2 frame-md:text-14">{t("core.view_details")}</span>}
-        >
-          <span class="flex size-16 shrink-0 -rotate-12 items-center justify-center rounded-full border-2 border-gray bg-white p-1 text-center text-12 font-semibold text-gray">{stamp()}</span>
         </Show>
+        <p class="truncate text-12">
+          <Show when={lead()}>
+            <span class="font-medium text-dark">{lead()}</span>
+            <span class="mx-1 inline-block h-3 w-px bg-stroke align-middle" aria-hidden="true" />
+          </Show>
+          <span class={expiry().urgent && c().status === "available" ? "font-semibold text-primary" : "text-gray"}>{expiry().text}</span>
+        </p>
       </div>
+      {/* ใช้แล้ว/หมดอายุ: ตราประทับวงกลมเอียงชิดขวา กึ่งกลางแนวตั้ง */}
+      <Show when={stamp()}>
+        <span class="absolute right-4 top-1/2 flex size-16 -translate-y-1/2 -rotate-12 items-center justify-center rounded-full border-2 border-gray bg-white p-1 text-center text-12 font-semibold text-gray">{stamp()}</span>
+      </Show>
     </A>
   );
 }
