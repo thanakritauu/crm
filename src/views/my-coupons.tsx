@@ -18,8 +18,9 @@ type Channel = "all" | "web" | "other";
 const channelKey = (c: Coupon): Channel => (c.channel === "web" ? "web" : "other");
 /** คูปองเว็บ Charmiss ขึ้นก่อน (priority หลัก · 2026-12-14) */
 const webFirst = (a: Coupon, b: Coupon) => Number(b.channel === "web") - Number(a.channel === "web");
-/** วันที่ได้รับคูปอง = valid_from (คูปองที่แลก/แจกในแอปตั้งเป็นวันที่ได้รับ) · ข้อจำกัด: ยังไม่มีฟิลด์ "ได้รับเมื่อ" แยก */
-const receivedAt = (c: Coupon) => c.valid_from ?? "";
+/** เวลาที่ได้รับคูปอง = received_at (บันทึกตอนเข้าบัญชี · 2026-12-14) · ไม่มี (ข้อมูลตั้งต้น/บันทึกก่อนมีฟิลด์) = valid_from
+ *  เทียบแค่ส่วนวันที่ก่อน แล้วค่อยเทียบเวลา — คูปองที่มีแค่วันที่จึงอยู่หลังคูปองวันเดียวกันที่รู้เวลา */
+const receivedAt = (c: Coupon) => c.received_at ?? c.valid_from ?? "";
 /** ใช้แล้ว/หมดอายุ: ล่าสุดก่อนอัตโนมัติ (วันที่ใช้ · หมดอายุ = วันหมดอายุ) แบบหน้าประวัติ — ไม่มีตัวเรียง (เจ้าของ 2026-12-14) */
 // ใช้แล้วแต่ไม่มีวันที่ใช้ (ข้อมูลเก่า) = ใช้วันที่ได้รับแทน · ข้อจำกัด: ไม่ใช่วันที่ใช้จริง
 const endedAt = (c: Coupon) => (c.status === "used" ? (c.used_at ?? c.valid_from ?? c.expires_at) : c.expires_at);
@@ -39,12 +40,13 @@ export function MyCoupons() {
   const to = usePartnerPath();
   const [tab, setTabRaw] = createSignal<Tab>("ready");
   const [channel, setChannel] = createSignal<Channel>("all");
-  const [sort, setSort] = createSignal<Sort>("soon");
+  // ค่าเริ่มต้น = ได้รับล่าสุด (เจ้าของ 2026-12-14)
+  const [sort, setSort] = createSignal<Sort>("received");
   const [sheet, setSheet] = createSignal<"channel" | "sort" | undefined>();
   const setTab = (v: Tab) => {
     setTabRaw(v);
     setChannel("all");
-    setSort("soon");
+    setSort("received");
   };
 
   const tabList = () => session.myCoupons.filter((c) => (tab() === "ready" ? c.status === "available" : c.status !== "available"));
@@ -54,8 +56,8 @@ export function MyCoupons() {
     { type: "other", title: t("core.filter_other") },
   ];
   const sortOptions = (): { type: Sort; title: string }[] => [
-    { type: "soon", title: t("core.sort_expiry_soon") },
     { type: "received", title: t("core.sort_received_latest") },
+    { type: "soon", title: t("core.sort_expiry_soon") },
   ];
   const activeChannel = channel;
   const list = () =>
@@ -64,8 +66,8 @@ export function MyCoupons() {
       .map((c, i) => ({ c, i }))
       .sort(({ c: a, i: ia }, { c: b, i: ib }) => {
         if (tab() === "done") return endedAt(b).localeCompare(endedAt(a));
-        // ได้รับล่าสุด: วันเดียวกัน = ใบที่เพิ่มเข้าบัญชีทีหลังขึ้นก่อน
-        if (sort() === "received") return receivedAt(b).localeCompare(receivedAt(a)) || ib - ia;
+        // ได้รับล่าสุด: เวลาที่ได้รับ ใหม่ → เก่า · เท่ากัน = ลำดับเดิมในบัญชี
+        if (sort() === "received") return receivedAt(b).localeCompare(receivedAt(a)) || ia - ib;
         return webFirst(a, b) || a.expires_at.localeCompare(b.expires_at);
       })
       .map(({ c }) => c);
@@ -87,7 +89,7 @@ export function MyCoupons() {
             {/* DSL ชิปตัวกรอง: "<หมวดหมู่>: <ค่าที่เลือก>" เสมอ (เจ้าของ 2026-12-14) */}
             <FilterChip label={t("core.coupon_filter_channel")} value={channelLabel()} active={activeChannel() !== "all"} onClick={() => setSheet("channel")} />
             <Show when={tab() === "ready"}>
-              <FilterChip label={t("rw.filter_sort")} value={sortLabel()} active={sort() !== "soon"} onClick={() => setSheet("sort")} />
+              <FilterChip label={t("rw.filter_sort")} value={sortLabel()} active={sort() !== "received"} onClick={() => setSheet("sort")} />
             </Show>
           </div>
         </Show>

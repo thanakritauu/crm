@@ -92,14 +92,14 @@ export default function CouponDetail() {
       when={coupon()}
       fallback={
         <div class="min-h-screen bg-white">
-          <PageHeader class="mb-4" title={t("home.my_coupon")} backTo="wallet/coupons" />
+          <PageHeader class="mb-4" title={t("core.coupon_detail_title")} backTo="wallet/coupons" />
           <EmptyData icon={IconTicket} class="pt-16" title={t("core.coupon_not_found")} />
         </div>
       }
     >
       {(c) => (
         <DetailLayout
-          title={t("home.my_coupon")}
+          title={t("core.coupon_detail_title")}
           backTo="wallet/coupons"
         >
           {/* ไม่มีรูปปก (เจ้าของ 2026-12-14): หัวแบบตั๋วคูปองขยาย — ช่องสี่เหลี่ยมจัตุรัส 64 (รูป/ไอคอน) | ชื่อ 18/Semi สีตามประเภท + ป้าย (สถานะ · เพดาน · ใช้ที่เว็บ) */}

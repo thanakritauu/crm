@@ -305,7 +305,7 @@ export const sessionActions = {
   redeemCoupon(couponId: string): Coupon | undefined {
     const c = couponCatalog.find((x) => x.id === couponId);
     if (!c || session.customer.points < c.points) return undefined;
-    const coupon: Coupon = { ...c, id: `c-${Date.now()}`, code: randomCode("CHM"), status: "available" };
+    const coupon: Coupon = { ...c, id: `c-${Date.now()}`, code: randomCode("CHM"), status: "available", received_at: new Date().toISOString() };
     setSession(
       produce((s) => {
         s.customer.points -= c.points;
@@ -332,6 +332,7 @@ export const sessionActions = {
         addNotification(s, { key: "redeem_coupon", params: { name: `คูปอง${webCouponLabel({ kind: "discount", discountType: "baht", amount: discount })}`, points }, type: "redeem", icon: "gift", link: `wallet/coupons/${couponId}` });
         s.myCoupons.unshift({
           id: couponId,
+          received_at: new Date().toISOString(),
           title: webCouponLabel({ kind: "discount", discountType: "baht", amount: discount }), // ชื่อแบบเว็บ Charmiss "ลด ฿50"
           discount: `฿${discount}`,
           description: "ส่วนลดเมื่อสั่งซื้อสินค้าที่เว็บ Charmiss (จากการแลกคะแนน)",
@@ -386,6 +387,7 @@ export const sessionActions = {
       produce((s) => {
         s.myCoupons.unshift({
           id,
+          received_at: new Date().toISOString(),
           title: input.title,
           discount: "FREE",
           description: input.description,
@@ -422,6 +424,7 @@ export const sessionActions = {
         for (const c of fresh)
           s.myCoupons.push({
             id: `c-wc-${c.id}`,
+            received_at: new Date().toISOString(),
             title: c.title,
             discount: c.discount,
             description: c.description,
@@ -503,6 +506,7 @@ export const sessionActions = {
         if (p.reward_type === "coupon")
           s.myCoupons.unshift({
             id: couponId,
+            received_at: new Date().toISOString(),
             title: p.title,
             discount: p.title.match(/\d+%/)?.[0] ?? "COUPON", // ไม่มีเครื่องหมาย - (เจ้าของ 2026-12-14)
             description: p.description,

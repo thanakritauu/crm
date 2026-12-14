@@ -141,5 +141,6 @@
   "core.filter_other": "Other channels",
   "core.no_coupons_in_channel": "No coupons for this channel",
   "core.sort_received_latest": "Newest received",
-  "core.used_on": "Used on: {{date}} at {{time}}"
+  "core.used_on": "Used on: {{date}} at {{time}}",
+  "core.coupon_detail_title": "Coupon details"
 }
