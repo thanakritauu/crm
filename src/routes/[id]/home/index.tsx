@@ -60,9 +60,9 @@ function SectionTitle(props: { title: string; href: string }) {
  */
 const BANNER_SLIDES: BannerSlide[] = [
   { src: "/images/home/slide-1.jpg", href: "missions/cm-201" }, // Charmiss Playground → ภารกิจสะสมคอยน์
-  { src: "/images/home/slide-2.jpg", href: "rewards/p-001" }, // Happy Birthday (ออม) → ของขวัญวันเกิด
-  { src: "/images/home/slide-3.jpg", href: "missions" }, // แจก 5 รางวัล → หน้าภารกิจ
-  { src: "/images/home/slide-4.jpg", href: "rewards" }, // Charmiss × Crayon Shin-chan → แลกรางวัล
+  { src: "/images/home/slide-2.jpg", href: "rewards" }, // Charmiss × Crayon Shin-chan → แลกรางวัล
+  { src: "/images/home/slide-3.jpg", href: "rewards/p-001" }, // Happy Birthday (ออม) → ของขวัญวันเกิด
+  { src: "/images/home/slide-4.jpg", href: "missions" }, // ชาร์มิสใจดีแจก! ช็อกโกบียักษ์ → หน้าภารกิจ (แทน "แจก 5 รางวัล")
 ];
 
 export default function Home() {
@@ -146,7 +146,7 @@ export default function Home() {
 
       {/* แบนเนอร์ */}
       <div class="relative mt-6 px-4">
-        {/* สไลด์แบนเนอร์ 3:1 (เดิม 2:1 · รูปเดิมถูกตัดบน/ล่าง) · รูปจริงจากเจ้าของ (2400×1200 → ย่อ 1200×600 jpg) public/images/home/slide-1..4.jpg — 2026-11-25 */}
+        {/* สไลด์แบนเนอร์ 3:1 · รูปจริงจากเจ้าของ 3:1 (2400×800 → ย่อ 1200×400 jpg · 14 ธ.ค. 2569) public/images/home/slide-1..4 */}
         <BannerCarousel slides={BANNER_SLIDES} />
       </div>
 
