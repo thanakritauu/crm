@@ -1,6 +1,7 @@
 import { children, createSignal, For, Show, type Component, type JSX, type ParentComponent } from "solid-js";
 import { BottomActionBar, BottomActionBarSpacer } from "~/components/layout/bottom-action-bar";
 import { NavigationTopbar } from "~/components/layout/navigation-topbar";
+import { PageHeader } from "~/components/layout/page-header";
 import { CoverImage } from "~/components/ui/cover-image";
 import { RedeemSummary, type BalanceUnit } from "~/components/ui/balance-bar";
 import { useI18n } from "~/lib/i18n";
@@ -11,7 +12,7 @@ import { cn } from "~/lib/utils";
  *
  * โครงจากบนลงล่าง
  *   1. Header บนรูป (NavigationTopbar + ชื่อหน้า, ไล่เฉดดำให้อ่านได้บนรูป)
- *   2. รูปปก 16:9 + ข้อความทับรูป (dark = ใช้ไม่ได้/หมดเขต, gray = แลก/ใช้แล้ว) · รูปโหลดไม่ได้ = รูป error เดียวกันทุกหน้า
+ *   2. รูปปก 16:9 (ไม่บังคับ · ไม่มี = header ชมพู PageHeader) + ข้อความทับรูป (dark = ใช้ไม่ได้/หมดเขต, gray = แลก/ใช้แล้ว) · รูปโหลดไม่ได้ = รูป error เดียวกันทุกหน้า
  *   3. status (ช่องเสริม ติดใต้รูป ไม่มีขอบ) — เช่น แถบความคืบหน้าภารกิจ
  *   4. เนื้อหา p-4 ห่างกัน 16px: DetailTitle → DetailMeta → StatSplitBox → ส่วนเฉพาะหน้า → InfoTabs
  *   5. DetailActionBar (แถวสรุปไม่บังคับ + ปุ่ม)
@@ -21,15 +22,22 @@ export const DetailLayout: ParentComponent<{
   /** ชื่อหน้าบน header (เช่น "สิทธิพิเศษ") */
   title: string;
   backTo?: string;
-  cover: DetailCoverProps;
+  /** ไม่ส่ง = ไม่มีรูปปก → header ชมพูปกติ (PageHeader) แทน header บนรูป (หน้ารายละเอียดคูปอง · 2026-12-14) */
+  cover?: DetailCoverProps;
   /** ช่องเสริมติดใต้รูป (เต็มความกว้าง) */
   status?: JSX.Element;
 }> = (props) => {
   const status = children(() => props.status);
   return (
     <div class="flex min-h-screen flex-col bg-white">
-      <NavigationTopbar isLightColor overImage textMain={props.title} navTo={props.backTo} />
-      <DetailCover {...props.cover} />
+      <Show when={props.cover} fallback={<PageHeader title={props.title} backTo={props.backTo} />}>
+        {(cover) => (
+          <>
+            <NavigationTopbar isLightColor overImage textMain={props.title} navTo={props.backTo} />
+            <DetailCover {...cover()} />
+          </>
+        )}
+      </Show>
       <Show when={status()}>{status()}</Show>
       <div class="flex flex-col gap-4 p-4">{props.children}</div>
     </div>

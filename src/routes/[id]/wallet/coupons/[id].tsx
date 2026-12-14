@@ -6,23 +6,24 @@ import { Button } from "~/components/ui/button";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { formatDate } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 import { PageHeader } from "~/components/layout/page-header";
 import { EmptyData } from "~/components/ui/empty-data";
-import { IconCopy, IconGlobe, IconShop, IconTicket } from "~/components/ui/icons";
+import { IconCheck, IconCheckCircle, IconCopy, IconGlobe, IconShop, IconTicket } from "~/components/ui/icons";
 import { isInStoreChannel } from "~/mocks/coupons";
 import { couponChannelLabel, couponHowTo } from "~/lib/coupon-channel";
-import { couponAmount, couponTerms, couponTitle, webCouponConditions, couponTone } from "~/lib/coupon-text";
+import { couponTerms, couponTitle, webCouponConditions } from "~/lib/coupon-text";
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
 import { InfoTabs } from "~/components/ui/info-tabs";
-import { CouponDefaultCover } from "~/components/coupon/coupon-default-cover";
-import { DetailActionBar, DetailLayout, DetailMeta, DetailTitle } from "~/components/detail/detail-layout";
+import { CouponBadges, CouponTile, couponToneText } from "~/components/figma/coupon-card";
+import { DetailActionBar, DetailLayout, DetailMeta } from "~/components/detail/detail-layout";
 import { useBackWith } from "~/lib/navigation";
 
 /**
  * /:partner/coupon/my-coupons/detail/:id — รายละเอียดคูปอง (Figma "Coupon_Detail" 583:1865)
- * ใช้ template หน้ารายละเอียด (components/detail/detail-layout): header "คูปองของฉัน" · รูป 16:9 · ชื่อ + รายละเอียด
+ * ใช้ template หน้ารายละเอียด (components/detail/detail-layout) แบบไม่มีรูปปก (เจ้าของ 2026-12-14): header ชมพู "คูปองของฉัน"
+ *   · หัวแบบตั๋วคูปองขยาย (ช่อง 64 + ชื่อ + ป้าย เหมือนการ์ด · ใช้แล้ว/หมดอายุ = ป้ายเทา + จาง) · รายละเอียด
  *   · ระยะเวลาใช้คูปอง · แท็บ "วิธีใช้ / เงื่อนไข" (เดิมพับ/ขยาย) · ปุ่ม "ใช้คูปอง"
  * แยกวิธีใช้ตามช่องทาง (2026-12-14 · mocks/coupons CouponChannel):
  *   - หน้าร้าน / พาร์ทเนอร์: flow ด้านล่าง (QR/บาร์โค้ด/โค้ด 10 นาที)
@@ -46,15 +47,20 @@ export default function CouponDetail() {
   const [codeOpen, setCodeOpen] = createSignal(false);
   const [markOpen, setMarkOpen] = createSignal(false);
   // ผลคัดลอกโค้ด — ถ้อยคำแบบเว็บ Charmiss: "คัดลอกโค้ดแล้ว" / "คัดลอกไม่สำเร็จ ลองกดค้างที่โค้ดเพื่อคัดลอก" (2026-12-14)
+  // สำเร็จ = ไอคอนคัดลอกกลายเป็น ✓ เขียวเด้งเข้า + "คัดลอกโค้ดแล้ว" ลอยขึ้น 2.5 วินาที แล้วกลับเป็นไอคอนคัดลอก · กดซ้ำ = เล่นใหม่ (2026-12-14)
   const [copied, setCopied] = createSignal<"" | "ok" | "fail">("");
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(copiedTimer));
   const copy = async (code: string) => {
+    clearTimeout(copiedTimer);
+    setCopied("");
     try {
       await navigator.clipboard.writeText(code);
       setCopied("ok");
     } catch {
       setCopied("fail");
     }
-    setTimeout(() => setCopied(""), 2500);
+    copiedTimer = setTimeout(() => setCopied(""), 2500);
   };
   // นาฬิกาสำหรับเช็กว่ายังดูรหัสซ้ำได้หรือไม่
   const [now, setNow] = createSignal(Date.now());
@@ -95,19 +101,18 @@ export default function CouponDetail() {
         <DetailLayout
           title={t("home.my_coupon")}
           backTo="wallet/coupons"
-          cover={{
-            colors: c().cover,
-            src: c().image,
-            fallback: <CouponDefaultCover amount={couponAmount(c(), t).amount} cap={couponAmount(c(), t).cap} tone={couponTone(c())} size="lg" class="size-full" />,
-            overlay:
-              c().status === "used"
-                ? { text: t("coupon.stamp_used"), tone: "gray" }
-                : c().status === "expired"
-                  ? { text: t("coupon.stamp_expired"), tone: "dark" }
-                  : undefined,
-          }}
         >
-          <DetailTitle title={couponTitle(c(), t)} description={c().description} />
+          {/* ไม่มีรูปปก (เจ้าของ 2026-12-14): หัวแบบตั๋วคูปองขยาย — ช่องสี่เหลี่ยมจัตุรัส 64 (รูป/ไอคอน) | ชื่อ 18/Semi สีตามประเภท + ป้าย (สถานะ · เพดาน · ใช้ที่เว็บ) */}
+          <div class={cn("flex items-center gap-4", c().status === "expired" && "grayscale", !usable() && "opacity-70")}>
+            <CouponTile coupon={c()} />
+            <div class="flex min-w-0 flex-col gap-1">
+              <h1 class={cn("text-18 font-semibold", couponToneText(c()))}>{couponTitle(c(), t)}</h1>
+              <CouponBadges coupon={c()} status={usable() ? undefined : statusText()} />
+            </div>
+          </div>
+          <Show when={c().description}>
+            <p class="whitespace-pre-line text-14 text-gray">{c().description}</p>
+          </Show>
           <DetailMeta
             items={[
               {
@@ -125,11 +130,16 @@ export default function CouponDetail() {
               <div class="my-1 flex items-center gap-2">
                 <span class="select-all font-mono text-18 font-semibold tracking-wider text-secondary">{c().code}</span>
                 <button type="button" class="hit-area text-secondary" onClick={() => copy(c().code)} aria-label={t("coupon.copy_code_aria")} title={t("coupon.copy_code_aria")}>
-                  <IconCopy size={20} />
+                  <Show when={copied() === "ok"} fallback={<IconCopy size={20} />}>
+                    <IconCheck size={20} class="text-success motion-safe:animate-pop-in" />
+                  </Show>
                 </button>
               </div>
               <Show when={copied() === "ok"}>
-                <p role="status" class="text-12 font-semibold text-secondary">{t("core.code_copied")}</p>
+                <p role="status" class="flex items-center gap-1 text-12 font-semibold text-success motion-safe:animate-fade-up">
+                  <IconCheckCircle size={16} />
+                  {t("core.code_copied")}
+                </p>
               </Show>
               <Show when={c().channel === "web"}>
                 <p class="mt-1 text-center text-12 text-gray">{t("core.web_checkout_note")}</p>

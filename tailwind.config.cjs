@@ -199,6 +199,9 @@ module.exports = {
         // bottom sheet: เลื่อนขึ้นตรงๆ จากล่าง — ต้องคง translateX(-50%) ของ .fixed-frame ไว้ ไม่งั้นจะเลื่อนเฉียง
         "sheet-in": { from: { transform: "translate(-50%, 100%)" }, to: { transform: "translate(-50%, 0)" } },
         "sheet-out": { from: { transform: "translate(-50%, 0)" }, to: { transform: "translate(-50%, 100%)" } },
+        // คัดลอกโค้ดสำเร็จ: ไอคอน ✓ เด้งเข้า · ข้อความ "คัดลอกโค้ดแล้ว" ลอยขึ้น (หน้ารายละเอียดคูปอง · 2026-12-14)
+        "pop-in": { "0%": { opacity: 0, transform: "scale(0.4)" }, "60%": { opacity: 1, transform: "scale(1.2)" }, "100%": { opacity: 1, transform: "scale(1)" } },
+        "fade-up": { from: { opacity: 0, transform: "translateY(4px)" }, to: { opacity: 1, transform: "translateY(0)" } },
         // เส้นสแกนในกรอบสแกน QR จำลอง เลื่อนบน↔ล่าง (2026-12-14)
         "scan-line": { "0%, 100%": { top: "8%" }, "50%": { top: "90%" } },
         // ป้ายตัวเลขเด้งเบาๆ เป็นจังหวะ ชวนกด (ป้าย "0/4" เชื่อมต่อแพลตฟอร์ม · 2026-11-27)
@@ -215,6 +218,8 @@ module.exports = {
         "sheet-in": "sheet-in 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
         "sheet-out": "sheet-out 0.2s ease-in",
         "badge-nudge": "badge-nudge 2s ease-in-out infinite",
+        "pop-in": "pop-in 0.35s ease-out",
+        "fade-up": "fade-up 0.25s ease-out",
         "scan-line": "scan-line 2.4s ease-in-out infinite",
       },
     },

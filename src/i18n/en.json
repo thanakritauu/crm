@@ -835,6 +835,5 @@
   "platform.bind_phone_notice": "Orders from {{platform}} using <b class=\"text-primary\">{{phone}}</b> will go to this member account",
   "coupon.stamp_expired_short": "Expired",
   "platform.connect_intro": "Enter 1 order number from the Charmiss Official store on {{platform}} and the phone number used for that order",
-  "coupon.web_title": "{{amount}} at Charmiss website",
-  "coupon.ship_all": "Free shipping at Charmiss website"
+  "coupon.use_at_web": "Use at Charmiss website"
 }

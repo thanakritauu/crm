@@ -332,7 +332,7 @@ export const sessionActions = {
           id: couponId,
           title: webCouponLabel({ kind: "discount", discountType: "baht", amount: discount }), // ชื่อแบบเว็บ Charmiss "ลด ฿50"
           discount: `฿${discount}`,
-          description: "ส่วนลดเมื่อสั่งซื้อที่เว็บ Charmiss (จากการแลกคะแนน)",
+          description: "ส่วนลดเมื่อสั่งซื้อสินค้าที่เว็บ Charmiss (จากการแลกคะแนน)",
           code,
           points,
           valid_from: new Date().toISOString().slice(0, 10), // ใช้ได้ตั้งแต่วันที่แลก (เดิมไม่มี → ช่วงเวลาโชว์วันหมดอายุซ้ำ 2 ครั้ง)

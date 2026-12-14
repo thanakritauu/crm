@@ -835,6 +835,5 @@
   "platform.bind_phone_notice": "คำสั่งซื้อจาก {{platform}} ที่ใช้เบอร์ <b class=\"text-primary\">{{phone}}</b> จะเข้าบัญชีสมาชิกนี้",
   "coupon.stamp_expired_short": "หมดอายุ",
   "platform.connect_intro": "กรอกหมายเลขคำสั่งซื้อ 1 รายการ จากร้าน Charmiss Official บน {{platform}} และเบอร์โทรศัพท์ที่ใช้สั่งซื้อ",
-  "coupon.web_title": "{{amount}} ที่เว็บ Charmiss",
-  "coupon.ship_all": "ส่งฟรีที่เว็บ Charmiss"
+  "coupon.use_at_web": "ใช้ที่เว็บ Charmiss"
 }
