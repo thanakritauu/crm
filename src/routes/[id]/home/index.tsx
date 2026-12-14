@@ -137,12 +137,11 @@ export default function Home() {
         {/* ระยะระหว่าง section หน้าแรก = 24 เท่ากันทุกส่วน (ก้อนชมพู → ภารกิจ → แบนเนอร์ → ภารกิจ → สิทธิพิเศษ · DSL 2026-12-01) */}
         {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}
         {/* เปิดตัวเลือก prototype "หน้าแรกยังไม่มีภารกิจ" = ซ่อนทั้งส่วน (2026-12-04) */}
-        <Show when={!homeNoMissions() && (ongoing().length || connectMission.visible())}>
-          <section class="mt-6 flex flex-col gap-2 px-4">
-            <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
-            <MissionShortcutList missions={ongoing()} />
-          </section>
-        </Show>
+        {/* ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) ต้องเห็นทุกคน (เจ้าของ 2026-12-14) → ส่วนภารกิจแสดงเสมอ · prototype "หน้าแรกยังไม่มีภารกิจ" = ซ่อนเฉพาะภารกิจอื่น */}
+        <section class="mt-6 flex flex-col gap-2 px-4">
+          <SectionTitle title={t("club.missions_coins")} href={to("missions")} />
+          <MissionShortcutList missions={homeNoMissions() ? [] : ongoing()} />
+        </section>
 
       {/* แบนเนอร์ */}
       <div class="relative mt-6 px-4">

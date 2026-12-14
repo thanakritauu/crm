@@ -20,7 +20,7 @@ const [showWelcome, setShowWelcomeSignal] = createSignal(false);
 // การ์ดยอดหน้าแรก = คะแนนอย่างเดียวเสมอ — สวิตช์ คะแนน/คอยน์ เอาออกแล้ว (เจ้าของกำหนด 2026-12-01: คอยน์ไม่แสดงหน้าแรก)
 /** homeNoPrivileges: จำลองยังไม่มีสิทธิพิเศษให้แสดงที่หน้าแรก → ซ่อนส่วน "ใช้คะแนนแลกสินค้า" ทั้งส่วน (เจ้าของขอ 2026-12-02 · ค่าเริ่มต้น ปิด) */
 const [homeNoPrivileges, setHomeNoPrivilegesSignal] = createSignal(false);
-/** homeNoMissions: จำลองยังไม่มีภารกิจให้แสดงที่หน้าแรก → ซ่อนส่วน "ภารกิจ" ทั้งส่วน รวมการ์ดภารกิจสำคัญ (เจ้าของขอ 2026-12-04 · ค่าเริ่มต้น ปิด) */
+/** homeNoMissions: จำลองยังไม่มีภารกิจอื่นที่หน้าแรก → ส่วน "ภารกิจ" เหลือเฉพาะการ์ดภารกิจสำคัญ (ต้องเห็นทุกคน · เจ้าของ 2026-12-14) · ค่าเริ่มต้น ปิด */
 const [homeNoMissions, setHomeNoMissionsSignal] = createSignal(false);
 /** minAgeOverride: ลองเปลี่ยนอายุขั้นต่ำจากเมนู prototype (null = ใช้ค่าจาก theme.min_age) */
 const [minAgeOverride, setMinAgeOverrideSignal] = createSignal<number | null>(null);

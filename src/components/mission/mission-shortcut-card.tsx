@@ -12,6 +12,7 @@ import { PlatformIcon } from "~/components/platform/platform-icon";
 import { platformService } from "~/services/platform-service";
 import { CONNECT_MISSION_POINTS, connectMission } from "~/services/connect-mission";
 import { UnitIcon } from "~/components/ui/unit-icon";
+import { IconCheckCircle } from "~/components/ui/icons";
 
 /**
  * ทางลัดภารกิจที่กำลังทำ (หน้าแรก ใต้เมนูทางลัด · ตาม production club.charmiss.co/charmiss/home · 2026-12-01)
@@ -55,6 +56,26 @@ export function MissionShortcutCard(props: { mission: Mission; class?: string })
   );
 }
 
+/** บรรทัดล่างของการ์ดภารกิจสำคัญ: ยังไม่สำเร็จ = "+10 คะแนน" ชมพู + P (DSL บทบาทสี) · สำเร็จแล้ว = ✓ "สำเร็จ" เขียว (เขียว = สำเร็จ · เจ้าของ 2026-12-14) */
+function ConnectMissionReward(props: { class?: string }) {
+  const { t } = useI18n();
+  return (
+    <Show
+      when={connectMission.done()}
+      fallback={
+        <p class={cn("flex items-center gap-1 text-14 font-medium text-primary", props.class)}>
+          <UnitIcon unit="points" size={16} />+{CONNECT_MISSION_POINTS} {t("common.points")}
+        </p>
+      }
+    >
+      <p class={cn("flex items-center gap-1 text-14 font-medium text-success", props.class)}>
+        <IconCheckCircle size={16} />
+        {t("common.success")}
+      </p>
+    </Show>
+  );
+}
+
 /**
  * การ์ดภารกิจสำคัญ "เชื่อมต่อแพลตฟอร์มออนไลน์ 1 แพลตฟอร์ม รับ 10 คะแนน" (2026-12-01 · คะแนนแทนคอยน์ 2026-12-02)
  * หน้าตาเดียวกับการ์ดภารกิจ · ป้ายแดง "ภารกิจสำคัญ" (DSL ป้ายเด่น = แดง) · รูป = โลโก้ 4 แพลตฟอร์มบนพื้นม่วงอ่อน · กด → หน้าเชื่อมต่อแพลตฟอร์ม
@@ -74,31 +95,30 @@ export function ConnectMissionCard(props: { class?: string }) {
           <h3 class="line-clamp-1 text-14 font-semibold text-dark">{t("mission.connect_title")}</h3>
           <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { points: CONNECT_MISSION_POINTS })}</p>
         </div>
-        {/* คะแนน = ชมพู + ไอคอน P (DSL บทบาทสี) */}
-        <p class="flex items-center gap-1 text-14 font-medium text-primary">
-          <UnitIcon unit="points" size={16} />+{CONNECT_MISSION_POINTS} {t("common.points")}
-        </p>
+        <ConnectMissionReward />
       </div>
     </A>
   );
 }
 
-/** รายการภารกิจที่กำลังทำ — ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) อยู่หน้าสุดเมื่อยังไม่เชื่อมต่อ · 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป · คอลัมน์ ≥ 560 เห็นทีละ 2 ใบ */
+/** รายการภารกิจที่กำลังทำ — ภารกิจสำคัญ (เชื่อมต่อแพลตฟอร์ม) แสดงทุกคนเสมอ (เจ้าของ 2026-12-14): ยังไม่สำเร็จ = หน้าสุด · สำเร็จแล้ว = ท้ายสุด · 1 ใบ = เต็มกว้าง · หลายใบ = เลื่อนแนวนอน (snap) เห็นใบถัดไป · คอลัมน์ ≥ 560 เห็นทีละ 2 ใบ */
 export function MissionShortcutList(props: { missions: Mission[] }) {
-  const important = () => connectMission.visible();
-  const many = () => props.missions.length + (important() ? 1 : 0) > 1;
+  const pending = () => connectMission.visible();
+  const many = () => props.missions.length > 0;
+  const itemClass = () => cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4 frame-md:w-[calc(50%-12px)]");
   return (
-    <Show when={props.missions.length || important()}>
+    <>
             {/* py-2 เผื่อเงาการ์ดไม่ถูกตัด · -my-2 หักออก ให้ระยะหัวข้อ→การ์ด = 8 เท่าส่วนอื่น (DSL 2026-12-01) */}
       <div class={cn(many() && "hide-scrollbar -mx-4 -my-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 py-2")}>
-        <Show when={important()}>
-          <ConnectMissionCard class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4 frame-md:w-[calc(50%-12px)]")} />
+        <Show when={pending()}>
+          <ConnectMissionCard class={itemClass()} />
         </Show>
-        <For each={props.missions}>
-          {(m) => <MissionShortcutCard mission={m} class={cn(many() && "w-[calc(100%-16px)] shrink-0 snap-start scroll-ml-4 frame-md:w-[calc(50%-12px)]")} />}
-        </For>
+        <For each={props.missions}>{(m) => <MissionShortcutCard mission={m} class={itemClass()} />}</For>
+        <Show when={!pending()}>
+          <ConnectMissionCard class={itemClass()} />
+        </Show>
       </div>
-    </Show>
+    </>
   );
 }
 
@@ -124,9 +144,7 @@ export function ConnectMissionGridCard(props: { class?: string }) {
           <h3 class="line-clamp-2 break-words text-14 font-semibold text-dark">{t("mission.connect_title")}</h3>
           <p class="line-clamp-1 text-12 text-gray">{t("mission.connect_desc", { points: CONNECT_MISSION_POINTS })}</p>
         </div>
-        <p class="mt-2 flex items-center gap-1 text-14 font-medium text-primary">
-          <UnitIcon unit="points" size={16} />+{CONNECT_MISSION_POINTS} {t("common.points")}
-        </p>
+        <ConnectMissionReward class="mt-2" />
       </div>
     </A>
   );

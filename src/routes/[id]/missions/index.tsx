@@ -61,8 +61,9 @@ export default function MissionList() {
   // 5) ไม่มีภารกิจใดๆ เลย → การ์ด empty "ยังไม่มีภารกิจในขณะนี้" + รายการว่าง (เจ้าของ 2026-12-14) · prototype ชิป "ไม่มีภารกิจเลย" จำลองได้
   const noMissions = () => missionHeaderCard() === "empty";
   const missionList = () => (noMissions() ? [] : missionService.list());
-  const connectVisible = () => !noMissions() && connectMission.visible();
-  const isEmpty = () => missionList().length === 0 && !connectVisible();
+  // ภารกิจสำคัญแสดงทุกคนเสมอ (เจ้าของ 2026-12-14) — แม้ prototype "ไม่มีภารกิจเลย" (= ไม่มีภารกิจอื่น)
+  const connectVisible = () => connectMission.visible();
+  const isEmpty = () => missionList().length === 0 && !connectVisible() && !connectMission.done();
   const mode = (k: "important" | "in_progress" | "near_done") => missionHeaderCard() === "auto" || missionHeaderCard() === k;
   const inProgress = createMemo(() => missionList().filter((m) => m.status === "in_progress"));
   const nearDone = createMemo(() =>
@@ -71,6 +72,9 @@ export default function MissionList() {
       .sort((a, b) => b.progress / b.target - a.progress / a.target || a.target - a.progress - (b.target - b.progress))[0],
   );
 
+
+  /** แท็บนี้มีการ์ดภารกิจสำคัญ (ไม่แสดง "ไม่มีภารกิจ") */
+  const importantInTab = () => (tab() === 1 ? true : tab() === 3 ? connectMission.done() : false);
 
   const items = createMemo(() => {
     let list = missionList();
@@ -125,16 +129,19 @@ export default function MissionList() {
 
         {/* รายการภารกิจ */}
         <div class={cardGridClass}>
-          <Show when={items().length < 1}>
+          <Show when={items().length < 1 && !importantInTab()}>
             <div class="col-span-full flex h-full min-h-[300px] items-center justify-center">
               <EmptyData icon={IconMission} title={missionList().length ? t("mis.no_match") : t("mis.no_missions")} />
             </div>
           </Show>
-          {/* ภารกิจสำคัญอยู่การ์ดแรก (ยังไม่สำเร็จ = แท็บทั้งหมดเท่านั้น · เชื่อมแล้ว/รับแล้ว = หายไป) */}
+          {/* ภารกิจสำคัญแสดงทุกคนเสมอ (เจ้าของ 2026-12-14): ยังไม่สำเร็จ = การ์ดแรกในแท็บทั้งหมด · สำเร็จแล้ว = ท้ายแท็บทั้งหมด + แท็บสำเร็จ */}
           <Show when={tab() === 1 && connectVisible()}>
             <ConnectMissionGridCard />
           </Show>
           <For each={items()}>{(m) => <MissionGridCard mission={m} />}</For>
+          <Show when={(tab() === 1 || tab() === 3) && connectMission.done()}>
+            <ConnectMissionGridCard />
+          </Show>
         </div>
       </div>
 

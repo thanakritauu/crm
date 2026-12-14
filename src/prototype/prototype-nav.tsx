@@ -180,7 +180,7 @@ export function PrototypeNav() {
             class="mt-1 flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-14 text-dark hover:bg-surface-gray"
             onClick={() => setHomeNoMissions(!homeNoMissions())}
           >
-            <span>หน้าแรกยังไม่มีภารกิจ (ซ่อนส่วน "ภารกิจ" รวมภารกิจสำคัญ)</span>
+            <span>หน้าแรกยังไม่มีภารกิจ (เหลือเฉพาะภารกิจสำคัญ)</span>
             <ToggleSwitch on={homeNoMissions()} />
           </button>
           <button
