@@ -25,7 +25,7 @@
   "mis.no_missions": "ยังไม่มีภารกิจในขณะนี้",
   "mis.not_enough_coins": "คอยน์ยังไม่พอ",
   "mis.not_enough_coins_desc": "สะสมคอยน์ในภารกิจนี้เพิ่มอีก {{coins}} คอยน์ แล้วแลกของรางวัลได้เลย",
-  "mis.redeem_code_ready_desc": "ใช้รหัสในหน้านี้เพื่อรับของรางวัล",
+  "mis.redeem_code_ready_desc": "ดูรหัสและวิธีใช้ได้ที่หน้านี้ หรือที่เมนูคูปองของฉัน",
   "mis.redeem_expired": "หมดเขตแลกรางวัล",
   "mis.redeemed": "แลกแล้ว",
   "mis.rewards_after_title": "รางวัลที่แลกได้หลังเสร็จภารกิจ",
@@ -44,7 +44,6 @@
   "mis.fill_code_info": "กรอกโค้ดสินค้าบนผลิตภัณฑ์ เพื่อ{{action}}ให้ภารกิจนี้ หากกรอกเรียบร้อยแล้ว กดปุ่ม {{action}}",
   "mis.times_left_prefix": "สะสมได้อีก",
   "mis.times_each_prefix": "ครั้งละ",
-  "mis.progress_title": "ความคืบหน้า",
   "mis.unit_times": "ครั้ง",
   "mis.unit_stamps": "ดวง",
   "mis.unit_days": "วัน",
@@ -52,5 +51,9 @@
   "mis.more_prefix": "อีก",
   "mis.get_prefix": "รับ",
   "mis.to_complete": "ภารกิจสำเร็จ",
-  "mis.collected_all": "สะสมครบ {{n}} {{unit}}แล้ว"
+  "mis.collected_all": "สะสมครบ {{n}} {{unit}}แล้ว",
+  "mis.near_done_title": "ภารกิจใกล้สำเร็จ",
+  "mis.near_done_left": "อีก {{n}} ครั้ง สำเร็จ",
+  "mis.in_progress_title": "ภารกิจที่กำลังทำ",
+  "mis.no_missions_desc": "ภารกิจใหม่จะแสดงที่นี่ กลับมาดูอีกครั้งเร็วๆ นี้"
 }

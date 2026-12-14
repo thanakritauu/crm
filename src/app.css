@@ -64,7 +64,7 @@
     max-width: var(--frame-width);
   }
 
-  /* bottom sheet / เนื้อหาแถบปุ่มล่าง บน Tablet ขึ้นไป: ไม่ยืดเต็มคอลัมน์ (กว้างสุด 560 และไม่เกินคอลัมน์) */
+  /* เนื้อหาแถบปุ่มล่าง บน Tablet ขึ้นไป: ไม่ยืดเต็มคอลัมน์ (กว้างสุด 560) — bottom sheet ไม่ใช้แล้ว กว้างเท่าคอลัมน์ (2026-12-14) */
   @media (min-width: 768px) {
     .sheet-width { max-width: min(var(--frame-width), theme("maxWidth.sheet")); }
   }

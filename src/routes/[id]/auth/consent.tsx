@@ -10,7 +10,7 @@ import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { consentService } from "~/services/consent-service";
+import { consentService, versionText } from "~/services/consent-service";
 import { customerService } from "~/services/customer-service";
 
 /**
@@ -68,7 +68,10 @@ export default function Consent() {
       <PageLoading show={loading()} />
       <PageHeader class="mb-4" title={t("common.privacy_policy")} />
       <div class="flex flex-col gap-4 px-4">
-        <p class="text-14 text-gray">{t("consent.intro")}</p>
+        {/* คำอธิบายใต้หัวข้อจัดกึ่งกลาง ทั้ง flow สมัคร (เจ้าของ 2026-12-14) */}
+        <p class="text-center text-14 text-gray">{t("consent.intro")}</p>
+        {/* ฉบับนโยบายที่กำลังอ่าน (เจ้าของขอ 2026-12-14) */}
+        <p class="text-center text-12 text-gray">{versionText(consentService.version())}</p>
         <div ref={box} onScroll={check} class="relative max-h-[calc(100vh-360px)] min-h-48 overflow-y-auto rounded-2xl bg-surface-gray p-4">
           <PolicyHtml html={customerService.consentHtml()} />
         </div>

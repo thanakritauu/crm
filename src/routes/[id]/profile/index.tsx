@@ -1,3 +1,4 @@
+import { TabHeader } from "~/components/layout/tab-header";
 import { consentDate, consentService, consentTime } from "~/services/consent-service";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
@@ -129,31 +130,32 @@ export default function Profile() {
     <div class="min-h-screen bg-white">
       {/* ส่วนหัว (Figma Profile_Member 871:4784): รูป 64px + ชื่อ 18/700 สีขาว
           พื้นชมพูคลุมลงมาถึงใต้การ์ดคะแนน|คอยน์ (เหมือนหน้าแรก — 2026-11-26) · โค้งล่าง rounded-b-3xl (DSL) · เว้นล่าง 16 เท่าซ้ายขวา */}
-      <div class="flex w-full flex-col gap-4 rounded-b-3xl bg-primary px-4 pb-4 pt-6">
-        {/* รูป | ชื่อ / ID — วางแบบทักทายหน้าแรก (เจ้าของ 2026-12-04): รูป 64 ซ้าย · ชื่อ 18/Semi ขาว · รหัสสมาชิก 12 ขาว · ปุ่มแคปซูลขาว "ข้อมูลส่วนตัว" ชิดขวา */}
-        {/* ชื่อ + รหัสสมาชิกชิดกัน (ไม่มีช่องว่าง · เจ้าของ 2026-12-04 — เดิมรหัสอยู่แถวเดียวกับปุ่ม สูง 32 เลยห่างจากชื่อ) · ปุ่ม "ข้อมูลส่วนตัว" ชิดขวา กึ่งกลางแนวตั้งกับรูป */}
-        <div class="flex items-center gap-2">
-          <Avatar size={64} />
-          <div class="flex min-w-0 flex-1 flex-col">
-            <p class="truncate text-18 font-semibold text-white">
-              {session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
-            </p>
-            {/* รหัสสมาชิก (ย้ายมาจากหน้าแรก — ที่นั่นเป็นปุ่มเชื่อมต่อแพลตฟอร์มแทน · 2026-12-01) */}
-            <p class="truncate text-12 text-white">{session.customer.member_code}</p>
-          </div>
+      {/* หัวหน้าแนว C (tab-header · 2026-12-14): แถวบน 40 = รูป 40 + ชื่อ 16/Semi + รหัสสมาชิก 12 · ข้อมูลส่วนตัว · กระดิ่ง · การ์ดคะแนน | ระดับ */}
+      <TabHeader
+        leading={
+          <>
+            <Avatar size={40} />
+            <div class="flex min-w-0 flex-col">
+              <p class="truncate text-16 font-semibold text-white">
+                {session.customer.name ? `${session.customer.name} ${session.customer.surname}` : session.customer.line_display_name}
+              </p>
+              <p class="truncate text-12 text-white">{session.customer.member_code}</p>
+            </div>
+          </>
+        }
+        actions={
           <A
             href={to("profile/info")}
             state={{ profile: true }}
-            class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+            class="flex h-8 min-w-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
           >
             <IconPen size={16} class="shrink-0" />
-            <span>{t("profile.edit_personal_info")}</span>
+            <span class="truncate">{t("profile.edit_personal_info")}</span>
           </A>
-        </div>
-        {/* คะแนน | คอยน์ — ทำงานเหมือนการ์ดหน้าแรกเสมอ (ตัดสินใจ 2026-11-25): กดได้แค่ ">" → ประวัติคะแนน/คอยน์ · ตัวเลขนับขึ้น */}
-          {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด · แทนการ์ดที่มีปุ่ม "ดูประวัติคะแนน") */}
-          <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
-      </div>
+        }
+      >
+        <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
+      </TabHeader>
 
       <div class="mt-4 flex flex-col gap-4 px-4">
           <div class="flex flex-col gap-6">

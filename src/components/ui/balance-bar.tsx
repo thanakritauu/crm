@@ -350,7 +350,7 @@ export function BalanceSplit(props: {
           <TierColumn onBrand={brand()} size={props.size} links={props.links} />
         </Show>
         <Show when={props.only !== "points"}>
-          <BalanceBody unit="coins" amount={session.customer.coins} label={t("club.your_coins")} hint={t("club.coins_how")} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
+          <BalanceBody unit="coins" amount={session.customer.coins} label={t("club.your_coins")} {...(props.only === "coins" ? { hint: t("club.view_coins_history"), hintHref: props.links === false ? undefined : HISTORY.coins } : { hint: t("club.coins_how") })} size={props.size ?? "md"} onBrand={brand()} refresh={props.refresh} countUp={props.countUp} history={props.history} historyLabel={props.historyLabel} />
         </Show>
       </div>
       <Show when={props.only !== "coins"}>

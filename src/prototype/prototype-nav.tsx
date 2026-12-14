@@ -7,7 +7,7 @@ import { setMinAgeOverride } from "./settings";
 import { minAge } from "~/lib/age";
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
-import { pointsExpire, restorePrototypeSettings, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions } from "./settings";
+import { pointsExpire, restorePrototypeSettings, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions, missionHeaderCard, setMissionHeaderCard } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { session, sessionActions } from "~/lib/session";
 
@@ -203,6 +203,26 @@ export function PrototypeNav() {
             </div>
           </div>
           <div class="mt-1 rounded-xl px-4 py-2">
+            <p class="text-14 text-dark">
+              การ์ดหัวหน้าภารกิจ <span class="text-12 text-gray">(ภารกิจสำคัญ = เชื่อมต่อแพลตฟอร์ม · อัตโนมัติ = สำคัญ → กำลังทำภารกิจเดียว → ใกล้สำเร็จ · ไม่มีข้อมูลของแบบที่เลือก = ไม่มีการ์ด · ไม่มีภารกิจเลย = จำลองหน้าภารกิจว่างทั้งหมด)</span>
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {(
+                [
+                  ["auto", "อัตโนมัติ"],
+                  ["important", "ภารกิจสำคัญ"],
+                  ["in_progress", "ภารกิจที่กำลังทำ"],
+                  ["near_done", "ภารกิจใกล้สำเร็จ"],
+                  ["empty", "ไม่มีภารกิจเลย (empty)"],
+                ] as const
+              ).map(([value, label]) => (
+                <button type="button" class={chipClass(missionHeaderCard() === value)} onClick={() => setMissionHeaderCard(value)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="mt-1 rounded-xl px-4 py-2">
             <p class="text-14 text-dark">คูปองของฉัน (ดู 3 สถานะในหน้าแรก)</p>
             <div class="mt-2 flex flex-wrap gap-2">
               {(
@@ -221,6 +241,31 @@ export function PrototypeNav() {
                   {label}
                 </button>
               ))}
+            </div>
+            {/* ลูกค้าเว็บ Charmiss ใหม่/เก่า (เว็บส่งข้อมูลมา) → แจกคูปองเว็บตามกลุ่ม · คูปองที่ได้แล้วยังอยู่ */}
+            <p class="mt-4 text-12 text-gray">ลูกค้าเว็บ Charmiss (แจกคูปองตามกลุ่ม)</p>
+            <div class="mt-1 flex flex-wrap gap-2">
+              {(
+                [
+                  [false, "ลูกค้าใหม่ (ยังไม่เคยซื้อ)"],
+                  [true, "ลูกค้าเก่า (เคยซื้อแล้ว)"],
+                ] as const
+              ).map(([value, label]) => (
+                <button type="button" class={chipClass(session.customer.has_web_order === value)} onClick={() => sessionActions.setHasWebOrder(value)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {/* คูปองเว็บ Charmiss: ระบบจริงเว็บแจ้งผลการใช้โค้ดกลับมา → จำลองด้วยปุ่มนี้ (ใบที่หมดอายุใกล้สุด) */}
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                class={chipClass(false)}
+                disabled={!session.myCoupons.some((c) => c.channel === "web" && c.status === "available")}
+                onClick={() => sessionActions.simulateWebCouponUsed()}
+              >
+                จำลองเว็บ Charmiss แจ้งใช้คูปองแล้ว
+              </button>
             </div>
           </div>
           <div class="mt-1 rounded-xl px-4 py-2">

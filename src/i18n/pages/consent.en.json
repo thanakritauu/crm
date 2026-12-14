@@ -8,7 +8,7 @@
   "consent.decline_desc": "If you decline, you can't sign up or log in to Charmiss Club.",
   "consent.decline_back": "Keep reading",
   "consent.update_title": "Our Privacy Policy has been updated",
-  "consent.update_desc": "We've updated our policy (version of {{date}}).\nPlease read it and tap \"Accept\" to continue.",
+  "consent.update_desc": "We've updated our policy to {{version}}.\nPlease read it and tap \"Accept\" to continue.",
   "consent.required_title": "Please accept the Privacy Policy",
   "consent.required_desc": "Tap \"Accept\" to continue using Charmiss Club.",
   "consent.status_title": "Consent status",
@@ -17,7 +17,6 @@
   "consent.required_label": "I have read and accept the Privacy Policy",
   "consent.marketing_label": "News and promotions from Charmiss",
   "consent.accepted_at": "Accepted on {{date}} at {{time}}",
-  "consent.version_label": "Policy version of {{date}}",
   "consent.not_accepted": "Not accepted",
   "consent.subscribed_at": "Subscribed on {{date}} at {{time}}",
   "consent.unsubscribed_at": "Unsubscribed on {{date}} at {{time}}",
@@ -28,5 +27,7 @@
   "consent.withdraw_title": "Withdraw consent?",
   "consent.withdraw_desc": "If you withdraw consent, you'll be logged out and can't use Charmiss Club.\nNext time you log in, you'll need to accept the policy again.",
   "consent.withdraw_confirm": "Withdraw consent",
-  "consent.withdrawn_toast": "Consent withdrawn. You've been logged out."
+  "consent.withdrawn_toast": "Consent withdrawn. You've been logged out.",
+  "consent.version_full": "Version {{no}}, dated {{date}}",
+  "consent.version_date_only": "Version dated {{date}}"
 }

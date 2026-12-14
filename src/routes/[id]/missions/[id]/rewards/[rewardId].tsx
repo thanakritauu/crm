@@ -50,7 +50,11 @@ export default function MissionRedeemDetail() {
     setLoading(true);
     await delay(800);
     if (cost() > 0) sessionActions.addCoins(-cost(), { key: "loyalty.history_redeem", params: { name: reward()?.name ?? m.title } });
-    missionService.redeem(m.id);
+    const code = missionService.redeem(m.id);
+    // เก็บโค้ดไว้ใน "คูปองของฉัน" ด้วย (จุดรวมคูปองทั้งหมด · 2026-12-14)
+    const r = reward();
+    if (r)
+      sessionActions.addMissionCoupon({ missionId: m.id, title: r.name, description: r.description, code, expires_at: m.redeem_end ?? r.redeem_end, image: r.image, cover: r.cover });
     setLoading(false);
     setSuccess(true);
   };

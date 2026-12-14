@@ -8,7 +8,7 @@
   "consent.decline_desc": "หากไม่ยอมรับ คุณจะสมัครสมาชิกหรือเข้าสู่ระบบ Charmiss Club ไม่ได้",
   "consent.decline_back": "กลับไปอ่าน",
   "consent.update_title": "นโยบายความเป็นส่วนตัวมีการอัปเดต",
-  "consent.update_desc": "เราปรับปรุงนโยบายเป็นฉบับวันที่ {{date}}\nโปรดอ่านและกด \"ยอมรับ\" เพื่อใช้งานต่อ",
+  "consent.update_desc": "เราปรับปรุงนโยบายเป็น{{version}}\nโปรดอ่านและกด \"ยอมรับ\" เพื่อใช้งานต่อ",
   "consent.required_title": "โปรดยอมรับนโยบายความเป็นส่วนตัว",
   "consent.required_desc": "กด \"ยอมรับ\" เพื่อใช้งาน Charmiss Club ต่อ",
   "consent.status_title": "สถานะความยินยอม",
@@ -17,7 +17,6 @@
   "consent.required_label": "ฉันได้อ่านและยอมรับนโยบายความเป็นส่วนตัว",
   "consent.marketing_label": "รับข่าวสารและโปรโมชันจาก Charmiss",
   "consent.accepted_at": "ยอมรับเมื่อ {{date}} เวลา {{time}} น.",
-  "consent.version_label": "นโยบายฉบับวันที่ {{date}}",
   "consent.not_accepted": "ยังไม่ได้ยอมรับ",
   "consent.subscribed_at": "สมัครรับเมื่อ {{date}} เวลา {{time}} น.",
   "consent.unsubscribed_at": "ยกเลิกรับเมื่อ {{date}} เวลา {{time}} น.",
@@ -28,5 +27,7 @@
   "consent.withdraw_title": "ถอนความยินยอม?",
   "consent.withdraw_desc": "หากถอนความยินยอม คุณจะออกจากระบบและใช้งาน Charmiss Club ไม่ได้\nเมื่อเข้าสู่ระบบครั้งถัดไป ต้องกดยอมรับนโยบายอีกครั้ง",
   "consent.withdraw_confirm": "ถอนความยินยอม",
-  "consent.withdrawn_toast": "ถอนความยินยอมแล้ว คุณออกจากระบบเรียบร้อย"
+  "consent.withdrawn_toast": "ถอนความยินยอมแล้ว คุณออกจากระบบเรียบร้อย",
+  "consent.version_full": "ฉบับที่ {{no}} วันที่ {{date}}",
+  "consent.version_date_only": "ฉบับวันที่ {{date}}"
 }

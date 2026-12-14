@@ -222,9 +222,10 @@ export default function VerifyByPhone() {
       <Switch>
         {/* ขั้นที่ 1: กรอกเบอร์โทรศัพท์ */}
         <Match when={step() === 1}>
-          <div class="flex flex-col gap-4 px-4 pt-4">
-            <p class="text-14 text-gray">{action() === "join" ? t("otp.join_subtitle") : t("me.check_member_subtitle")}</p>
-            <form id="phone" onSubmit={submitPhone}>
+          {/* คำอธิบายชิดใต้หัว จัดกึ่งกลาง · ช่องกรอกห่างลงมา 96 (mt-24 ≈ 100px) ให้อยู่ระดับสายตา (เจ้าของ 2026-12-14) */}
+          <div class="flex flex-col px-4 pt-4">
+            <p class="whitespace-pre-line text-center text-14 text-gray">{action() === "join" ? t("otp.join_subtitle") : t("me.check_member_subtitle")}</p>
+            <form id="phone" class="mt-24" onSubmit={submitPhone}>
               <div class="w-full">
                 <Label for="phone-input">{t("profile.form.phone.label")}</Label>
                 <PhoneInput
@@ -253,19 +254,16 @@ export default function VerifyByPhone() {
 
         {/* ขั้นที่ 2: ยืนยัน OTP */}
         <Match when={step() === 2}>
-          <div class="flex flex-col gap-4 px-4 pt-4">
-            <p class="text-14 text-gray">
+          <div class="flex flex-col px-4 pt-4">
+            <p class="text-center text-14 text-gray">
               {t("me.otp_sent_to")} {t("me.otp_sent_phone", { phone: maskPhone(phone()) })}
             </p>
-            <form id="otp" onSubmit={submitOtp}>
-              <div class="flex w-full flex-col gap-2">
-                <div class="flex items-center justify-between text-dark">
-                  <span class="text-16 font-medium">{t("me.confirm_otp")}</span>
-                  <Show when={refCode()}>
-                    <span class="text-14 font-normal">{t("me.ref_code", { code: refCode() })}</span>
-                  </Show>
-                </div>
+            <form id="otp" class="mt-24" onSubmit={submitOtp}>
+              {/* แบบ A กลางทั้งก้อน (เจ้าของ 2026-12-14): ป้าย 16/Medium ดำ → ช่อง 6 หลัก → รหัสอ้างอิง 12 เทา → ขอรหัสใหม่ — แกนกลางเดียวกับคำอธิบาย */}
+              <div class="flex w-full flex-col items-center gap-2 text-center">
+                <label for="otp-0" class="text-16 font-medium text-dark">{t("otp.enter_code")}</label>
                 <OtpInput
+                  autofocus
                   value={otp()}
                   onChange={(v) => {
                     setOtp(v);
@@ -275,20 +273,25 @@ export default function VerifyByPhone() {
                 <Show when={otpInvalid()}>
                   <p class="text-12 text-error">{t("otp.invalid_inline")}</p>
                 </Show>
+                <Show when={refCode()}>
+                  <p class="text-12 text-gray">{t("me.ref_code", { code: refCode() })}</p>
+                </Show>
               </div>
             </form>
-            <div class="w-full">
+            <div class="mt-4 w-full">
               <Show
                 when={canResend()}
                 fallback={
-                  <h2 class="text-center text-dark">
-                    <span class="text-16">{t("me.otp_not_received")}</span>
-                    <span class="ml-2 text-14 font-normal text-gray">{t("me.otp_resend_in", { time: countdownText() })}</span>
-                  </h2>
+                  // ขอรหัสใหม่: เนื้อหา 14/Regular ดำ + เวลานับถอยหลัง 14 เทา (เดิม 16 + 14 ไม่ตรง DSL) · ไม่ใช่หัวข้อ จึงใช้ <p>
+                  <p class="text-center text-14 text-dark">
+                    {t("me.otp_not_received")}
+                    <span class="ml-1 text-gray">{t("me.otp_resend_in", { time: countdownText() })}</span>
+                  </p>
                 }
               >
                 <div class="text-center">
-                  <button class="hit-area text-primary underline" type="button" onClick={resendOtp}>
+                  {/* ลิงก์ = ชมพู 14/Semibold (DSL ชมพู = สิ่งที่กดได้) */}
+                  <button class="hit-area text-14 font-semibold text-primary underline" type="button" onClick={resendOtp}>
                     {t("otp.request_again")}
                   </button>
                 </div>

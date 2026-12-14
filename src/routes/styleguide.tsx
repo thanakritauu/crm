@@ -529,7 +529,7 @@ export default function StyleGuide() {
             </div>
             <div class="flex flex-col gap-2">
               <span class="text-12 font-semibold text-gray">ปกคูปองที่ไม่มีรูป (แลกจากคะแนน) — "คูปองส่วนลด" + มูลค่า</span>
-              <CouponDefaultCover discount="฿5" class="h-32 rounded-2xl" />
+              <CouponDefaultCover amount="ลด ฿5" class="h-32 rounded-2xl" />
             </div>
             <EmptyData class="md:col-span-2" icon={IconTicket} title="ยังไม่มีคูปอง" description="แลกคะแนนเป็นคูปองได้ที่หน้ารางวัล" action={{ label: "ไปหน้ารางวัล", href: "/styleguide#content" }} />
           </div>

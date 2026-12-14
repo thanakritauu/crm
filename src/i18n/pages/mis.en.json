@@ -25,7 +25,7 @@
   "mis.no_missions": "No missions right now",
   "mis.not_enough_coins": "Not enough coins",
   "mis.not_enough_coins_desc": "Collect {{coins}} more coins in this mission to redeem this reward",
-  "mis.redeem_code_ready_desc": "Use the code on this page to claim your reward.",
+  "mis.redeem_code_ready_desc": "See the code and how to use it on this page or in My coupons",
   "mis.redeem_expired": "Redemption ended",
   "mis.redeemed": "Redeemed",
   "mis.rewards_after_title": "Rewards after completing the mission",
@@ -44,7 +44,6 @@
   "mis.fill_code_info": "Enter the product code to {{action}} for this mission, then tap {{action}}",
   "mis.times_left_prefix": "Collect",
   "mis.times_each_prefix": "each worth",
-  "mis.progress_title": "Progress",
   "mis.unit_times": "times",
   "mis.unit_stamps": "stamps",
   "mis.unit_days": "days",
@@ -52,5 +51,9 @@
   "mis.more_prefix": "",
   "mis.get_prefix": "more to get",
   "mis.to_complete": "more to complete",
-  "mis.collected_all": "Collected all {{n}} {{unit}}"
+  "mis.collected_all": "Collected all {{n}} {{unit}}",
+  "mis.near_done_title": "Almost done",
+  "mis.near_done_left": "{{n}} more to complete",
+  "mis.in_progress_title": "In progress",
+  "mis.no_missions_desc": "New missions will show up here. Check back soon."
 }

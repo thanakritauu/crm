@@ -4,10 +4,11 @@ import { consentService } from "~/services/consent-service";
 import { MetaProvider, Title } from "@solidjs/meta";
 import { Router, useLocation } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
-import { createSignal, onCleanup, onMount, Show, Suspense } from "solid-js";
+import { createEffect, createSignal, on, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { applyFrameMode, MobileFrame } from "~/components/layout/mobile-frame";
 import { I18nProvider } from "~/lib/i18n";
-import { restoreSession } from "~/lib/session";
+import { couponResetTick, restoreSession, session, sessionActions } from "~/lib/session";
+import { tierStatus } from "~/services/tier-service";
 import { restorePlatformState } from "~/mocks/platforms";
 import { markEntryDepth } from "~/lib/navigation";
 import { missionService } from "~/services/mission-service";
@@ -39,6 +40,12 @@ function Shell(props: { children: any }) {
     const timer = setInterval(() => notificationService.syncTimed(), 15_000);
     onCleanup(() => clearInterval(timer));
   });
+  // แจกคูปองเว็บ Charmiss ตามกลุ่มผู้ใช้/ระดับ (mocks/web-coupons) — เมื่อเป็นสมาชิก · ระดับเปลี่ยน · ลูกค้าใหม่→เก่า · รีเซ็ตคูปอง (prototype)
+  createEffect(
+    on([ready, () => session.isMember, () => tierStatus().current.id, () => session.customer.has_web_order, couponResetTick], ([r, member, tier]) => {
+      if (r && member) sessionActions.issueWebCoupons(tier);
+    }),
+  );
   return (
     <ThemeProvider>
       <Show when={!isToolPage(location.pathname)} fallback={props.children}>

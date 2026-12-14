@@ -10,7 +10,7 @@ import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
 import { cn } from "~/lib/utils";
-import { consentDate, consentService, consentTime } from "~/services/consent-service";
+import { consentDate, consentService, consentTime, versionText } from "~/services/consent-service";
 import { customerService } from "~/services/customer-service";
 
 /**
@@ -68,7 +68,7 @@ export default function Policy() {
                 {(c) => (
                   <>
                     <span class="text-dark">{stamp("consent.accepted_at", c().accepted_at)}</span>
-                    <span>{t("consent.version_label", { date: consentDate(c().version) })}</span>
+                    <span>{versionText(c().version)}</span>
                   </>
                 )}
               </Show>

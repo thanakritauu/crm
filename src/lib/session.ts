@@ -1,8 +1,10 @@
 import { emitEarned } from "~/components/layout/fly-to-home";
 import { translate } from "~/lib/i18n";
+import { createSignal } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import { customer as initialCustomer, type Customer } from "~/mocks/customer";
 import { myCoupons as initialCoupons, couponCatalog, COUPON_CODE_VALID_MINUTES, type Coupon } from "~/mocks/coupons";
+import { isEligibleForCampaign, webCouponCampaigns, type CouponTier, webCouponLabel } from "~/mocks/web-coupons";
 import { redeemHistory as initialRedeem, pointHistory as initialPointHistory, coinHistory as initialCoinHistory, type RedeemRecord, type PointTransaction } from "~/mocks/history";
 import { notifications as initialNotifications, type AppNotification } from "~/mocks/notifications";
 import { rewards } from "~/mocks/rewards";
@@ -62,6 +64,9 @@ function persist() {
   }
 }
 
+/** เพิ่มทุกครั้งที่เมนู prototype รีเซ็ตคูปองเป็น "มีคูปองพร้อมใช้" → แจกคูปองเว็บใหม่ */
+export const [couponResetTick, setCouponResetTick] = createSignal(0);
+
 /** เรียกครั้งเดียวหลัง mount (ฝั่ง client) เพื่อโหลดสถานะที่เคยบันทึก */
 export function restoreSession() {
   try {
@@ -90,6 +95,28 @@ export function restoreSession() {
         saved.redeemHistory = (saved.redeemHistory as RedeemRecord[]).filter((r) => r.id !== "rh-3");
         for (const r of saved.redeemHistory as RedeemRecord[]) if (!r.image) r.image = initialRedeem.find((x) => x.id === r.id)?.image;
       }
+      // คูปองที่บันทึกไว้ก่อนมีช่องทางใช้ (2026-12-14) → เดาจากชื่อ: Starbuck = พาร์ทเนอร์ · Lazada/Shopee/TikTok = แพลตฟอร์ม · ที่เหลือ = เว็บ Charmiss
+      // ตัวอย่างคูปองเว็บเดิม c-005 (แทนด้วยคูปองแคมเปญเว็บ c-wc-* · 2026-12-14) → เอาออก
+      // ตัวอย่างคูปอง Lazada / Shopee / TikTok (c-002 c-004 c-006 c-007) → เอาออก (เจ้าของ 2026-12-14)
+      if (Array.isArray(saved.myCoupons)) saved.myCoupons = (saved.myCoupons as Coupon[]).filter((c) => !["c-005", "c-002", "c-004", "c-006", "c-007"].includes(c.id));
+      if (Array.isArray(saved.myCoupons))
+        for (const c of saved.myCoupons as Coupon[]) {
+          // มูลค่าส่วนลดเดิมมี "-" นำหน้า (-15%) → 15%
+          if (typeof c.discount === "string") c.discount = c.discount.replace(/^-/, "");
+          // คูปองแคมเปญเว็บ → ข้อความล่าสุดของแคมเปญ (ชื่อไม่บอกกลุ่มแล้ว · 2026-12-14)
+          const camp = webCouponCampaigns.find((x) => c.id === `c-wc-${x.id}`);
+          if (camp) Object.assign(c, { title: camp.title, description: camp.description, terms: camp.terms, conditions: [] });
+          // คูปองตั้งต้น → ใช้ชื่อ/รายละเอียด/เงื่อนไข/รูปล่าสุดจาก mock (แก้ข้อความย้อนแย้ง 2026-12-14) · สถานะ/เวลาใช้คงเดิม
+          const seed = initialCoupons.find((x) => x.id === c.id);
+          // คูปองเว็บที่มี terms (แลกคะแนน/แคมเปญ) → ชื่อแบบเว็บ Charmiss (2026-12-14)
+          if (c.channel === "web" && c.terms && c.kind !== "reward") c.title = webCouponLabel(c.terms);
+          if (seed) Object.assign(c, { title: seed.title, discount: seed.discount, description: seed.description, conditions: seed.conditions, image: seed.image, channel: seed.channel, platform: seed.platform, partner: seed.partner });
+          if (c.channel) continue;
+          const plat = (["shopee", "lazada", "tiktok"] as const).find((x) => c.title.toLowerCase().includes(x));
+          if (/starbuck/i.test(c.title)) Object.assign(c, { channel: "partner", partner: "Starbucks" });
+          else if (plat) Object.assign(c, { channel: "platform", platform: plat });
+          else c.channel = "web";
+        }
       const customer = { ...base.customer, ...saved.customer };
       // รูปโปรไฟล์จำลองเดิม → ค่าเริ่มต้นใหม่ (ไม่มีรูป · 2026-12-01)
       if (["/images/default-profile.png", "/images/figma/home-avatar.png"].includes(customer.profile_image)) customer.profile_image = base.customer.profile_image;
@@ -182,6 +209,7 @@ export const sessionActions = {
         coins: 0,
         stats: { monthly_points: 0, checkin_streak: 0, owner_shop: "" },
         address: { detail: "", province: "", district: "", sub_district: "", zipcode: "" },
+        has_web_order: false, // สมาชิกใหม่ = ยังไม่เคยซื้อที่เว็บ Charmiss → ได้คูปองลูกค้าใหม่
       },
       myCoupons: [],
       redeemHistory: [],
@@ -299,19 +327,22 @@ export const sessionActions = {
     setSession(
       produce((s) => {
         s.customer.points -= points;
-        addNotification(s, { key: "redeem_coupon", params: { name: `คูปองส่วนลด ฿${discount}`, points }, type: "redeem", icon: "gift", link: `wallet/coupons/${couponId}` });
+        addNotification(s, { key: "redeem_coupon", params: { name: `คูปอง${webCouponLabel({ kind: "discount", discountType: "baht", amount: discount })}`, points }, type: "redeem", icon: "gift", link: `wallet/coupons/${couponId}` });
         s.myCoupons.unshift({
           id: couponId,
-          title: `คูปองส่วนลด ฿${discount}`,
+          title: webCouponLabel({ kind: "discount", discountType: "baht", amount: discount }), // ชื่อแบบเว็บ Charmiss "ลด ฿50"
           discount: `฿${discount}`,
-          description: "คูปองจากการแลกคะแนน",
+          description: "ส่วนลดเมื่อสั่งซื้อที่เว็บ Charmiss (จากการแลกคะแนน)",
           code,
           points,
           valid_from: new Date().toISOString().slice(0, 10), // ใช้ได้ตั้งแต่วันที่แลก (เดิมไม่มี → ช่วงเวลาโชว์วันหมดอายุซ้ำ 2 ครั้ง)
           expires_at: expires,
           status: "available",
+          channel: "web", // คูปองแลกคะแนน = ใช้ที่เว็บ Charmiss (เจ้าของ 2026-12-14)
+          benefit: "discount",
+          terms: { kind: "discount", discountType: "baht", amount: discount }, // เงื่อนไขแบบเว็บ Charmiss (lib/coupon-text)
           cover: ["#FFE9CC", "#FF9300"],
-          conditions: ["ใช้ได้ 1 ครั้ง"],
+          conditions: [],
         });
         s.pointHistory.unshift({ id: `ph-${Date.now()}`, amount: -points, date: now(), ...msgFields({ key: "hist.used_points_discount", params: { points, discount } }, { key: "hist.src_coupon" }) });
       }),
@@ -325,6 +356,94 @@ export const sessionActions = {
     const now = new Date();
     const expires = new Date(now.getTime() + COUPON_CODE_VALID_MINUTES * 60_000);
     setSession("myCoupons", (c) => c.id === couponId, (c) => ({ ...c, status: "used" as const, used_at: now.toISOString(), code_expires_at: expires.toISOString() }));
+    persist();
+  },
+
+  /** คูปองออนไลน์: ผู้ใช้แจ้งเองว่าใช้โค้ดแล้ว (แพลตฟอร์ม) หรือเว็บ Charmiss ส่งผลการใช้กลับมา → ใช้งานแล้ว (ไม่มีรหัส 10 นาที) */
+  markCouponUsed(couponId: string) {
+    setSession("myCoupons", (c) => c.id === couponId && c.status === "available", (c) => ({ ...c, status: "used" as const, used_at: new Date().toISOString() }));
+    persist();
+  },
+
+  /** เมนู prototype: จำลองเว็บ Charmiss แจ้งว่าใช้คูปองเว็บแล้ว (ใบที่หมดอายุใกล้สุด) — คืน false ถ้าไม่มีคูปองเว็บพร้อมใช้ */
+  simulateWebCouponUsed(): boolean {
+    const c = session.myCoupons.filter((x) => x.channel === "web" && x.status === "available").sort((a, b) => a.expires_at.localeCompare(b.expires_at))[0];
+    if (!c) return false;
+    sessionActions.markCouponUsed(c.id);
+    // ระบบจริง: webhook คำสั่งซื้อชำระแล้วจากเว็บ → CRM ตัดคูปอง + แจ้งเตือน
+    setSession(produce((s) => addNotification(s, { key: "coupon_used_web", params: { name: c.terms ? `คูปอง${webCouponLabel(c.terms)}` : c.title }, type: "redeem", icon: "gift", link: `wallet/coupons/${c.id}`, ref: `used:${c.id}` })));
+    persist();
+    return true;
+  },
+
+  /** ของรางวัลภารกิจที่เป็นโค้ด → เก็บใน "คูปองของฉัน" ด้วย (จุดรวมคูปองทั้งหมด · 2026-12-14) */
+  addMissionCoupon(input: { missionId: string; title: string; description: string; code: string; expires_at: string; image?: string; cover: [string, string] }) {
+    const id = `c-ms-${input.missionId}`;
+    if (session.myCoupons.some((c) => c.id === id)) return;
+    setSession(
+      produce((s) => {
+        s.myCoupons.unshift({
+          id,
+          title: input.title,
+          discount: "FREE",
+          description: input.description,
+          code: input.code,
+          points: 0,
+          valid_from: new Date().toISOString().slice(0, 10),
+          expires_at: input.expires_at,
+          status: "available",
+          channel: "web", // สมมติ: โค้ดภารกิจใช้ที่เว็บ Charmiss (ระบบจริงควรกำหนดช่องทางมากับของรางวัล)
+          kind: "reward", // รหัสรับของรางวัล (สินค้า) ไม่ใช่โค้ดส่วนลด
+          benefit: "discount", // คูปองเว็บมี 2 ประเภท → รับสินค้าฟรี = ส่วนลดเต็มราคาสินค้า
+          cover: input.cover,
+          image: input.image,
+          // เงื่อนไขการใช้รหัส (เดิมดึงเงื่อนไขแคตตาล็อกแลกคะแนน "แลกได้ 1 ชิ้นต่อสมาชิก" ซึ่งไม่ใช่เงื่อนไขการใช้รหัส)
+          conditions: [`รับ ${input.title} ฟรี 1 ชิ้น`, "ใช้ได้ 1 ครั้ง", "ใช้ได้ที่เว็บ Charmiss เท่านั้น"],
+        });
+      }),
+    );
+    persist();
+  },
+
+  /**
+   * แจกคูปองเว็บ Charmiss ตามกลุ่มผู้ใช้/ระดับ (mocks/web-coupons) — เรียกซ้ำได้ (แจกครั้งเดียวต่อแคมเปญ: id c-wc-<แคมเปญ>)
+   * เรียกจาก app.tsx เมื่อ เป็นสมาชิก / ระดับเปลี่ยน / ลูกค้าใหม่→เก่า / รีเซ็ตคูปองในเมนู prototype
+   */
+  issueWebCoupons(tier: CouponTier) {
+    if (!session.isMember) return;
+    const who = { hasWebOrder: session.customer.has_web_order, tier };
+    const today = new Date().toISOString().slice(0, 10);
+    const fresh = webCouponCampaigns.filter((c) => isEligibleForCampaign(c, who) && !session.myCoupons.some((m) => m.id === `c-wc-${c.id}`) && c.expires_at >= today);
+    if (!fresh.length) return;
+    setSession(
+      produce((s) => {
+        for (const c of fresh)
+          s.myCoupons.push({
+            id: `c-wc-${c.id}`,
+            title: c.title,
+            discount: c.discount,
+            description: c.description,
+            code: c.code,
+            points: 0,
+            valid_from: today,
+            expires_at: c.expires_at,
+            status: "available",
+            channel: "web",
+            terms: c.terms,
+            benefit: c.benefit,
+            audience: c.audience,
+            tier: c.tier,
+            cover: c.cover,
+            conditions: [], // สร้างจาก terms (lib/coupon-text)
+          });
+      }),
+    );
+    persist();
+  },
+
+  /** เมนู prototype: ลูกค้าใหม่ (ยังไม่เคยซื้อที่เว็บ) / ลูกค้าเก่า */
+  setHasWebOrder(v: boolean) {
+    setSession("customer", "has_web_order", v);
     persist();
   },
 
@@ -344,6 +463,8 @@ export const sessionActions = {
       scenario === "none" ? [] : scenario === "all_used" ? base.map((c) => (c.status === "available" ? { ...c, status: "used" as const } : c)) : base;
     setSession("myCoupons", list);
     persist();
+    // มีคูปองพร้อมใช้ → แจกคูปองเว็บตามกลุ่มอีกครั้ง (app.tsx ฟัง couponResetTick)
+    if (scenario === "has") setCouponResetTick((n) => n + 1);
   },
 
   /** แลกสิทธิพิเศษ */
@@ -380,12 +501,19 @@ export const sessionActions = {
           s.myCoupons.unshift({
             id: couponId,
             title: p.title,
-            discount: p.title.match(/\d+%/)?.[0] ? `-${p.title.match(/\d+%/)![0]}` : "COUPON",
+            discount: p.title.match(/\d+%/)?.[0] ?? "COUPON", // ไม่มีเครื่องหมาย - (เจ้าของ 2026-12-14)
             description: p.description,
             code: randomCode("PRV"),
             points: p.points,
-            expires_at: p.redeem_end,
+            valid_from: new Date().toISOString().slice(0, 10),
+            // อายุนับจากวันแลก (เดิมใช้วันปิดแลกสิทธิ์ → แลกวันสุดท้ายหมดอายุวันเดียวกัน · 2026-12-14)
+            expires_at: new Date(Date.now() + (p.coupon_valid_days ?? 30) * 86_400_000).toISOString().slice(0, 10),
             status: "available",
+            channel: p.coupon_channel ?? "web",
+            platform: p.coupon_platform,
+            benefit: (p.coupon_channel ?? "web") === "web" ? "discount" : undefined,
+            // เว็บ: ส่วนลด % จากชื่อสิทธิ์ → เงื่อนไขแบบเว็บ Charmiss (lib/coupon-text)
+            terms: (p.coupon_channel ?? "web") === "web" && p.title.match(/(\d+)%/) ? { kind: "discount", discountType: "percent", amount: Number(p.title.match(/(\d+)%/)![1]) } : undefined,
             cover: p.cover,
             conditions: p.conditions,
           });

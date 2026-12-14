@@ -1,7 +1,7 @@
+import { TabHeader } from "~/components/layout/tab-header";
 import { Navigate, useSearchParams } from "@solidjs/router";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
-import { PageHeader } from "~/components/layout/page-header";
 import { privilegeState } from "~/components/privilege/privilege-card";
 import { Button } from "~/components/ui/button";
 import { EmptyData } from "~/components/ui/empty-data";
@@ -53,10 +53,11 @@ export default function RewardsPage() {
   return (
     <Show when={params.type !== "mine"} fallback={<Navigate href={to("wallet/coupons")} />}>
     <div class="img-background min-h-screen bg-white bg-cover bg-center">
-      <PageHeader tone="primary" hideBack title={t("rw.title")} right={<MyCouponsButton />}>
+      {/* หัวหน้าแนว C (tab-header · 2026-12-14): ชื่อหน้า · คูปองของฉัน · กระดิ่ง · การ์ดคะแนน | ระดับ */}
+      <TabHeader title={t("rw.title")} actions={<MyCouponsButton />}>
         {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกเป๊ะ รวม ">" (DSL 2026-12-04) — แถบทางลัดเดิมย้ายออก: คูปองของฉัน = ปุ่มมุมขวาบน · แลกคะแนนเป็นคูปอง = แบนเนอร์เหนือแท็บ */}
         <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} />
-      </PageHeader>
+      </TabHeader>
 
       {/* แบนเนอร์รูปแลกคะแนนเป็นคูปอง เหนือแท็บ (รูปจากเจ้าของ 2026-12-09 แทนการ์ด) — แสดงทุกแท็บ ไม่ sticky · ห่างก้อนชมพู 16 · ห่างแท็บ 16 (pb-2 + py-2 ของแถบแท็บ) */}
       <Show when={exchangeSettings.is_enable_point_to_coupon}>
@@ -246,12 +247,13 @@ function MyCouponsButton() {
   return (
     <A
       href={to("wallet/coupons")}
-      class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
+      // ป้ายตัวเลขคร่อมมุมขวาบนแบบเดียวกับกระดิ่งแจ้งเตือน (เจ้าของขอ 2026-12-14)
+      class={cn("relative flex h-8 shrink-0 items-center gap-1 rounded-full bg-white pl-2 text-12 font-medium text-dark shadow-card", ready() > 0 ? "pr-4" : "pr-2")}
     >
       <IconTicket size={16} class="shrink-0" />
       <span>{t("rw.my_coupons_aria")}</span>
       <Show when={ready() > 0}>
-        <CountBadge count={ready()} />
+        <CountBadge count={ready()} class="absolute -right-1 -top-1" />
       </Show>
     </A>
   );

@@ -2,7 +2,7 @@
   "otp.expired_description": "ระยะเวลาการใช้งานรหัส OTP สิ้นสุดลงแล้ว กรุณาขอรหัสใหม่เพื่อดำเนินการต่อ",
   "otp.expired_title": "รหัส OTP หมดอายุ",
   "otp.invalid_inline": "รหัส OTP ไม่ถูกต้อง",
-  "otp.join_subtitle": "ยืนยันเบอร์มือถือเพื่อสมัครสมาชิก หากเบอร์นี้เคยสมัครไว้ ระบบจะพบบัญชีเดิมของคุณ",
+  "otp.join_subtitle": "ยืนยันเบอร์มือถือเพื่อสมัครสมาชิก หากเบอร์นี้เคยสมัครไว้\nระบบจะพบบัญชีเดิมของคุณ",
   "otp.locked_description": "คุณกรอกรหัส OTP ไม่ถูกต้องครบ 3 ครั้ง กรุณาทำรายการใหม่อีกครั้ง",
   "otp.locked_title": "ยืนยันตัวตนไม่สำเร็จ",
   "otp.merge_cancel": "ใช้เบอร์อื่น",
@@ -20,5 +20,6 @@
   "otp.phone_verified": "ยืนยันเบอร์แล้ว",
   "otp.request_again": "ขอรหัสอีกครั้ง",
   "otp.send_failed_description": "กรุณากดขอรหัส OTP ใหม่อีกครั้ง",
-  "otp.send_failed_title": "ระบบส่งรหัส OTP ไม่สำเร็จ"
+  "otp.send_failed_title": "ระบบส่งรหัส OTP ไม่สำเร็จ",
+  "otp.enter_code": "กรอกรหัส OTP 6 หลัก"
 }

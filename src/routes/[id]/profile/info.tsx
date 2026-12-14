@@ -103,8 +103,9 @@ export default function PersonalInformation() {
   const leave = () => (changed() ? setDiscardOpen(true) : leaveNow());
 
   const genders: { value: Customer["gender"]; label: string }[] = [
-    { value: "female", get label() { return t("profile.form.gender.women"); } },
+    // ลำดับ ชาย · หญิง · ไม่ระบุ (เจ้าของ 2026-12-14)
     { value: "male", get label() { return t("profile.form.gender.men"); } },
+    { value: "female", get label() { return t("profile.form.gender.women"); } },
     { value: "unspecified", get label() { return t("profile.form.gender.unspecified"); } },
   ];
 

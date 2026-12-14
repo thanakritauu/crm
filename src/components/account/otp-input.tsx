@@ -1,11 +1,15 @@
-import { For } from "solid-js";
+import { For, onMount } from "solid-js";
 
 /**
  * ช่องกรอก OTP 6 ช่อง — กล่อง 48×48 ห่าง 8 มุม 12 ขอบ Stroke เข้ม (focus ชมพู) ตัวเลข 16/Semi ตรงกลาง
  * พิมพ์แล้วเลื่อนไปช่องถัดไป, Backspace ในช่องว่างย้อนกลับ, วางเลข 6 หลักได้
+ * autofocus = เคอร์เซอร์อยู่ช่องแรกทันทีที่หน้า OTP ขึ้น กรอกได้เลย (เจ้าของ 2026-12-14)
  */
-export function OtpInput(props: { value: string[]; onChange: (value: string[]) => void; disabled?: boolean }) {
+export function OtpInput(props: { value: string[]; onChange: (value: string[]) => void; disabled?: boolean; autofocus?: boolean }) {
   const focus = (i: number) => document.getElementById(`otp-${i}`)?.focus();
+  onMount(() => {
+    if (props.autofocus && !props.disabled) focus(0);
+  });
 
   const handleInput = (e: InputEvent & { currentTarget: HTMLInputElement }, i: number) => {
     const digits = e.currentTarget.value.replace(/\D/g, "");

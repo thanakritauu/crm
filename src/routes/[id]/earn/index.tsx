@@ -1,3 +1,4 @@
+import { TabHeader } from "~/components/layout/tab-header";
 import { A, useNavigate, useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
@@ -52,6 +53,13 @@ const methods: { id: Method; title: string; icon: typeof IconCamera }[] = [
   // คู่กับกรอกรหัสสินค้า (เดิมเป็นแถบชมพูท้ายหน้า) — ไม่แสดงในโหมดภารกิจ
   { id: "missions", title: "common.earn_coins_from_mission", icon: CoinIcon as typeof IconCamera },
 ];
+
+/**
+ * ซ่อนไว้ก่อนในหน้าสะสมคะแนนปกติ (เจ้าของ 2026-12-14): ถ่ายรูปใบเสร็จ · สแกนคิวอาร์โค้ด · กรอกเลขที่ใบเสร็จ · กรอกรหัส · สะสมคอยน์
+ * เหลือการ์ดเชื่อมต่อแพลตฟอร์มออนไลน์ · โหมดภารกิจ (?mission=) ยังใช้ปุ่มเหล่านี้สะสมให้ภารกิจ — ไม่ซ่อน
+ * เปิดกลับ: เอา id ออกจากรายการนี้
+ */
+const HIDDEN_ON_EARN: Method[] = ["photo", "scan", "receipt", "code", "missions"];
 
 /** คะแนนจากใบเสร็จ (ถ่ายรูป) เมื่อเจ้าหน้าที่อนุมัติ (mock) */
 const RECEIPT_PHOTO_POINTS = 150;
@@ -129,10 +137,10 @@ export default function EarnPoint() {
         when={mission()}
         fallback={
           // หัวหน้าแบบเดียวกับแลกรางวัล/ภารกิจ (2026-11-27): พื้นชมพูโค้งล่าง · ชื่อกึ่งกลาง · แถบยอดคะแนน (บรรทัดเดียว) · ปุ่มรีเฟรชมุมขวา
-          <PageHeader tone="primary" hideBack title={t("component.card_member.collect_points")} right={<PlatformRefreshButton unit="all" />}>
+          <TabHeader title={t("component.card_member.collect_points")} actions={<PlatformRefreshButton unit="all" />}>
             {/* การ์ดคะแนน | ระดับสมาชิก แบบหน้าแรกทุกจุด รวม ">" (เจ้าของ 2026-12-04: ตอนแรกไม่มี ">" แล้วขอให้มีเหมือนกันทั้งหมด) · countUp = ปลายทางเหรียญ P ปลิว + ตัวเลขนับขึ้น (data-fly-target "points" เดิม) */}
             <BalanceSplit size="lg" tone="white" only="points" tierInline={tierSystem() && showTierCard()} countUp />
-          </PageHeader>
+          </TabHeader>
         }
       >
         {(m) => <PageHeader tone="primary" align="center" title={t(missionCollectKey(m()))} backTo={`missions/${m().id}`} />}
@@ -201,7 +209,7 @@ export default function EarnPoint() {
         </Show>
 
         <div class="grid grid-cols-2 gap-4 frame-md:grid-cols-3">
-          <For each={methods.filter((m) => m.id !== "platform" && (!mission() || m.id !== "missions"))}>
+          <For each={methods.filter((m) => m.id !== "platform" && (mission() ? m.id !== "missions" : !HIDDEN_ON_EARN.includes(m.id)))}>
             {(m) => (
               <button
                 type="button"

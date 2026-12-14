@@ -6,7 +6,7 @@ import { AlertDialog } from "~/components/ui/modal";
 import { useI18n } from "~/lib/i18n";
 import { session, sessionActions } from "~/lib/session";
 import { usePartnerPath } from "~/lib/theme";
-import { consentDate, consentService } from "~/services/consent-service";
+import { consentService, versionText } from "~/services/consent-service";
 import { customerService } from "~/services/customer-service";
 import { PolicyHtml } from "./policy-html";
 
@@ -42,7 +42,7 @@ export function ConsentRequiredModal() {
         hideClose
         title={consentService.isOutdated() ? t("consent.update_title") : t("consent.required_title")}
         description={
-          consentService.isOutdated() ? t("consent.update_desc", { date: consentDate(consentService.version()) }) : t("consent.required_desc")
+          consentService.isOutdated() ? t("consent.update_desc", { version: versionText(consentService.version()) }) : t("consent.required_desc")
         }
       >
         <div class="max-h-[40vh] overflow-y-auto rounded-2xl bg-surface-gray p-4">

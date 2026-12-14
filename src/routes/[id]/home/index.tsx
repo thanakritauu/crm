@@ -1,10 +1,10 @@
+import { TabHeader } from "~/components/layout/tab-header";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { BannerCarousel, type BannerSlide } from "~/components/home/banner-carousel";
 import { HomeConnectChip } from "~/components/home/home-shortcuts";
 import { shouldShowWelcome, WelcomePopup } from "~/components/home/welcome-popup";
 import { BottomNav, BottomNavSpacer } from "~/components/layout/bottom-nav";
-import { NotificationBell } from "~/components/layout/notification-bell";
 import { PlatformRefreshButton } from "~/components/platform/platform-refresh-button";
 import { BalanceSplit } from "~/components/ui/balance-bar";
 import { Avatar } from "~/components/ui/avatar";
@@ -104,7 +104,8 @@ export default function Home() {
   const readyCoupons = () =>
     session.myCoupons
       .filter((c) => c.status === "available")
-      .sort((a, b) => a.expires_at.localeCompare(b.expires_at))
+      // คูปองเว็บ Charmiss ขึ้นก่อน (priority หลัก · 2026-12-14) แล้วตามวันหมดอายุ
+      .sort((a, b) => Number(b.channel === "web") - Number(a.channel === "web") || a.expires_at.localeCompare(b.expires_at))
       .slice(0, 4);
   // การ์ดภารกิจที่กำลังทำทั้งหมด ใต้เมนูทางลัด (ตาม production) · ลำดับเดียวกับหน้าภารกิจ (compareMissions)
   const ongoing = createMemo(() => missionService.list().filter((m) => m.status === "in_progress").sort(compareMissions));
@@ -112,40 +113,26 @@ export default function Home() {
 
   return (
     <div class="relative min-h-screen bg-white">
-        {/* พื้นชมพูเข้มเสมอ (สวิตช์พื้นหลังเอาออก 2026-12-09 — เจ้าของ): พื้นคลุมทักทาย + การ์ดคะแนน|คอยน์ + การ์ดระดับสมาชิก ทั้งหมด โค้งล่าง (2026-11-26) */}
-        <div class="relative flex flex-col gap-4 rounded-b-3xl bg-primary px-4 pb-4 pt-6">
-          {/* ทักทาย: รูปโปรไฟล์ 64 (สูงเท่าชื่อ + แถวปุ่ม) | ชื่อ / แถวปุ่ม: เชื่อมต่อแพลตฟอร์ม … รีเฟรช · แจ้งเตือน (2026-12-01) */}
-          <div class="flex items-center gap-2">
-            <A href={to("profile")} class="shrink-0" aria-label={t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}>
-              <Avatar size={64} onBrand />
+        {/* หัวหน้าแนว C (เจ้าของ 2026-12-14 · components/layout/tab-header): แถวบน 40 = รูป 40 + "สวัสดี ชื่อ" · ขวา = เชื่อมต่อแพลตฟอร์ม · รีเฟรช · กระดิ่ง
+            การ์ดคะแนน | ระดับ ตำแหน่งเดียวกับทุกหน้าในเมนูล่าง (การ์ดคงสเปกเดิม) */}
+        <TabHeader
+          leading={
+            <A href={to("profile")} class="flex min-w-0 items-center gap-2">
+              <Avatar size={40} onBrand />
+              <span class="truncate text-18 font-semibold text-white">{t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}</span>
             </A>
-            {/* ชื่อ + แถวปุ่ม ห่าง 4 (ชิดกัน) · ทั้งกลุ่มกึ่งกลางแนวตั้งกับรูป 64 ตามที่ตาเห็น:
-                บรรทัด 18px มีที่ว่างเหนือตัวอักษร ~4px → ยกทั้งกลุ่ม -mt-1 (เลื่อนขึ้น 2px) ให้กลุ่มที่เห็น (ตัวอักษร + ปุ่ม) กึ่งกลางตรงกับรูป (เจ้าของขอ 2026-12-01) */}
-            <div class="-mt-1 flex min-w-0 flex-1 flex-col gap-1">
-              <A href={to("profile")} class="truncate text-18 font-semibold text-white">
-                {t("core.hello_name", { name: session.customer.name || session.customer.line_display_name })}
-              </A>
-              {/* แถวเดียวเสมอ (ไม่ตัดบรรทัด): ปุ่มเชื่อมต่อย่อ/ตัดข้อความเองถ้าที่แคบ · รีเฟรช + แจ้งเตือนไม่หด */}
-              <div class="flex flex-nowrap items-center gap-2">
-                {/* ปุ่มเชื่อมต่อแพลตฟอร์มแทนรหัสสมาชิก (รหัสย้ายไปหน้าโปรไฟล์) */}
-                <div class="min-w-0 flex-1">
-                  <HomeConnectChip />
-                </div>
-                {/* รีเฟรช (คะแนน + คอยน์) · แจ้งเตือน — วง 32 ไอคอน 20 อยู่แถวเดียวกับปุ่มเชื่อมต่อ */}
-                <PlatformRefreshButton unit="all" />
-                <NotificationBell />
+          }
+          actions={
+            <>
+              <div class="min-w-0">
+                <HomeConnectChip />
               </div>
-            </div>
-          </div>
-
-          {/* คะแนน | คอยน์ — BalanceSplit (pattern เดียวกับทุกหน้า) · หน้าแรกพื้นชมพูเข้ม ตัวขาว (แบบ B — เลือกแล้ว 2026-11-25) */}
-          {/* ระดับสมาชิก = การ์ดขาวสอดอยู่ใต้การ์ดชมพู (ชมพูทับขอบบน 16px — ตัดสินใจ 2026-11-25) · เปิด/ปิดได้จากเมนู prototype */}
-          <div class="flex flex-col">
-            {/* พื้นชมพูเข้ม → การ์ดขาว (tone white) */}
-            {/* คะแนนอย่างเดียว · เปิดการ์ดระดับ → ซ้ายคะแนน | ขวาระดับ ในการ์ดใบเดียวกัน */}
-            <BalanceSplit size="lg" tone="white" countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
-          </div>
-        </div>
+              <PlatformRefreshButton unit="all" />
+            </>
+          }
+        >
+          <BalanceSplit size="lg" tone="white" countUp only="points" tierInline={tierInCard()} class="relative z-raised" />
+        </TabHeader>
         {/* ไม่มีแถบทางลัดแล้ว (คูปองของฉัน · แลกคะแนนเป็นคูปอง อยู่ในเมนูสิทธิพิเศษ — เจ้าของเอาออก 2026-12-02) */}
         {/* ระยะระหว่าง section หน้าแรก = 24 เท่ากันทุกส่วน (ก้อนชมพู → ภารกิจ → แบนเนอร์ → ภารกิจ → สิทธิพิเศษ · DSL 2026-12-01) */}
         {/* ภารกิจที่กำลังทำ (ตาม production) — หัวข้อ "ภารกิจ" + ดูทั้งหมด · ไม่มีภารกิจที่กำลังทำ = ไม่แสดงทั้งส่วน (2026-12-01) */}

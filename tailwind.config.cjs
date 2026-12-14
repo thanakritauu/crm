@@ -168,7 +168,7 @@ module.exports = {
       },
       maxWidth: {
         mobile: "375px", // คอลัมน์เนื้อหาขนาดจอมือถือ Figma
-        sheet: "560px", // bottom sheet บน Tablet ขึ้นไป (ไม่ยืดเต็มคอลัมน์) · ปุ่มไม่จำกัด — เต็มความกว้างเสมอ
+        sheet: "560px", // เนื้อหาแถบปุ่มล่างบน Tablet ขึ้นไป (sheet-width) — bottom sheet ไม่ใช้แล้ว กว้างเท่าคอลัมน์ (2026-12-14) · ปุ่มไม่จำกัด — เต็มความกว้างเสมอ
         tool: "960px", // หน้าเครื่องมือ prototype (/prototype, /qr, /styleguide)
         docs: "1100px", // หน้าเอกสาร /docs (มีแถบเมนูซ้าย)
       },

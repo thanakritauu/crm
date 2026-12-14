@@ -21,6 +21,11 @@ export type PartnerTheme = {
    * Prototype: ยังไม่มีใน API จริง (เพิ่มเอง) · ระบบจริงต้องเพิ่มใน theme/registration_settings และตรวจซ้ำฝั่ง backend
    */
   min_age: number;
+  /**
+   * เว็บ Charmiss (Ecom) — ปุ่ม "ไปช้อปที่เว็บ Charmiss" ในคูปองเว็บ เปิด `${ecom_url}?coupon=<โค้ด>` (2026-12-14)
+   * ตกลงกับทีม DEV: เว็บอ่าน ?coupon= แล้วเลือกคูปองนั้นให้ในหน้าชำระเงิน · URL ยังเป็นค่าสมมติ — เปลี่ยนเป็นของจริงที่นี่
+   */
+  ecom_url: string;
 };
 
 export const themes: Record<string, PartnerTheme> = {
@@ -39,5 +44,6 @@ export const themes: Record<string, PartnerTheme> = {
     is_coupon: true,
     is_privilage: true,
     min_age: 13,
+    ecom_url: "https://www.charmiss.co",
   },
 };

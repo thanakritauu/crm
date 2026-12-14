@@ -20,6 +20,8 @@ export type Customer = {
   coins: number;
   stats: { monthly_points: number; checkin_streak: number; owner_shop: string };
   address: Address;
+  /** เคยมีคำสั่งซื้อที่เว็บ Charmiss แล้ว = ลูกค้าเก่า (เว็บส่งข้อมูลมา) · false = ลูกค้าใหม่ — ใช้แจกคูปองเว็บตามกลุ่ม */
+  has_web_order: boolean;
 };
 
 export type Address = {
@@ -43,6 +45,7 @@ export const customer: Customer = {
   // ค่าเริ่มต้น = ไม่มีรูปโปรไฟล์ → Avatar แสดงวงขาว + ไอคอนผู้ใช้ (เจ้าของกำหนด 2026-12-01)
   profile_image: "",
   tier: "Pink Member",
+  has_web_order: true,
   member_since: "2025-06-01",
   points: 1250,
   coins: 320,

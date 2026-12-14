@@ -93,8 +93,9 @@ export default function Register() {
   };
 
   const genders: { value: Gender; label: string }[] = [
-    { value: "female", get label() { return t("profile.form.gender.women"); } },
+    // ลำดับ ชาย · หญิง · ไม่ระบุ (เจ้าของ 2026-12-14)
     { value: "male", get label() { return t("profile.form.gender.men"); } },
+    { value: "female", get label() { return t("profile.form.gender.women"); } },
     { value: "unspecified", get label() { return t("profile.form.gender.unspecified"); } },
   ];
 
@@ -120,7 +121,7 @@ export default function Register() {
       <PageHeader tone="primary" align="center" title={t("profile.register_button")} backTo="auth/verify-phone?action=join" />
 
       <div class="flex flex-1 flex-col gap-4 px-4 pt-4">
-        <p class="text-14 text-gray">{t("profile.register_description")}</p>
+        <p class="text-center text-14 text-gray">{t("profile.register_description")}</p>
         <form id="detail_customer" onSubmit={submit} novalidate>
           <div class="flex flex-col gap-4">
             <For each={fields}>

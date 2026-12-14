@@ -57,7 +57,8 @@ export default function Landing() {
           <button
             type="button"
             onClick={() => setLanguageOpen(true)}
-            class="flex min-h-10 items-center gap-2 rounded-full bg-white/20 px-4 text-12 font-medium text-white"
+            // แคปซูลขาวแบบปุ่มในหัวหน้าด้านใน (DSL: ไอคอน 16 + ข้อความ 12/Medium ดำ · สูง 32 · เงาการ์ด · 2026-12-14 · เดิมพื้นขาวโปร่ง ตัวขาว)
+            class="flex h-8 items-center gap-1 rounded-full bg-white px-2 text-12 font-medium text-dark shadow-card"
             aria-label={t("common.choose_language")}
           >
             <img src={session.language === "en" ? "/images/figma/flag-en.png" : "/images/figma/flag-th.png"} alt="" width="16" height="16" class="size-4 rounded-full" />
@@ -65,13 +66,14 @@ export default function Landing() {
           </button>
         }
       />
+      {/* ยินดีต้อนรับ ชิดบนเหมือนเดิม · หัวข้อ + ปุ่ม LINE อยู่กลางพื้นที่ที่เหลือ ค่อนขึ้นบน (pb-24) — เดิมปุ่มชิดล่าง (เจ้าของ 2026-12-14) */}
       <div class="flex flex-col items-center px-4 pt-16 text-center">
         <p class="text-18 font-semibold text-dark">{t("landing.welcome")}</p>
         <p class="text-24 font-semibold text-primary">{theme().display_name}</p>
       </div>
 
-
-      <div class="mt-auto flex flex-col items-center gap-4 px-4 py-10">
+      <div class="flex flex-1 flex-col items-center justify-center gap-4 px-4 pb-24 pt-10">
+        {/* "เข้าสู่ระบบ/สมัครสมาชิก" (เดิม "เลือกวิธีการ…" — มีวิธีเดียวแล้ว · 2026-12-14) */}
         <p class="text-18 font-semibold text-dark">{t("auth.select_method")}</p>
         <div class="flex w-full flex-col gap-4">
           <Button variant="line" size="block" onClick={loginWithLine}>
