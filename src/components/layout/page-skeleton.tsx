@@ -16,7 +16,7 @@ import { restorePrototypeSettings, slowLoading } from "~/prototype/settings";
  */
 export const PAGE_LOAD_MS = 800;
 
-type Kind = "home" | "grid" | "profile" | "list" | "coupons" | "detail" | "form";
+type Kind = "home" | "grid" | "missions" | "profile" | "list" | "coupons" | "detail" | "form";
 
 /** ชนิดโครงหน้าตาม path (/:partner/...) · undefined = ไม่แสดง skeleton */
 export function skeletonKind(pathname: string): Kind | undefined {
@@ -24,7 +24,8 @@ export function skeletonKind(pathname: string): Kind | undefined {
   const rest = parts.slice(1).join("/");
   if (parts.length < 2 || rest.startsWith("welcome")) return undefined;
   if (rest === "home") return "home";
-  if (rest === "rewards" || rest === "missions") return "grid";
+  if (rest === "rewards") return "grid";
+  if (rest === "missions") return "missions";
   if (rest === "profile") return "profile";
   if (rest === "wallet/coupons") return "coupons";
   if (/^(rewards|missions)\/[^/]+$/.test(rest) && rest !== "rewards/points-to-coupon") return "detail";
@@ -126,6 +127,20 @@ function TicketCard() {
   );
 }
 
+/** การ์ดภารกิจแนวนอน (รูป 80 + 3 บรรทัด · เว้นบนให้ป้ายสถานะ) แบบ MissionShortcutCard — หน้าแรก + หัวหน้าภารกิจ */
+function MissionRowCard(props: { class?: string }) {
+  return (
+    <div class={cn(cardClass, "flex items-center gap-4 p-2 pt-8", props.class)}>
+      <Skeleton class="size-20 shrink-0" />
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <Skeleton class="h-4 w-3/4" />
+        <Skeleton class="h-4 w-1/2" />
+        <Skeleton class="h-4 w-1/3" />
+      </div>
+    </div>
+  );
+}
+
 /** หัวข้อ section + "ดูทั้งหมด" */
 const SectionHead = () => (
   <div class="flex items-center justify-between">
@@ -154,8 +169,9 @@ export function PageSkeleton(props: { kind: Kind }) {
           </TabTop>
           <div class="flex flex-col gap-2 px-4 pt-6">
             <SectionHead />
-            <div class="-mx-4 flex gap-4 overflow-hidden px-4 py-2">
-              <Repeat n={3}>{() => <GridCard class="w-[calc(50%-20px)] shrink-0 frame-md:w-[calc(33.333%-16px)] frame-lg:w-[calc(25%-12px)]" />}</Repeat>
+            {/* การ์ดภารกิจแนวนอน (รูป 80 ซ้าย + ชื่อ + ความคืบหน้า) แบบ MissionShortcutCard · เห็นขอบใบถัดไป */}
+            <div class="-mx-4 flex gap-2 overflow-hidden px-4 py-2">
+              <Repeat n={2}>{() => <MissionRowCard class="w-[calc(100%-16px)] shrink-0 frame-md:w-[calc(50%-12px)]" />}</Repeat>
             </div>
           </div>
           <div class="px-4 pt-6">
@@ -167,9 +183,11 @@ export function PageSkeleton(props: { kind: Kind }) {
           </div>
           <BottomNav />
         </Match>
-        <Match when={props.kind === "grid"}>
+        <Match when={props.kind === "grid" || props.kind === "missions"}>
           <TabTop>
-            <BalanceCard />
+            <Show when={props.kind === "missions"} fallback={<BalanceCard />}>
+              <MissionRowCard />
+            </Show>
           </TabTop>
           <div class="flex flex-col gap-4 px-4 pt-4">
             <Skeleton class="h-10 w-full rounded-full" />

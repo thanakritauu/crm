@@ -8,7 +8,7 @@ import { Card } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Dialog } from "~/components/ui/dialog";
 import { EmptyData } from "~/components/ui/empty-data";
-import { ConnectMissionGridCard } from "~/components/mission/mission-shortcut-card";
+import { ConnectMissionCard } from "~/components/mission/mission-shortcut-card";
 import { CouponDefaultCover } from "~/components/coupon/coupon-default-cover";
 import { InfoTabs } from "~/components/ui/info-tabs";
 import { Alert, FieldError, Input, Label } from "~/components/ui/input";
@@ -525,8 +525,8 @@ export default function StyleGuide() {
               </div>
             </div>
             <div class="flex flex-col gap-2">
-              <span class="text-12 font-semibold text-gray">ภารกิจสำคัญ (การ์ดแรกในหน้าแรกและหน้าภารกิจ จนกว่าจะเชื่อมต่อ 1 แพลตฟอร์ม) — การ์ดเดียวกับการ์ดภารกิจ · ป้ายแดง</span>
-              <ConnectMissionGridCard class="w-1/2" />
+              <span class="text-12 font-semibold text-gray">ภารกิจสำคัญ (การ์ดแรกในหน้าแรก จนกว่าจะเชื่อมต่อ 1 แพลตฟอร์ม) — ป้ายแดง · ไอคอนเชื่อมต่อ = โซ่</span>
+              <ConnectMissionCard />
             </div>
             <div class="flex flex-col gap-2">
               <span class="text-12 font-semibold text-gray">ปกคูปองที่ไม่มีรูป (แลกจากคะแนน) — "คูปองส่วนลด" + มูลค่า</span>

@@ -11,12 +11,12 @@ import { CoinIcon } from "./coin-icon";
 import { cardClass } from "~/components/ui/card";
 
 /**
- * การ์ดภารกิจแบบ grid 2 คอลัมน์ในหน้า /mission · หน้าแรกใช้การ์ดนี้ด้วย (MissionShortcutList · เจ้าของ 2026-12-15: การ์ดภารกิจหน้าแรกกับหน้าภารกิจแบบเดียวกัน)
+ * การ์ดภารกิจแบบ grid 2 คอลัมน์ในหน้า /mission
  * การ์ด rounded-2xl bg-white shadow-card — ภาพสี่เหลี่ยมจัตุรัส
  * ป้าย track มุมซ้ายบน 12/Semi, เนื้อหา p-2 min-h-[80px] ชื่อ 14/Semi สูงสุด 2 บรรทัด · รายละเอียด 12 สีเทา 1 บรรทัด
  * ภารกิจหมดเวลา: overlay กลางภาพ (SkeltonImageCanUseBase64 state="expired")
  */
-export function MissionGridCard(props: { mission: Mission; class?: string }) {
+export function MissionGridCard(props: { mission: Mission }) {
   const { t } = useI18n();
   const to = usePartnerPath();
   const m = () => props.mission;
@@ -24,7 +24,7 @@ export function MissionGridCard(props: { mission: Mission; class?: string }) {
   return (
     <A
       href={to(`missions/${m().id}`)}
-      class={cn(cardClass, "flex flex-col overflow-hidden", props.class)}
+      class={cn(cardClass, "flex flex-col overflow-hidden")}
     >
       <div class="relative">
         <CoverImage colors={m().cover} src={m().image} label={m().title} class="aspect-square w-full rounded-t-2xl" />
