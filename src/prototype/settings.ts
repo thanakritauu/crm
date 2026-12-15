@@ -28,12 +28,14 @@ const [minAgeOverride, setMinAgeOverrideSignal] = createSignal<number | null>(nu
 /** missionHeaderCard: การ์ดในหัวหน้าภารกิจ — auto = ตามลำดับ (สำคัญ → กำลังทำภารกิจเดียว → ใกล้สำเร็จ · การ์ดสรุปเอาออก 2026-12-14) · อื่นๆ = บังคับแบบนั้น (เจ้าของขอ 2026-12-14) */
 export type MissionHeaderCard = "auto" | "important" | "in_progress" | "near_done" | "empty";
 const [missionHeaderCard, setMissionHeaderCardSignal] = createSignal<MissionHeaderCard>("auto");
-export { minAgeOverride, missionHeaderCard };
+/** slowLoading: จำลองเวลาโหลดข้อมูลจาก API ทุกครั้งที่เปิดหน้า → เห็น skeleton (ข้อมูลใน prototype อยู่ในเครื่อง เปิดได้ทันที · เจ้าของ 2026-12-15 · ค่าเริ่มต้น เปิด) */
+const [slowLoading, setSlowLoadingSignal] = createSignal(true);
+export { minAgeOverride, missionHeaderCard, slowLoading };
 export { homeNoMissions, homeNoPrivileges, pointsExpire, showTierCard, showWelcome, tierSystem };
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ expireOn: pointsExpire(), tierSystem: tierSystem(), showTierCard: showTierCard(), welcomeOn: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions(), minAgeOverride: minAgeOverride(), missionHeaderCard: missionHeaderCard() }));
+    localStorage.setItem(KEY, JSON.stringify({ expireOn: pointsExpire(), tierSystem: tierSystem(), showTierCard: showTierCard(), welcomeOn: showWelcome(), homeNoPrivileges: homeNoPrivileges(), homeNoMissions: homeNoMissions(), minAgeOverride: minAgeOverride(), missionHeaderCard: missionHeaderCard(), slowLoading: slowLoading() }));
   } catch {
     /* ignore */
   }
@@ -51,6 +53,7 @@ export function restorePrototypeSettings() {
     setHomeNoPrivilegesSignal(!!s.homeNoPrivileges);
     setHomeNoMissionsSignal(!!s.homeNoMissions);
     setMinAgeOverrideSignal(typeof s.minAgeOverride === "number" ? s.minAgeOverride : null);
+    setSlowLoadingSignal(s.slowLoading !== false);
     setMissionHeaderCardSignal(["important", "in_progress", "near_done", "empty"].includes(s.missionHeaderCard) ? s.missionHeaderCard : "auto");
   } catch {
     /* ignore */
@@ -84,6 +87,11 @@ export function welcomeEnabled() {
   } catch {
     return false;
   }
+}
+
+export function setSlowLoading(v: boolean) {
+  setSlowLoadingSignal(v);
+  save();
 }
 
 export function setHomeNoMissions(v: boolean) {

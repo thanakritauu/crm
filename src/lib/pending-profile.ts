@@ -5,7 +5,7 @@ import type { Customer } from "~/mocks/customer";
  * หน้า personal-information เก็บไว้ → หน้า verify-by-phone?action=change_phone ยืนยัน OTP แล้วบันทึกจริง
  * เก็บใน sessionStorage (หายเมื่อปิดแท็บ เหมือนสถานะชั่วคราวของฟอร์ม)
  */
-export type PendingProfile = Pick<Customer, "name" | "surname" | "phone" | "email" | "birthday" | "gender">;
+export type PendingProfile = Pick<Customer, "name" | "surname" | "phone" | "birthday" | "gender">;
 
 const KEY = "charmiss-prototype-pending-profile";
 

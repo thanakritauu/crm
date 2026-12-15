@@ -7,6 +7,7 @@ import { setMinAgeOverride } from "./settings";
 import { minAge } from "~/lib/age";
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
+import { setSlowLoading, slowLoading } from "./settings";
 import { pointsExpire, restorePrototypeSettings, setPointsExpire, setShowTierCard, setShowWelcome, showTierCard, showWelcome, homeNoPrivileges, setHomeNoPrivileges, homeNoMissions, setHomeNoMissions, missionHeaderCard, setMissionHeaderCard } from "./settings";
 import { Dialog as DialogPrimitive } from "@kobalte/core/dialog";
 import { session, sessionActions } from "~/lib/session";
@@ -137,6 +138,14 @@ export function PrototypeNav() {
           >
             <span>แสดงในกรอบมือถือ (สำหรับนำเสนอบนจอคอม)</span>
             <ToggleSwitch on={frame() === "mobile"} />
+          </button>
+          <button
+            type="button"
+            class="mt-1 flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-14 text-dark hover:bg-surface-gray"
+            onClick={() => setSlowLoading(!slowLoading())}
+          >
+            <span>จำลองเวลาโหลดหน้า 0.8 วินาที (แสดง skeleton loading)</span>
+            <ToggleSwitch on={slowLoading()} />
           </button>
           <button
             type="button"

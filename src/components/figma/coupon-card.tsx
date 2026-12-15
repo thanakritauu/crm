@@ -69,12 +69,6 @@ export function CouponBadges(props: { coupon: Coupon; status?: string }) {
   );
 }
 
-/** สีชื่อคูปองตามประเภท: ส่วนลด แดง · ส่งฟรี เขียว · อื่น ๆ ชมพู */
-export const couponToneText = (c: Coupon) => {
-  const tone = couponTone(c);
-  return tone === "discount" ? "text-error" : tone === "shipping" ? "text-success" : "text-primary";
-};
-
 export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
   const { t } = useI18n();
   const c = () => props.coupon;
@@ -83,7 +77,6 @@ export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
   const terms = () => couponTerms(c());
   const expiry = () => couponExpiryNote(c().expires_at, t);
   const tone = () => couponTone(c());
-  const toneText = () => couponToneText(c());
   /** บรรทัดล่างซ้าย: ขั้นต่ำ (คูปองเว็บ) · ช่องทางใช้ (คูปองช่องทางอื่น) */
   const lead = () => (terms() ? couponMinLabel(terms()!, t) : c().channel === "web" ? "" : couponChannelLabel(c(), t));
   const stamp = () => (c().status === "used" ? t("coupon.stamp_used") : c().status === "expired" ? t("coupon.stamp_expired_short") : "");
@@ -108,7 +101,8 @@ export function FigmaCouponCard(props: { coupon: Coupon; href: string }) {
       {/* แถว 1: ชื่อคูปอง = ชื่อเดียวกับหัวข้อหน้ารายละเอียด (couponTitle · เจ้าของ 2026-12-14) 16/Semi สีตามประเภท ยาวได้ 2 บรรทัด
        * แถว 2: ป้ายเพดาน + ป้าย "ใช้ที่เว็บ Charmiss" · แถว 3 เต็มความกว้าง บรรทัดเดียว: ขั้นต่ำ/ช่องทาง | วันหมดอายุ */}
       <div class={cn("absolute inset-y-0 left-[104px] right-0 flex flex-col justify-center gap-1 pl-4 max-[359px]:pl-2", stamp() ? "pr-20" : "pr-10 max-[359px]:pr-6")}>
-        <p class={cn("line-clamp-2 text-16 font-semibold max-[359px]:text-14", toneText())}>{title()}</p>
+        {/* ชื่อคูปองสีดำทุกประเภท (เจ้าของ 2026-12-15 · เดิมแดง/เขียว/ชมพูตามประเภท) */}
+        <p class="line-clamp-2 text-16 font-semibold text-dark max-[359px]:text-14">{title()}</p>
         <CouponBadges coupon={c()} />
         <p class="truncate text-12">
           <Show when={lead()}>

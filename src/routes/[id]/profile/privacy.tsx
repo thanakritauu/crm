@@ -43,10 +43,6 @@ export default function Policy() {
     sessionActions.acceptConsent(consentService.version());
     flash(t("consent.accepted_toast"));
   };
-  const onMarketing = (checked: boolean) => {
-    sessionActions.setMarketing(checked);
-    flash(t(checked ? "consent.subscribed_toast" : "consent.unsubscribed_toast"));
-  };
   const withdraw = () => {
     sessionActions.withdrawConsent();
     navigate(to("welcome"), { replace: true, state: { toast: "consent_withdrawn" } });
@@ -74,17 +70,7 @@ export default function Policy() {
               </Show>
             </div>
           </div>
-          <div class="flex flex-col gap-2 border-t border-stroke pt-4">
-            <p class="text-12 font-semibold text-gray">{t("consent.optional_group")}</p>
-            <Checkbox checked={!!session.marketing?.subscribed} onChange={onMarketing}>
-              {t("consent.marketing_label")}
-            </Checkbox>
-            <p class="pl-8 text-12 text-gray">
-              <Show when={session.marketing} fallback={t("consent.not_subscribed")}>
-                {(m) => <>{stamp(m().subscribed ? "consent.subscribed_at" : "consent.unsubscribed_at", m().updated_at)}</>}
-              </Show>
-            </p>
-          </div>
+          {/* ไม่มีส่วน "รับข่าวสารและโปรโมชัน" (สมัครรับข่าวสาร) — เอาออก (เจ้าของ 2026-12-15) */}
         </section>
         <PolicyHtml html={customerService.consentHtml()} />
       </div>

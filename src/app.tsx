@@ -16,6 +16,7 @@ import { notificationService } from "~/services/notification-service";
 import { ThemeProvider } from "~/lib/theme";
 import { PrototypeNav } from "~/prototype/prototype-nav";
 import { FlyToHome } from "~/components/layout/fly-to-home";
+import { RouteLoading } from "~/components/layout/page-skeleton";
 import "./app.css";
 
 /** หน้าที่ไม่อยู่ในกรอบมือถือ (เครื่องมือของ prototype) */
@@ -49,7 +50,10 @@ function Shell(props: { children: any }) {
   return (
     <ThemeProvider>
       <Show when={!isToolPage(location.pathname)} fallback={props.children}>
-        <MobileFrame>{props.children}</MobileFrame>
+        <MobileFrame>
+          {/* skeleton ระหว่างเปิดหน้า (เจ้าของ 2026-12-15) */}
+          <RouteLoading>{props.children}</RouteLoading>
+        </MobileFrame>
         <PrototypeNav />
         <ConsentRequiredModal />
         <FlyToHome />

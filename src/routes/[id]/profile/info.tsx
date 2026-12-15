@@ -36,7 +36,7 @@ import { Avatar } from "~/components/ui/avatar";
  * ตรวจข้อมูล: ปุ่มบันทึกกดได้เมื่อมีการแก้ไข · ข้อความผิดขึ้นใต้ช่องเมื่อออกจากช่อง และทุกช่องเมื่อกดบันทึก
  * กลับมาจากหน้า OTP (ย้อนกลับ / ใส่ผิดครบ) → ฟอร์มยังเป็นข้อมูลที่แก้ไว้ (pendingProfile) · เข้าจากหน้าโปรไฟล์ = เริ่มจากข้อมูลจริง
  */
-type Form = Pick<Customer, "name" | "surname" | "phone" | "email" | "birthday" | "gender">;
+type Form = Pick<Customer, "name" | "surname" | "phone" | "birthday" | "gender">;
 
 export default function PersonalInformation() {
   const { t } = useI18n();
@@ -50,7 +50,6 @@ export default function PersonalInformation() {
     name: session.customer.name,
     surname: session.customer.surname,
     phone: session.customer.phone,
-    email: session.customer.email,
     birthday: session.customer.birthday,
     gender: session.customer.gender,
   });
@@ -80,7 +79,6 @@ export default function PersonalInformation() {
       name: !f.name.trim() ? t("me.error_required", { field: t("profile.form.name.label") }) : "",
       surname: !f.surname.trim() ? t("me.error_required", { field: t("profile.form.surname.label") }) : "",
       phone: isThaiMobile(f.phone) ? "" : t("core.phone_invalid"),
-      email: f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? t("me.error_email") : "",
       // วันเกิดไม่บังคับสำหรับสมาชิกเดิมที่ยังไม่มี · ถ้าเลือกใหม่ต้องอายุถึงขั้นต่ำ (theme.min_age · 2026-12-11)
       // วันเกิดที่บันทึกไว้แล้ว (ล็อก) ไม่ตรวจซ้ำ — ไม่ปิดบัญชีสมาชิกเดิม
       birthday: !session.customer.birthday && f.birthday && !isOldEnough(f.birthday) ? t("account.min_age_error", { age: minAge() }) : "",
@@ -114,7 +112,7 @@ export default function PersonalInformation() {
     setTouched(true);
     if (!canSave()) return;
     const f = form();
-    const next = { ...f, name: f.name.trim(), surname: f.surname.trim(), email: f.email.trim() };
+    const next = { ...f, name: f.name.trim(), surname: f.surname.trim() };
     // เปลี่ยนเบอร์ → ยืนยัน OTP ที่เบอร์ใหม่ก่อน แล้วหน้า OTP จะบันทึกให้
     if (next.phone !== session.customer.phone) {
       pendingProfile.save(next);
@@ -178,6 +176,12 @@ export default function PersonalInformation() {
               </Show>
               <FieldError>{errors().birthday}</FieldError>
             </div>
+            {/* เบอร์ก่อนเพศ · ไม่มีอีเมล (เจ้าของ 2026-12-15) */}
+            <div>
+              <Label for="phone" required>{t("me.mobile_label")}</Label>
+              <PhoneInput id="phone" placeholder={t("me.mobile_placeholder")} value={form().phone} invalid={show("phone") && !!errors().phone} onBlur={() => blur("phone")} onChange={(digits) => set("phone", digits)} />
+              <FieldError>{show("phone") && errors().phone}</FieldError>
+            </div>
             <div class="grid grid-cols-12 gap-x-2">
               <div class="col-span-12">
                 <Label required>{t("profile.form.gender.label")}</Label>
@@ -203,16 +207,6 @@ export default function PersonalInformation() {
               <div class="col-span-12">
                 <FieldError>{touched() && errors().gender}</FieldError>
               </div>
-            </div>
-            <div>
-              <Label for="phone" required>{t("me.mobile_label")}</Label>
-              <PhoneInput id="phone" placeholder={t("me.mobile_placeholder")} value={form().phone} invalid={show("phone") && !!errors().phone} onBlur={() => blur("phone")} onChange={(digits) => set("phone", digits)} />
-              <FieldError>{show("phone") && errors().phone}</FieldError>
-            </div>
-            <div>
-              <Label for="email">{t("me.email_label")}</Label>
-              <Input id="email" type="email" inputmode="email" maxLength={100} placeholder={t("me.email_placeholder")} value={form().email} invalid={show("email") && !!errors().email} onBlur={() => blur("email")} onInput={(e) => set("email", e.currentTarget.value.trim())} />
-              <FieldError>{show("email") && errors().email}</FieldError>
             </div>
           </div>
           <div class="mb-20 flex-grow py-4" />

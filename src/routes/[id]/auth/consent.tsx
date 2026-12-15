@@ -4,7 +4,6 @@ import { PolicyHtml } from "~/components/account/policy-html";
 import { BottomActionBar } from "~/components/layout/bottom-action-bar";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
-import { Checkbox } from "~/components/ui/checkbox";
 import { AlertDialog } from "~/components/ui/modal";
 import { PageLoading } from "~/components/ui/page-loading";
 import { useI18n } from "~/lib/i18n";
@@ -27,7 +26,6 @@ export default function Consent() {
   const navigate = useNavigate();
   const [params] = useSearchParams<{ action?: string; type?: string; path?: string; next?: string }>();
   const [readToEnd, setReadToEnd] = createSignal(false);
-  const [marketing, setMarketing] = createSignal(false);
   const [declineOpen, setDeclineOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   let end: HTMLDivElement | undefined;
@@ -52,7 +50,7 @@ export default function Consent() {
     if (loading() || !readToEnd()) return;
     setLoading(true);
     setTimeout(() => {
-      sessionActions.acceptConsent(consentService.version(), marketing());
+      sessionActions.acceptConsent(consentService.version());
       setLoading(false);
       navigate(to(nextPath()), { replace: true });
     }, 600);
@@ -78,11 +76,8 @@ export default function Consent() {
           <PolicyHtml html={customerService.consentHtml()} />
           <div ref={end} class="h-px" aria-hidden="true" />
         </div>
-        <Checkbox checked={marketing()} onChange={setMarketing}>
-          {t("consent.marketing_optin")}
-        </Checkbox>
       </div>
-      {/* แถบล่างมี 2 ปุ่ม (ยอมรับ + ปฏิเสธ) สูงกว่าปุ่มเดียว → เว้นที่ 160 ให้ช่องติ๊กรับข่าวสารโผล่พ้นแถบ (เดิม 112 ทำให้เลื่อนไม่สุด) */}
+      {/* แถบล่างมี 2 ปุ่ม (ยอมรับ + ปฏิเสธ) → เว้นที่ 160 ให้ท้ายนโยบายโผล่พ้นแถบ · ไม่มีช่องสมัครรับข่าวสาร (เจ้าของ 2026-12-15) */}
       <div class="h-40" aria-hidden="true" />
       <BottomActionBar>
         <div class="flex flex-col gap-2">

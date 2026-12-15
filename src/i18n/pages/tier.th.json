@@ -7,7 +7,7 @@
   "tier.how_desc": "ระดับสมาชิกคิดจากคะแนนที่ได้รับจากการซื้อสินค้าทุกช่องทางในปีนี้ (รับ 1 คะแนน ทุก ฿10)\nการใช้คะแนนแลกรางวัลไม่ทำให้ระดับลดลง และคอยน์จากภารกิจไม่นำมาคิดระดับ",
   "tier.min_points": "{{points}} คะแนนขึ้นไป (ยอดซื้อ ฿{{spend}})",
   "tier.current_badge": "ระดับของคุณ",
-  "tier.benefits": "สิทธิประโยชน์",
+  "tier.benefits": "สิทธิพิเศษ",
   "tier.name_glow": "Charmiss Glow",
   "tier.name_radiance": "Charmiss Radiance",
   "tier.name_icon": "Charmiss Icon",

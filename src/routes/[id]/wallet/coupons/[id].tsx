@@ -16,7 +16,7 @@ import { couponTerms, couponTitle, webCouponConditions } from "~/lib/coupon-text
 import { themes } from "~/mocks/theme";
 import { DEFAULT_PARTNER } from "~/lib/theme";
 import { InfoTabs } from "~/components/ui/info-tabs";
-import { CouponBadges, CouponTile, couponToneText } from "~/components/figma/coupon-card";
+import { CouponBadges, CouponTile } from "~/components/figma/coupon-card";
 import { DetailActionBar, DetailLayout, DetailMeta } from "~/components/detail/detail-layout";
 import { useBackWith } from "~/lib/navigation";
 
@@ -106,7 +106,7 @@ export default function CouponDetail() {
           <div class={cn("flex items-center gap-4", c().status === "expired" && "grayscale", !usable() && "opacity-70")}>
             <CouponTile coupon={c()} />
             <div class="flex min-w-0 flex-col gap-1">
-              <h1 class={cn("text-18 font-semibold", couponToneText(c()))}>{couponTitle(c(), t)}</h1>
+              <h1 class="text-18 font-semibold text-dark">{couponTitle(c(), t)}</h1>
               <CouponBadges coupon={c()} status={usable() ? undefined : statusText()} />
             </div>
           </div>

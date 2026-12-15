@@ -222,10 +222,10 @@ export default function VerifyByPhone() {
       <Switch>
         {/* ขั้นที่ 1: กรอกเบอร์โทรศัพท์ */}
         <Match when={step() === 1}>
-          {/* คำอธิบายชิดใต้หัว จัดกึ่งกลาง · ช่องกรอกห่างลงมา 96 (mt-24 ≈ 100px) ให้อยู่ระดับสายตา (เจ้าของ 2026-12-14) */}
+          {/* คำอธิบายชิดใต้หัว จัดกึ่งกลาง · ช่องกรอก (ป้าย + ช่อง) ห่างคำอธิบาย 56 (mt-14) ให้อยู่ระดับสายตา (เจ้าของ 2026-12-15 · เดิม 96) */}
           <div class="flex flex-col px-4 pt-4">
             <p class="whitespace-pre-line text-center text-14 text-gray">{action() === "join" ? t("otp.join_subtitle") : t("me.check_member_subtitle")}</p>
-            <form id="phone" class="mt-24" onSubmit={submitPhone}>
+            <form id="phone" class="mt-14" onSubmit={submitPhone}>
               <div class="w-full">
                 <Label for="phone-input">{t("profile.form.phone.label")}</Label>
                 <PhoneInput
@@ -258,7 +258,8 @@ export default function VerifyByPhone() {
             <p class="text-center text-14 text-gray">
               {t("me.otp_sent_to")} {t("me.otp_sent_phone", { phone: maskPhone(phone()) })}
             </p>
-            <form id="otp" class="mt-24" onSubmit={submitOtp}>
+            {/* ช่อง OTP ห่างคำอธิบาย 56 เท่าขั้นกรอกเบอร์ (เจ้าของ 2026-12-15) */}
+            <form id="otp" class="mt-14" onSubmit={submitOtp}>
               {/* แบบ A กลางทั้งก้อน (เจ้าของ 2026-12-14): ป้าย 16/Medium ดำ → ช่อง 6 หลัก → รหัสอ้างอิง 12 เทา → ขอรหัสใหม่ — แกนกลางเดียวกับคำอธิบาย */}
               <div class="flex w-full flex-col items-center gap-2 text-center">
                 <label for="otp-0" class="text-16 font-medium text-dark">{t("otp.enter_code")}</label>
